@@ -108,6 +108,14 @@ window.APP_HOSTS = [];
     <div id="rmsg"></div>
     <button type="button" id="rback" class="b2">← رجوع إلى الدخول</button>
   </form>
+  <div class="lc" id="wt" hidden>
+    <div style="font-size:54px;text-align:center" id="wti">⏳</div>
+    <h1 id="wth">طلبك قيد المراجعة</h1>
+    <p id="wtp">سيُفتح التطبيق تلقائياً بمجرد موافقة الأستاذ — يمكنك إغلاقه والعودة لاحقاً.</p>
+    <div class="pend" id="wtn" style="text-align:center"></div>
+    <a id="wtw" class="b2" style="display:block;text-align:center;text-decoration:none;padding:13px;border-radius:12px;margin-top:12px;background:#25d366;color:#fff;border:0;font-weight:800" hidden>📲 أرسل طلبك للأستاذ عبر واتساب</a>
+    <button type="button" id="wto" class="b2">تسجيل الخروج</button>
+  </div>
 </div>
 <div id="app" hidden><div class="loading">جاري التحميل...</div></div>
 
@@ -122,7 +130,7 @@ if(typeof FIREBASE_CONFIG==='undefined'){bad('ملف config.js غير موجود
 if(JSON.stringify(FIREBASE_CONFIG).includes('ضع_هنا')){bad('لم تُملأ إعدادات Firebase في ملف config.js بعد.');return;}
 (function(){
 firebase.initializeApp(FIREBASE_CONFIG);
-const APP_VERSION=17; // version of this installed app (compared with the version the admin publishes)
+const APP_VERSION=19; // version of this installed app (compared with the version the admin publishes)
 const auth=firebase.auth(), db=firebase.firestore();
 const SID=Math.random().toString(36).slice(2)+Date.now().toString(36);
 const $=id=>document.getElementById(id);
@@ -140,6 +148,21 @@ function showCt(c){const el=$('ct');if(!c||!c.phone){el.hidden=true;return;}cons
   el.innerHTML=(c.msg?'<div class="ctm">'+c.msg.replace(/</g,'&lt;')+'</div>':'')+'<div class="ctn" dir="ltr">'+ph+'</div><div class="ctb"><a class="ca" href="tel:'+ph+'">📞 اتصال</a><a class="cw" href="https://wa.me/'+intl+'">💬 واتساب</a></div>';el.hidden=false;}
 try{showCt(JSON.parse(localStorage.getItem('dl_ct')||'null'));}catch(_){}
 db.collection('public').doc('contact').get().then(d=>{const c=d.exists?d.data():null;try{localStorage.setItem('dl_ct',JSON.stringify(c));}catch(_){}showCt(c);}).catch(()=>{});
+// ===== waiting screen (v18) =====
+let WUNS=null;
+function showWait(uid,d){$('gate').hidden=false;$('app').hidden=true;$('lf').hidden=true;$('rf').hidden=true;$('wt').hidden=false;window.scrollTo(0,0);
+  $('wtn').innerHTML=(d&&d.name?esc(d.name)+'<br>':'')+'اسم المستخدم: <b dir="ltr">'+esc(d&&d.u||'')+'</b>';
+  let c=null;try{c=JSON.parse(localStorage.getItem('dl_ct')||'null');}catch(_){}
+  if(c&&c.phone){const ph=c.phone.replace(/[^0-9+]/g,''),intl=ph.startsWith('+')?ph.slice(1):ph.startsWith('0')?'213'+ph.slice(1):ph;
+    const t='السلام عليكم أستاذ، أنا '+(d&&d.name||'')+'، سجّلت في تطبيق دليل التسوية باسم المستخدم: '+(d&&d.u||'')+' — أريد تفعيل حسابي.';
+    $('wtw').href='https://wa.me/'+intl+'?text='+encodeURIComponent(t);$('wtw').hidden=false;}
+  if(WUNS)WUNS();
+  WUNS=db.collection('users').doc(uid).onSnapshot(x=>{const u=x.exists?x.data():null;
+    if(!u){WUNS&&WUNS();alertOut('لم يُقبل طلب التسجيل. تواصل مع الأستاذ.');return;}
+    if(u.active&&u.exp&&u.exp.toDate()>new Date()){WUNS&&WUNS();$('wti').textContent='🎉';$('wth').textContent='تم قبولك!';$('wtp').textContent='مرحباً بك في دليل التسوية… جاري فتح التطبيق';$('wtw').hidden=true;$('wto').hidden=true;setTimeout(()=>location.reload(),1800);}
+  },()=>{});}
+$('wto').onclick=()=>{if(WUNS)WUNS();$('wt').hidden=true;$('lf').hidden=false;auth.signOut();};
+function esc(t){return String(t).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));}
 // ===== self registration (v16) =====
 let REG=false;
 db.collection('public').doc('reg').get().then(d=>{const r=d.exists?d.data():{};if(r.open!==false){$('rgo').hidden=false;$('nt0').textContent='ليس لديك حساب؟';}}).catch(()=>{$('rgo').hidden=false;});
@@ -157,9 +180,8 @@ $('rf').onsubmit=async e=>{e.preventDefault();const M=$('rmsg');M.className='';
     const FV=firebase.firestore.FieldValue;
     try{await db.collection('users').doc(cr.user.uid).set({name:nm,u:un,pw:pw,tel:tel,self:true,active:false,created:FV.serverTimestamp(),mt:FV.serverTimestamp()});}
     catch(e2){try{await cr.user.delete();}catch(_){}throw e2;}
-    await auth.signOut();REG=false;
-    $('em').value=un;$('pw').value='';$('rf').reset();$('rf').hidden=true;$('lf').hidden=false;window.scrollTo(0,0);
-    $('msg').innerHTML='<div class="pend" style="background:#e9f7ee;border-color:#9bd3ad;color:#1e7a3c">✔ تم إنشاء حسابك بنجاح.<br>سيُفعَّل بعد موافقة الأستاذ، ثم ادخل من هنا باسم المستخدم: <b dir="ltr">'+un+'</b></div>';
+    REG=false;$('em').value=un;$('pw').value='';$('rf').reset();
+    showWait(cr.user.uid,{name:nm,u:un});
   }catch(er){REG=false;try{if(auth.currentUser)await auth.signOut();}catch(_){}
     M.textContent=er.code==='auth/email-already-in-use'?'اسم المستخدم هذا مأخوذ، اختر اسماً آخر.':er.code==='auth/network-request-failed'?'لا يوجد اتصال بالإنترنت.':er.code==='permission-denied'?'التسجيل مغلق حالياً. تواصل مع الأستاذ.':'تعذر التسجيل ('+(er.code||er.message)+')';}
   $('rb').disabled=false;};
@@ -194,7 +216,7 @@ auth.onAuthStateChanged(async user=>{
   $('gate').hidden=true;$('app').hidden=false;
   try{
     // one device at a time (the latest login wins) + world clock from the server
-    try{const u0=await db.collection('users').doc(user.uid).get();const d0=u0.exists?u0.data():null;if(d0&&d0.self&&!d0.active&&!d0.exp){alertOut('⏳ حسابك مسجّل وينتظر موافقة الأستاذ. سيُفعَّل قريباً إن شاء الله.');return;}}catch(_){}
+    try{const u0=await db.collection('users').doc(user.uid).get();const d0=u0.exists?u0.data():null;if(d0&&d0.self&&!d0.active&&!d0.exp){showWait(user.uid,d0);return;}}catch(_){}
     const ref=db.collection('sessions').doc(user.uid);
     let dev='',did='';try{dev=Android.device();did=Android.did();}catch(_){const ua=navigator.userAgent,m=ua.match(/Android [\d.]+; ([^;)]+?)(?: Build|;|\))/);dev=m?m[1]:(/iPhone/.test(ua)?'iPhone':/iPad|Macintosh/.test(ua)&&navigator.maxTouchPoints>1?'iPad':/Windows/.test(ua)?'حاسوب Windows':/Mac/.test(ua)?'حاسوب Mac':'متصفح');try{did=localStorage.getItem('dlid');if(!did){did=Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);localStorage.setItem('dlid',did);}}catch(_){did=dev;}}
     let fp=did;if(typeof Android==='undefined'){const z=[screen.width,screen.height,devicePixelRatio,navigator.hardwareConcurrency||0,navigator.maxTouchPoints||0,navigator.language,Intl.DateTimeFormat().resolvedOptions().timeZone,dev].join('|');let h=0;for(let i=0;i<z.length;i++)h=(h*31+z.charCodeAt(i))|0;fp='f'+(h>>>0).toString(36);}

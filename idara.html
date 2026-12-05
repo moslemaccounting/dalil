@@ -225,7 +225,7 @@ window.uiPrompt=function(m,d){return ask(m,d,'p');};window.uiConfirm=function(m)
     <div class="card">
       <h2>📥 تحديث تطبيق التلاميذ (APK)</h2>
       <div style="color:var(--m);font-size:13.5px">نادر الحاجة. ضع ملف APK الجديد في Google Drive (مشاركة: أي شخص لديه الرابط)، والصق الرابط هنا مع رقم النسخة الجديدة. يظهر للتلاميذ زر "تحديث الآن".</div>
-      <div class="row"><div><label>رقم النسخة الجديدة</label><input id="av" inputmode="numeric" placeholder="مثلاً 7"></div><div><label>نسخة التلاميذ الحالية</label><input value="17" disabled></div></div>
+      <div class="row"><div><label>رقم النسخة الجديدة</label><input id="av" inputmode="numeric" placeholder="مثلاً 7"></div><div><label>نسخة التلاميذ الحالية</label><input value="19" disabled></div></div>
       <label>رابط التحميل</label><input id="au" class="u" placeholder="https://drive.google.com/...">
       <div class="bts"><button class="btn g" id="asave">نشر التحديث</button><button class="btn s" id="aclr">إلغاء</button></div>
       <div class="msg" id="am2"></div>
@@ -426,7 +426,14 @@ function pq4(id){const u=users.find(x=>x.id===id);if(!u)return;let m=$('pq4');if
    (tel?'<div class="bts" style="margin-top:6px"><a class="btn s" style="text-align:center;text-decoration:none" href="tel:'+tel+'">📞 اتصال</a><a class="btn s" style="text-align:center;text-decoration:none" href="https://wa.me/'+wa+'">💬 واتساب</a></div>':'')+
    '<div class="msg" id="pqm"></div></div>';
   m.style.display='flex';const close=()=>{m.style.display='none';};m.onclick=e=>{if(e.target===m)close();};$('pqx').onclick=close;
-  const go=async(ch,msg)=>{ch.mt=SV();try{await db.collection('users').doc(u.id).update(ch);ch.mt=TS.fromDate(now());Object.assign(u,ch);saveCache();render();close();say('fallm',1,'');}catch(e){$('pqm').textContent='خطأ: '+(e.code||e.message);}};
+  const go=async(ch,msg)=>{ch.mt=SV();try{await db.collection('users').doc(u.id).update(ch);ch.mt=TS.fromDate(now());Object.assign(u,ch);saveCache();render();
+    const ed=dmy(ch.exp.toDate()),kind=ch.trial?'تجربة مجانية':'اشتراك';
+    const txt='السلام عليكم '+(u.name||'')+' 👋\nتم تفعيل حسابك في تطبيق «دليل التسوية» ✅\nنوع الحساب: '+kind+' حتى '+ed+'\nاسم المستخدم: '+u.u+'\nبالتوفيق — الأستاذ مسلم بلعالم';
+    const box=m.firstChild;box.innerHTML='<div style="text-align:center;padding:10px 4px"><div style="font-size:46px">✅</div><b style="font-size:19px">تم قبول '+esc(u.name||u.u)+'</b><div style="color:var(--m);margin-top:4px">'+kind+' حتى '+ed+'</div>'+
+     (wa?'<a class="btn g" id="pqw" style="display:block;text-align:center;text-decoration:none;margin-top:16px;font-size:17px" href="https://wa.me/'+wa+'?text='+encodeURIComponent(txt)+'">💬 إرسال رسالة واتساب للتلميذ</a>':'<div style="color:var(--m);margin-top:12px">لا يوجد رقم هاتف لإرسال رسالة واتساب.</div>')+
+     '<button class="btn s" id="pqc" style="margin-top:8px">إغلاق</button></div>';
+    $('pqc').onclick=close;if($('pqw'))$('pqw').addEventListener('click',()=>setTimeout(close,500));
+  }catch(e){$('pqm').textContent='خطأ: '+(e.code||e.message);}};
   if($('pqt'))$('pqt').onclick=()=>go({exp:TS.fromDate(regEnd()),active:true,trial:true,tst:TS.fromDate(now()),start:TS.fromDate(now())},'');
   m.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>go({exp:TS.fromDate(subDate(u,b.dataset.q)),active:true,trial:false,start:TS.fromDate(now())},''));
   $('pqs').onclick=()=>{const v=$('pqd').value;if(!v){$('pqm').textContent='اختر التاريخ.';return;}const p=v.split('-');go({exp:TS.fromDate(new Date(+p[0],+p[1]-1,+p[2],23,59)),active:true,trial:false,start:TS.fromDate(now())},'');};}
