@@ -420,10 +420,11 @@ function pq4(id){const u=users.find(x=>x.id===id);if(!u)return;let m=$('pq4');if
   m.innerHTML='<div style="background:#fff;width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:18px 16px 22px;max-height:92vh;overflow:auto">'+
    '<div style="display:flex;align-items:center;gap:12px"><div style="width:48px;height:48px;border-radius:50%;background:#e8f0fe;color:#1f4e9c;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:21px">'+esc((u.name||u.u||'؟').trim().charAt(0))+'</div><div style="flex:1"><b style="font-size:18px">'+esc(u.name||u.u)+'</b><small style="display:block;color:var(--m)"><span dir="ltr">'+esc(u.u)+'</span>'+(u.tel?' · <span dir="ltr">'+esc(u.tel)+'</span>':'')+'</small></div><button id="pqx" style="border:0;background:#f1e9e6;color:#b83a3a;width:36px;height:36px;border-radius:50%;font-size:20px">×</button></div>'+
    '<div style="font-weight:800;margin:14px 0 4px">ماذا تعطيه؟</div>'+
-   (regOk()?'<button class="btn" id="pqt" style="background:#d9a400;color:#fff;font-size:17px">🎁 تجربة مجانية<br><small>حتى '+dmy(regEnd())+'</small></button>':'<div style="color:var(--m);font-size:13px">🎁 حدّد تاريخ التجربة المجانية من قسم «🎁 الفترة المجانية».</div>')+
-   '<div class="sg" style="margin-top:8px">'+B('m1','شهر')+B('m3','3 أشهر')+B('m6','6 أشهر')+B('sy','حتى نهاية السنة')+'</div>'+
+   '<div style="font-weight:700;color:#8a5a00;margin-top:4px">🎁 تجربة مجانية</div><div class="sg" style="margin-top:6px">'+[[3,'3 أيام'],[7,'أسبوع']].map(([n,l])=>{const d=new Date(now());d.setDate(d.getDate()+n);d.setHours(23,59,0,0);return '<button class="sb y" data-tn="'+n+'">🎁 '+l+'<small>حتى '+dmy(d)+'</small></button>';}).join('')+'</div>'+
+   '<div style="font-weight:700;color:#1e7a3c;margin-top:12px">✅ اشتراك</div><div class="sg" style="margin-top:6px">'+B('m1','شهر')+B('m3','3 أشهر')+B('m6','6 أشهر')+B('sy','حتى نهاية السنة')+'</div>'+
    '<div class="row" style="margin-top:8px"><input type="date" id="pqd"><button class="btn g" id="pqs" style="margin-top:0">✅ اشتراك حتى التاريخ</button></div>'+
    (tel?'<div class="bts" style="margin-top:6px"><a class="btn s" style="text-align:center;text-decoration:none" href="tel:'+tel+'">📞 اتصال</a><a class="btn s" style="text-align:center;text-decoration:none" href="https://wa.me/'+wa+'">💬 واتساب</a></div>':'')+
+   '<button class="btn s" id="pqdel" style="margin-top:10px;color:#c0392b">🗑 حذف الطلب</button>'+
    '<div class="msg" id="pqm"></div></div>';
   m.style.display='flex';const close=()=>{m.style.display='none';};m.onclick=e=>{if(e.target===m)close();};$('pqx').onclick=close;
   const go=async(ch,msg)=>{ch.mt=SV();try{await db.collection('users').doc(u.id).update(ch);ch.mt=TS.fromDate(now());Object.assign(u,ch);saveCache();render();
@@ -435,6 +436,8 @@ function pq4(id){const u=users.find(x=>x.id===id);if(!u)return;let m=$('pq4');if
     $('pqc').onclick=close;if($('pqw'))$('pqw').addEventListener('click',()=>setTimeout(close,500));
   }catch(e){$('pqm').textContent='خطأ: '+(e.code||e.message);}};
   if($('pqt'))$('pqt').onclick=()=>go({exp:TS.fromDate(regEnd()),active:true,trial:true,tst:TS.fromDate(now()),start:TS.fromDate(now())},'');
+  m.querySelectorAll('[data-tn]').forEach(b=>b.onclick=()=>{const d=new Date(now());d.setDate(d.getDate()+(+b.dataset.tn));d.setHours(23,59,0,0);go({exp:TS.fromDate(d),active:true,trial:true,tst:TS.fromDate(now()),start:TS.fromDate(now())},'');});
+  $('pqdel').onclick=async()=>{if(!await uiConfirm('🗑 حذف طلب «'+(u.name||u.u)+'» نهائياً؟\nلن يستطيع الدخول بهذا الحساب.'))return;$('pqdel').disabled=true;$('pqdel').textContent='جاري الحذف...';try{await delUser(u);saveCache();render();close();toast('🗑 حُذف الطلب');}catch(e){$('pqdel').disabled=false;$('pqdel').textContent='🗑 حذف الطلب';$('pqm').textContent='تعذر الحذف: '+(e.code||e.message);}};
   m.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>go({exp:TS.fromDate(subDate(u,b.dataset.q)),active:true,trial:false,start:TS.fromDate(now())},''));
   $('pqs').onclick=()=>{const v=$('pqd').value;if(!v){$('pqm').textContent='اختر التاريخ.';return;}const p=v.split('-');go({exp:TS.fromDate(new Date(+p[0],+p[1]-1,+p[2],23,59)),active:true,trial:false,start:TS.fromDate(now())},'');};}
 function penHtml(u){const B=(k,l)=>'<button class="sb gr" data-k="'+k+'">✅ '+l+'<small>حتى <span dir="ltr">'+dmy(subDate(u,k))+'</span></small></button>';const tel=(u.tel||'').replace(/[^0-9]/g,''),wa=tel?'213'+tel.replace(/^0/,''):'';
