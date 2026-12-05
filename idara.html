@@ -26,6 +26,12 @@ input.u{direction:ltr;text-align:left}
 .btn.g{background:var(--g)}.btn.s{background:#f1e7e4;color:var(--r)}.btn.k{background:var(--d)}.btn.o{background:var(--o)}
 .bts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .bts .btn{margin-top:8px}
+.rg4{padding:14px 16px}.rgh{display:flex;align-items:center;justify-content:space-between;gap:12px}.rgh b{font-size:16px}.rgh small{display:block;font-size:13px;margin-top:3px;font-weight:700}
+.sw4{position:relative;width:58px;height:32px;flex:0 0 auto}.sw4 input{opacity:0;width:0;height:0}.sw4 span{position:absolute;inset:0;background:#d8d2ce;border-radius:20px;transition:.2s;cursor:pointer}.sw4 span:before{content:"";position:absolute;width:26px;height:26px;top:3px;right:3px;background:#fff;border-radius:50%;box-shadow:0 1px 4px rgba(0,0,0,.25);transition:.2s}.sw4 input:checked+span{background:#2e8b57}.sw4 input:checked+span:before{transform:translateX(-26px)}
+.wh4{display:flex;align-items:center;justify-content:space-between}.wc4{background:#1f6fd1;color:#fff;border-radius:20px;padding:2px 12px;font-weight:800}
+.wi4{display:flex;gap:12px;align-items:center;border:1px solid var(--l);border-radius:14px;padding:12px;margin:8px 0;background:#fff;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.04)}.wi4 .av{width:44px;height:44px;border-radius:50%;background:#e8f0fe;color:#1f4e9c;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:19px;flex:0 0 auto}.wi4 .tx{flex:1;min-width:0}.wi4 .tx b{display:block;font-size:16px}.wi4 .tx small{display:block;color:var(--m);font-size:12.5px;margin-top:2px}
+.wi4 .ac{display:flex;flex-direction:column;gap:5px}.wi4 .ac i{font-style:normal;font-size:12px;font-weight:700;border-radius:9px;padding:4px 9px;text-align:center}.wi4 .ac .t{background:#fff4d6;color:#8a6500}.wi4 .ac .s{background:#e5f4ea;color:#1e7a3c}
+.tabs button.alert{background:#c0392b!important;color:#fff!important;border-color:#c0392b!important;animation:pl4 1.6s infinite}.tabs button.alert span{background:#fff!important;color:#c0392b!important}@keyframes pl4{0%,100%{box-shadow:0 0 0 0 rgba(192,57,43,.45)}50%{box-shadow:0 0 0 6px rgba(192,57,43,0)}}
 .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
 .tabs button{border:1px solid var(--l);background:#fff;border-radius:12px;padding:9px 2px;font:inherit;font-weight:700;font-size:13px;cursor:pointer;line-height:1.4}
 .tabs button.on{background:var(--d);color:#fff;border-color:var(--d)}
@@ -55,7 +61,7 @@ input.u{direction:ltr;text-align:left}
 .usr .i{flex:1;min-width:0}
 .usr .i b{display:block}.usr .i small{color:var(--m);font-size:12.5px}
 .tag{font-size:12px;font-weight:800;border-radius:20px;padding:2px 9px;white-space:nowrap}
-.tag.a{background:#e5f4ea;color:var(--g)}.tag.x{background:#fbe9e7;color:var(--r)}.tag.e{background:#fff3df;color:var(--o)}
+.tag.p{background:#e8f0fe;color:#1f4e9c}.tag.a{background:#e5f4ea;color:var(--g)}.tag.x{background:#fbe9e7;color:var(--r)}.tag.e{background:#fff3df;color:var(--o)}
 .ar{color:var(--m);font-size:20px}
 .pill{display:inline-block;border-radius:20px;padding:4px 12px;font-weight:800;font-size:14px}
 .pill.on{background:#fbe9e7;color:var(--r)}.pill.off{background:#e5f4ea;color:var(--g)}
@@ -133,11 +139,12 @@ window.uiPrompt=function(m,d){return ask(m,d,'p');};window.uiConfirm=function(m)
 <main>
   <div class="st"><div><b id="s1">0</b><small>مفعّل</small></div><div><b id="s2">0</b><small>منتهٍ</small></div><div><b id="s3">0</b><small>موقوف</small></div><div><b id="s4">—</b><small>التطبيق</small></div></div>
   <div class="clock" id="clk"></div>
-  <div class="tabs"><button data-t="tU" class="on">التلاميذ</button><button data-t="tA">إضافة تلميذ</button><button data-t="tB">مجموعة</button><button data-t="tS">التوقيف والرسائل</button><button data-t="tP">الحاسبة والتحديث</button><button data-t="tC">🏆 التحدي</button><button data-t="tM">💬 الرسائل <span id="mbd" class="hide" style="background:#e74c3c;color:#fff;border-radius:9px;padding:0 6px;font-size:11px"></span></button></div>
+  <div class="tabs"><button data-t="tU" class="on" style="grid-column:1/-1;font-size:16px;padding:12px">👥 قائمة التلاميذ</button><button data-t="tW">⏳ الطلبات <span id="wbd" class="hide" style="background:#1f6fd1;color:#fff;border-radius:9px;padding:0 6px;font-size:11px"></span></button><button data-t="tA">إضافة تلميذ</button><button data-t="tB">مجموعة</button><button data-t="tS">التوقيف والرسائل</button><button data-t="tP">الحاسبة والتحديث</button><button data-t="tC">🏆 التحدي</button><button data-t="tM">💬 الرسائل <span id="mbd" class="hide" style="background:#e74c3c;color:#fff;border-radius:9px;padding:0 6px;font-size:11px"></span></button><button data-t="tF">🎁 الفترة المجانية</button></div>
 
   <div id="tU" class="card tab">
+    <div id="pndb" class="hide" hidden style="background:#e8f0fe;color:#1f4e9c;border-radius:12px;padding:10px;margin-bottom:10px;font-weight:700;cursor:pointer"></div>
     <input id="q" placeholder="🔍 بحث بالاسم أو اسم المستخدم">
-    <div class="row" style="margin-top:8px"><select id="fl"><option value="">الكل</option><option value="a">المفعّلون</option><option value="e">المنتهون</option><option value="x">الموقوفون</option><option value="t">🎁 التجريبيون</option></select><select id="so"><option value="new">الأحدث أولاً</option><option value="exp">الأقرب انتهاءً</option><option value="nm">بالاسم</option></select></div>
+    <div class="row" style="margin-top:8px"><select id="fl"><option value="">الكل</option><option value="a">المفعّلون</option><option value="e">المنتهون</option><option value="x">الموقوفون</option><option value="p">⏳ ينتظرون الموافقة</option><option value="t">🎁 التجريبيون</option></select><select id="so"><option value="new">الأحدث أولاً</option><option value="exp">الأقرب انتهاءً</option><option value="nm">بالاسم</option></select></div>
     <div style="display:flex;gap:8px;margin-top:8px"><button class="btn s" id="rfull" style="margin-top:0;font-size:13px;padding:7px;flex:1">🔄 تحديث كامل للقائمة</button><button class="btn k" id="selm" style="margin-top:0;font-size:13px;padding:7px;flex:1">☑ تحديد عدة حسابات</button></div>
     <div id="list" style="margin-top:6px"><div class="msg">جاري التحميل...</div></div>
   </div>
@@ -218,7 +225,7 @@ window.uiPrompt=function(m,d){return ask(m,d,'p');};window.uiConfirm=function(m)
     <div class="card">
       <h2>📥 تحديث تطبيق التلاميذ (APK)</h2>
       <div style="color:var(--m);font-size:13.5px">نادر الحاجة. ضع ملف APK الجديد في Google Drive (مشاركة: أي شخص لديه الرابط)، والصق الرابط هنا مع رقم النسخة الجديدة. يظهر للتلاميذ زر "تحديث الآن".</div>
-      <div class="row"><div><label>رقم النسخة الجديدة</label><input id="av" inputmode="numeric" placeholder="مثلاً 7"></div><div><label>نسخة التلاميذ الحالية</label><input value="12" disabled></div></div>
+      <div class="row"><div><label>رقم النسخة الجديدة</label><input id="av" inputmode="numeric" placeholder="مثلاً 7"></div><div><label>نسخة التلاميذ الحالية</label><input value="17" disabled></div></div>
       <label>رابط التحميل</label><input id="au" class="u" placeholder="https://drive.google.com/...">
       <div class="bts"><button class="btn g" id="asave">نشر التحديث</button><button class="btn s" id="aclr">إلغاء</button></div>
       <div class="msg" id="am2"></div>
@@ -230,6 +237,32 @@ window.uiPrompt=function(m,d){return ask(m,d,'p');};window.uiConfirm=function(m)
       <label>الرسالة</label><input id="cmsg" placeholder="مثلاً: للاشتراك أو الفترة التجريبية تواصل معي">
       <div class="bts"><button class="btn g" id="csave">حفظ</button><button class="btn s" id="cclr">إلغاء (إخفاء)</button></div>
       <div class="msg" id="cm"></div>
+    </div>
+  </div>
+
+  <div id="tF" class="tab hide">
+    <div class="card">
+      <h2>🎁 الفترة المجانية</h2>
+      <div style="color:var(--m);font-size:13.5px">التاريخ الذي تحدده هنا يظهر في زر «🎁 تجربة مجانية» عند قبول كل طلب تسجيل جديد.</div>
+      <label>مجانية حتى</label><input type="date" id="rgun">
+      <div class="bts"><button class="btn g" id="rgsv">حفظ التاريخ</button></div>
+      <div class="msg" id="rgm"></div>
+      <div class="bts"><button class="btn s" id="fallb">🎁 تطبيق على التلاميذ</button></div>
+      <div class="msg" id="fallm"></div>
+      <div id="fall4"></div>
+    </div>
+  </div>
+
+  <div id="tW" class="tab hide">
+    <div class="card rg4">
+      <div class="rgh"><div><b>📲 التسجيل من التطبيق</b><small id="rgst">…</small></div>
+        <label class="sw4"><input type="checkbox" id="rgop"><span></span></label></div>
+      <div class="msg" id="rgm2"></div>
+    </div>
+    <div class="card">
+      <div class="wh4"><h2 style="margin:0">⏳ الطلبات المعلّقة</h2><span id="wcnt" class="wc4">0</span></div>
+      <div style="color:var(--m);font-size:13px;margin-top:4px">اضغط على الطلب لتختار: 🎁 تجربة مجانية أو ✅ اشتراك.</div>
+      <div id="wl4" style="margin-top:10px"></div>
     </div>
   </div>
 
@@ -321,15 +354,17 @@ async function load(full){
   }catch(e){if(!users||!users.length)$('list').innerHTML='<div class="msg err">لا توجد صلاحية: تأكد أن بريدك مكتوب في قواعد Firestore ('+e.code+')</div>';}
 }
 $('rfull').onclick=async()=>{$('rfull').disabled=true;await load(true);$('rfull').disabled=false;toast('✔ حُدّثت القائمة');};
-function state(u){if(!u.active)return 'x';if(u.exp&&u.exp.toDate()<now())return 'e';return 'a';}
-const SL={a:'مفعّل',e:'منتهٍ',x:'موقوف'};
+let REGC={};function regEnd(){const p=(REGC.until||'').split('-');return p.length===3?new Date(+p[0],+p[1]-1,+p[2],23,59):new Date(0);}
+const regOk=()=>regEnd()>now();
+function state(u){if(u.self&&!u.active&&!u.exp)return 'p';if(!u.active)return 'x';if(u.exp&&u.exp.toDate()<now())return 'e';return 'a';}
+const SL={a:'مفعّل',e:'منتهٍ',x:'موقوف',p:'⏳ ينتظر الموافقة'};
 function left(u){if(!u.exp)return '';const d=Math.ceil((u.exp.toDate()-now())/864e5);return d>0?'باقي '+d+' يوم':'';}
 function render(){
-  if(!users)return;const q=$('q').value.trim().toLowerCase(),f=$('fl').value,so=$('so').value;let c={a:0,e:0,x:0};
-  users.forEach(u=>c[state(u)]++);$('s1').textContent=c.a;$('s2').textContent=c.e;$('s3').textContent=c.x;
+  if(!users)return;const q=$('q').value.trim().toLowerCase(),f=$('fl').value,so=$('so').value;let c={a:0,e:0,x:0,p:0};
+  users.forEach(u=>c[state(u)]++);{const W=users.filter(u=>state(u)==='p').sort((a,b)=>(b.created?b.created.toMillis():0)-(a.created?a.created.toMillis():0));const wb=$('wbd');if(wb){wb.textContent=W.length;wb.classList.toggle('hide',!W.length);wb.parentNode.classList.toggle('alert',W.length>0);}const wl=$('wl4');if($('wcnt'))$('wcnt').textContent=W.length;if(wl)wl.innerHTML=W.length?W.map(u=>'<div class="wi4" data-id="'+u.id+'"><div class="av">'+esc((u.name||u.u||'؟').trim().charAt(0))+'</div><div class="tx"><b>'+esc(u.name||u.u)+'</b><small><span dir="ltr">'+esc(u.u)+'</span>'+(u.tel?' · <span dir="ltr">'+esc(u.tel)+'</span>':'')+'</small><small>سجّل '+(u.created?dmy(u.created.toDate()):'')+'</small></div><div class="ac"><i class="t">🎁 تجربة</i><i class="s">✅ اشتراك</i></div></div>').join(''):'<div style="color:var(--m);padding:18px;text-align:center;font-weight:700">✔ لا توجد طلبات معلّقة</div>';if(wl)wl.querySelectorAll('[data-id]').forEach(e=>e.onclick=()=>pq4(e.dataset.id));}$('s1').textContent=c.a;$('s2').textContent=c.e;$('s3').textContent=c.x;{const pb=$('pndb');if(pb){pb.classList.add('hide');pb.innerHTML='🆕 <b>'+c.p+'</b> '+(c.p===1?'تلميذ سجّل بنفسه وينتظر':'تلاميذ سجّلوا بأنفسهم وينتظرون')+' موافقتك — <u>عرض</u>';}}
   let L=users.filter(u=>(!q||(u.name||'').toLowerCase().includes(q)||(u.u||'').includes(q)||(u.tel||'').includes(q))&&(!f||(f==='t'?!!u.trial:state(u)===f)));
   L.sort(so==='nm'?(a,b)=>(a.name||'').localeCompare(b.name||'','ar'):so==='exp'?(a,b)=>(a.exp?a.exp.seconds:9e9)-(b.exp?b.exp.seconds:9e9):(a,b)=>(b.created?.seconds||0)-(a.created?.seconds||0));
-  $('list').innerHTML=L.length?L.map(u=>{const s=state(u);const ss=SS[u.id]||{},warn=(ss.blocked?' <span title="موقوف تلقائياً">⛔</span>':'')+((ss.tries||(ss.devs||[]).length>1)?' <span title="محاولات من هاتف آخر">⚠️</span>':'');return '<div class="usr'+(SEL.has(u.id)?' on':'')+'" data-id="'+u.id+'"><span class="ck">✓</span><div class="i"><b>'+esc(u.name||u.u)+warn+(u.trial?' <span class="tag t">🎁 تجريبي</span>':'')+'</b><small><span dir="ltr">'+esc(u.u)+'</span> · حتى '+(u.exp?dmy(u.exp.toDate()):'—')+' '+left(u)+'</small></div><span class="tag '+s+'">'+SL[s]+'</span><span class="ar">‹</span></div>';}).join('')
+  $('list').innerHTML=L.length?L.map(u=>{const s=state(u);const ss=SS[u.id]||{},warn=(ss.blocked?' <span title="موقوف تلقائياً">⛔</span>':'')+((ss.tries||(ss.devs||[]).length>1)?' <span title="محاولات من هاتف آخر">⚠️</span>':'');return '<div class="usr'+(SEL.has(u.id)?' on':'')+'" data-id="'+u.id+'"><span class="ck">✓</span><div class="i"><b>'+esc(u.name||u.u)+warn+(u.trial?' <span class="tag t">🎁 تجريبي</span>':'')+(u.self?' <span title="سجّل بنفسه">🆕</span>':'')+'</b><small><span dir="ltr">'+esc(u.u)+'</span>'+(u.tel?' · <span dir="ltr">'+esc(u.tel)+'</span>':'')+' · حتى '+(u.exp?dmy(u.exp.toDate()):'—')+' '+left(u)+'</small></div><span class="tag '+s+'">'+SL[s]+'</span><span class="ar">‹</span></div>';}).join('')
     :'<div class="msg" style="color:#7a6f6a">لا يوجد تلاميذ.</div>';
   $('list').querySelectorAll('.usr').forEach(r=>r.onclick=()=>{if(SELM){const id=r.dataset.id;SEL.has(id)?SEL.delete(id):SEL.add(id);r.classList.toggle('on',SEL.has(id));selUpd();}else openU(r.dataset.id);});
   LV=L;selUpd();
@@ -341,7 +376,7 @@ $('sela').onclick=()=>{const all=LV.every(u=>SEL.has(u.id));LV.forEach(u=>all?SE
 async function bulk(fn,label){const L=users.filter(u=>SEL.has(u.id));['sel1','sel2','sel3'].forEach(i=>$(i).disabled=true);let ok=0,bad=0;
   for(const u of L){try{await fn(u);ok++;}catch(_){bad++;}$('selc').textContent=label+' '+(ok+bad)+'/'+L.length;}
   saveCache();SELM=false;SEL.clear();render();toast('✔ '+label+' '+ok+' حساب'+(bad?' — تعذر '+bad:''));}
-$('sel1').onclick=()=>bulk(async u=>{const d={active:true,mt:SV()};await db.collection('users').doc(u.id).update(d);u.active=true;u.mt=TS.fromDate(now());},'فُعّل');
+$('sel1').onclick=()=>bulk(async u=>{const d={active:true,mt:SV()};if(!u.exp){if(!regOk())throw new Error('noexp');Object.assign(d,{exp:TS.fromDate(regEnd()),trial:true,tst:TS.fromDate(now()),start:TS.fromDate(now())});}await db.collection('users').doc(u.id).update(d);u.active=true;u.mt=TS.fromDate(now());},'فُعّل');
 $('sel2').onclick=()=>bulk(async u=>{const d={active:false,mt:SV()};await db.collection('users').doc(u.id).update(d);u.active=false;u.mt=TS.fromDate(now());},'أُوقف');
 let selDc=0;$('sel3').onclick=()=>{if(!selDc){selDc=1;$('sel3').textContent='⚠️ اضغط مرة أخرى لحذف '+SEL.size;setTimeout(()=>{selDc=0;$('sel3').textContent='🗑 حذف';},4000);return;}
   selDc=0;$('sel3').textContent='🗑 حذف';bulk(async u=>{await delUser(u);},'حُذف');};
@@ -380,9 +415,33 @@ function subDate(u,k){if(k==='sy')return syEnd();if(k[0]==='x'){const e=u.exp&&u
   if(k[0]==='r'){const e=u.exp&&u.exp.toDate()>now()?u.exp.toDate():now();return addDur(e,k.slice(1));}
   if(isSub(u)){const d=addDur(startOf(u),k);return d>now()?d:addDur(now(),k);}return addDur(trEnd(u),k);}
 function trEnd(u){return u.trial&&u.active&&u.exp&&u.exp.toDate()>now()?u.exp.toDate():now();}
+function pq4(id){const u=users.find(x=>x.id===id);if(!u)return;let m=$('pq4');if(!m){m=document.createElement('div');m.id='pq4';m.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9000;display:flex;align-items:flex-end;justify-content:center';document.body.appendChild(m);}
+  const B=(k,l)=>'<button class="sb gr" data-q="'+k+'">✅ '+l+'<small>حتى <span dir="ltr">'+dmy(subDate(u,k))+'</span></small></button>';const tel=(u.tel||'').replace(/[^0-9]/g,''),wa=tel?'213'+tel.replace(/^0/,''):'';
+  m.innerHTML='<div style="background:#fff;width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:18px 16px 22px;max-height:92vh;overflow:auto">'+
+   '<div style="display:flex;align-items:center;gap:12px"><div style="width:48px;height:48px;border-radius:50%;background:#e8f0fe;color:#1f4e9c;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:21px">'+esc((u.name||u.u||'؟').trim().charAt(0))+'</div><div style="flex:1"><b style="font-size:18px">'+esc(u.name||u.u)+'</b><small style="display:block;color:var(--m)"><span dir="ltr">'+esc(u.u)+'</span>'+(u.tel?' · <span dir="ltr">'+esc(u.tel)+'</span>':'')+'</small></div><button id="pqx" style="border:0;background:#f1e9e6;color:#b83a3a;width:36px;height:36px;border-radius:50%;font-size:20px">×</button></div>'+
+   '<div style="font-weight:800;margin:14px 0 4px">ماذا تعطيه؟</div>'+
+   (regOk()?'<button class="btn" id="pqt" style="background:#d9a400;color:#fff;font-size:17px">🎁 تجربة مجانية<br><small>حتى '+dmy(regEnd())+'</small></button>':'<div style="color:var(--m);font-size:13px">🎁 حدّد تاريخ التجربة المجانية من قسم «🎁 الفترة المجانية».</div>')+
+   '<div class="sg" style="margin-top:8px">'+B('m1','شهر')+B('m3','3 أشهر')+B('m6','6 أشهر')+B('sy','حتى نهاية السنة')+'</div>'+
+   '<div class="row" style="margin-top:8px"><input type="date" id="pqd"><button class="btn g" id="pqs" style="margin-top:0">✅ اشتراك حتى التاريخ</button></div>'+
+   (tel?'<div class="bts" style="margin-top:6px"><a class="btn s" style="text-align:center;text-decoration:none" href="tel:'+tel+'">📞 اتصال</a><a class="btn s" style="text-align:center;text-decoration:none" href="https://wa.me/'+wa+'">💬 واتساب</a></div>':'')+
+   '<div class="msg" id="pqm"></div></div>';
+  m.style.display='flex';const close=()=>{m.style.display='none';};m.onclick=e=>{if(e.target===m)close();};$('pqx').onclick=close;
+  const go=async(ch,msg)=>{ch.mt=SV();try{await db.collection('users').doc(u.id).update(ch);ch.mt=TS.fromDate(now());Object.assign(u,ch);saveCache();render();close();say('fallm',1,'');}catch(e){$('pqm').textContent='خطأ: '+(e.code||e.message);}};
+  if($('pqt'))$('pqt').onclick=()=>go({exp:TS.fromDate(regEnd()),active:true,trial:true,tst:TS.fromDate(now()),start:TS.fromDate(now())},'');
+  m.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>go({exp:TS.fromDate(subDate(u,b.dataset.q)),active:true,trial:false,start:TS.fromDate(now())},''));
+  $('pqs').onclick=()=>{const v=$('pqd').value;if(!v){$('pqm').textContent='اختر التاريخ.';return;}const p=v.split('-');go({exp:TS.fromDate(new Date(+p[0],+p[1]-1,+p[2],23,59)),active:true,trial:false,start:TS.fromDate(now())},'');};}
+function penHtml(u){const B=(k,l)=>'<button class="sb gr" data-k="'+k+'">✅ '+l+'<small>حتى <span dir="ltr">'+dmy(subDate(u,k))+'</span></small></button>';const tel=(u.tel||'').replace(/[^0-9]/g,''),wa=tel?'213'+tel.replace(/^0/,''):'';
+  return '<div style="background:#e8f0fe;border-radius:14px;padding:12px;margin-top:10px"><b style="color:#1f4e9c;font-size:17px">🆕 طلب تسجيل جديد — ماذا تعطيه؟</b>'+
+   (regOk()?'<button class="btn" id="acc" style="margin-top:10px;background:#d9a400;color:#fff;font-size:17px">🎁 تجربة مجانية<br><small>حتى '+dmy(regEnd())+'</small></button>':'<div style="margin-top:8px;color:var(--m);font-size:13px">🎁 التجربة المجانية: حدّد تاريخها من قسم «🎁 الفترة المجانية».</div>')+
+   '<button class="btn g" id="pnsub" style="font-size:17px">✅ اشتراك</button>'+
+   '<div id="pnd" class="hide"><div class="sg" style="margin-top:8px">'+B('m1','شهر')+B('m3','3 أشهر')+B('m6','6 أشهر')+B('sy','حتى نهاية السنة')+'<button class="sb d" id="dk">📅 تاريخ آخر<small>اختر بنفسك</small></button></div>'+
+   '<div id="dkw" class="hide"><div class="row"><input type="date" id="ed"><button class="btn g" id="eds" style="margin-top:0">✅ حفظ كاشتراك</button><button class="btn" id="edt" style="margin-top:0;background:#d9a400">🎁 حفظ كتجربة</button></div></div></div>'+
+   (tel?'<div class="bts" style="margin-top:8px"><a class="btn s" style="text-align:center;text-decoration:none" href="tel:'+tel+'">📞 اتصال</a><a class="btn s" style="text-align:center;text-decoration:none" href="https://wa.me/'+wa+'">💬 واتساب</a></div>':'')+
+   '<button class="btn s" id="pnl" style="margin-top:8px">لاحقاً</button></div>';}
 function subHtml(u){const t=now(),e=u.exp?u.exp.toDate():null,dl=e?Math.max(0,Math.round((e-t)/864e5)):0;
   let cls,tt,sub;
-  if(!u.active){cls='x';tt='⏸ موقوف';sub='اضغط «تفعيل الحساب» في الأسفل';}
+  if(u.self&&!u.active&&!u.exp){cls='x';tt='⏳ طلب تسجيل جديد';sub='اختر ماذا تعطيه: تجربة أو اشتراك';}
+  else if(!u.active){cls='x';tt='⏸ موقوف';sub='اضغط «تفعيل الحساب» في الأسفل';}
   else if(e&&e<t){cls='e';tt='⛔ منتهٍ';sub='انتهى يوم <span dir="ltr">'+dmy(e)+'</span>';}
   else if(u.trial){cls='t';tt='🎁 تجريبي';sub='ينتهي <span dir="ltr">'+dmy(e)+'</span> — باقي '+dl+(dl===1?' يوم':' أيام');}
   else{cls='a';tt='✅ مشترك';sub='من <span dir="ltr">'+dmy(startOf(u))+'</span> حتى <span dir="ltr">'+(e?dmy(e):'—')+'</span> — باقي '+dl+' يوماً';}
@@ -402,13 +461,15 @@ function openU(id,msg){
    '<div class="cred">اسم المستخدم: <span>'+esc(u.u)+'</span><br>كلمة المرور: <span>'+(u.pw?esc(u.pw):'غير محفوظة')+'</span><br>الهاتف: <span dir="ltr">'+(u.tel?esc(u.tel):'—')+'</span> <button class="btn s" id="etel" style="padding:2px 10px;font-size:12px;width:auto;display:inline-block">✏️</button><br>أُنشئ: '+(u.created?dmy(u.created.toDate()):'—')+'</div>'+
    '<div class="bts"><button class="btn" id="umsg" style="background:#1f4e9c;color:#fff">✉️ إرسال رسالة</button><button class="btn k" id="cp">📋 نسخ المعلومات</button><button class="btn g" id="sh2">📤 مشاركة (واتساب)</button></div>'+
    (msg?'<div class="msg ok">'+msg+'</div>':'')+
-   subHtml(u)+
+   (s==='p'?penHtml(u):subHtml(u))+
    devHtml(u)+
-   '<div class="bts" style="margin-top:14px"><button class="btn '+(u.active?'s':'g')+'" id="tg">'+(u.active?'⏸ إيقاف الحساب':'▶ تفعيل الحساب')+'</button><button class="btn s" id="del">🗑 حذف التلميذ</button></div>'+
+   '<div class="bts" style="margin-top:14px"><button class="btn '+(u.active?'s':'g')+'" id="tg"'+(s==='p'?' hidden':'')+'>'+(u.active?'⏸ إيقاف الحساب':'▶ تفعيل الحساب')+'</button><button class="btn s" id="del">🗑 حذف التلميذ</button></div>'+
    '<div class="msg err" id="shm"></div>';
   $('sheet').classList.remove('hide');
   $('shx').onclick=()=>$('sheet').classList.add('hide');
   $('cp').onclick=e=>copy(credText(u),e.target);
+  if($('pnsub'))$('pnsub').onclick=()=>$('pnd').classList.toggle('hide');if($('pnl'))$('pnl').onclick=()=>{const x=$('shx');if(x)x.click();};
+  if($('acc'))$('acc').onclick=async()=>{const ch={exp:TS.fromDate(regEnd()),active:true,trial:true,tst:TS.fromDate(now()),start:TS.fromDate(now())};try{await upd(u,ch,'✔ قُبل التلميذ — مجاني حتى '+dmy(regEnd()));}catch(e){$('shm').textContent='خطأ: '+(e.code||e.message);}};
   $('enm').onclick=async()=>{const v=await uiPrompt('الاسم الكامل للتلميذ:',u.name||'');if(v===null)return;const n=v.trim().replace(/\s+/g,' ');if(!n||n===(u.name||''))return;
     try{await upd(u,{name:n},'✔ عُدّل الاسم');}catch(e){$('shm').textContent='خطأ: '+(e.code||e.message);}};
   $('etel').onclick=async()=>{const v=await uiPrompt('رقم هاتف التلميذ:',u.tel||'');if(v===null)return;const t=normTel(v);await phLoad();const H=telHist(t).filter(o=>o.id!==u.id);
@@ -528,6 +589,34 @@ function renderS(){
   $('wins').querySelectorAll('[data-i]').forEach(b=>b.onclick=async()=>{const k=+b.dataset.i;await gref().set({windows:(G.windows||[]).filter(x=>x.from.seconds!==k)},{merge:true});});
 }
 const say=(id,ok,t)=>{$(id).className='msg '+(ok?'ok':'err');$(id).textContent=t;};
+// free trial for everyone until a date
+let FALL=[],FALLD=null;
+$('fallb').onclick=()=>{const v=$('rgun').value;$('fall4').innerHTML='';if(!v){say('fallm',0,'اختر تاريخ الفترة المجانية أولاً.');return;}const p=v.split('-'),d=new Date(+p[0],+p[1]-1,+p[2],23,59);
+  FALL=users.slice().sort((a,b)=>{const o={p:0,e:1,x:3,a:2};return o[state(a)]-o[state(b)];});FALLD=d;
+  if(!FALL.length){say('fallm',1,'لا يوجد تلاميذ.');return;}
+  say('fallm',1,'حدّد من يصير مجانياً حتى '+dmy(d)+':');
+  const tg={p:'⏳ ينتظر',a:'مفعّل',e:'⛔ منتهٍ',x:'⏸ موقوف'};
+  $('fall4').innerHTML='<div style="display:flex;gap:8px;margin:6px 0"><button class="btn s" id="fa1" style="margin:0;padding:6px">تحديد الكل</button><button class="btn s" id="fa0" style="margin:0;padding:6px">إلغاء الكل</button></div>'+
+   FALL.map((u,i)=>{const st=state(u),paid=st==='a'&&u.exp&&!u.trial,e=u.exp?u.exp.toDate():null,sh=e&&e>d,same=e&&Math.abs(e-d)<6e4,on=!paid&&st!=='x'&&!same&&!sh;
+    return '<label style="display:flex;gap:8px;align-items:flex-start;border:1px solid var(--l);border-radius:10px;padding:8px;margin:6px 0;'+(paid?'background:#fafafa':'')+'"><input type="checkbox" data-fi="'+i+'"'+(on?' checked':'')+' style="width:auto;margin-top:5px"><span style="flex:1"><b>'+esc(u.name||u.u)+'</b> <small style="color:var(--m)">'+(paid?'💳 مشترك':u.trial&&st==='a'?'🎁 تجريبي':tg[st])+'</small><br><small>'+(e?dmy(e):'بلا تاريخ')+' ← <b>'+dmy(d)+'</b>'+(same?' (نفس التاريخ)':sh?' <b style="color:var(--r)">(تقصير)</b>':'')+'</small></span></label>';}).join('')+
+   '<div class="bts"><button class="btn g" id="fallgo">✔ تطبيق</button></div>';
+  const cnt=()=>{const n=$('fall4').querySelectorAll('[data-fi]:checked').length;$('fallgo').textContent='✔ تطبيق على '+n+' تلميذ';};
+  $('fall4').querySelectorAll('[data-fi]').forEach(c=>c.onchange=cnt);cnt();
+  $('fa1').onclick=()=>{$('fall4').querySelectorAll('[data-fi]').forEach(c=>c.checked=true);cnt();};
+  $('fa0').onclick=()=>{$('fall4').querySelectorAll('[data-fi]').forEach(c=>c.checked=false);cnt();};
+  $('fallgo').onclick=async()=>{const L=[...$('fall4').querySelectorAll('[data-fi]:checked')].map(c=>FALL[+c.dataset.fi]),d=FALLD;if(!L.length)return;
+   if(!await uiConfirm('تطبيق التاريخ '+dmy(d)+' على '+L.length+' تلميذ؟'))return;
+   say('fallm',1,'⏳ جاري التطبيق…');let ok=0,bad=0;
+   for(let i=0;i<L.length;i+=400){const b=db.batch(),P=L.slice(i,i+400);P.forEach(u=>{const paid=state(u)==='a'&&u.exp&&!u.trial;u._tr=!paid;const ch={active:true,exp:TS.fromDate(d),trial:!paid,mt:SV()};if(!paid&&!u.tst)ch.tst=TS.fromDate(now());if(!u.start)ch.start=TS.fromDate(now());b.update(db.collection('users').doc(u.id),ch);});
+     try{await b.commit();P.forEach(u=>{Object.assign(u,{active:true,exp:TS.fromDate(d),trial:u._tr,mt:TS.fromDate(now())});if(u._tr&&!u.tst)u.tst=TS.fromDate(now());delete u._tr;});ok+=P.length;}catch(e){bad+=P.length;}}
+   saveCache();render();$('fall4').innerHTML='';say('fallm',!bad,'✔ طُبّق على '+ok+' تلميذ — حتى '+dmy(d)+(bad?' — تعذر '+bad:''));};
+};
+// self registration settings (public/reg)
+const rref=()=>db.collection('public').doc('reg');
+const rgSt=()=>{const o=$('rgop').checked;$('rgst').textContent=o?'✅ مفتوح — يظهر زر «إنشاء حساب جديد» للتلاميذ':'⛔ مغلق — لا يستطيع أحد التسجيل';$('rgst').style.color=o?'#1e7a3c':'#b83a3a';};
+rref().get().then(d=>{REGC=d.exists?d.data():{open:true,until:'2026-12-31'};$('rgop').checked=REGC.open!==false;$('rgun').value=REGC.until||'';rgSt();render();}).catch(()=>{$('rgop').checked=true;$('rgun').value='2026-12-31';rgSt();});
+$('rgop').onchange=async()=>{const c={open:$('rgop').checked,until:REGC.until||$('rgun').value||''};rgSt();try{await rref().set(c);REGC=c;say('rgm2',1,c.open?'✔ فُتح التسجيل':'✔ أُغلق التسجيل');}catch(e){$('rgop').checked=!c.open;rgSt();say('rgm2',0,'خطأ: '+(e.code||e.message));}};
+$('rgsv').onclick=async()=>{const c={open:REGC.open!==false,until:$('rgun').value||''};if(!c.until){say('rgm',0,'اختر التاريخ.');return;}try{await rref().set(c);REGC=c;say('rgm',1,'✔ حُفظ: مجانية حتى '+dmy(regEnd()));render();}catch(e){say('rgm',0,'خطأ: '+(e.code||e.message));}};
 // contact shown on the students' login screen (public document)
 const cref=()=>db.collection('public').doc('contact');
 cref().get().then(d=>{if(d.exists){$('cph').value=d.data().phone||'';$('cmsg').value=d.data().msg||'';}}).catch(()=>{});
@@ -620,7 +709,7 @@ $('gt4r').onclick=gtShow;
 $('gt4z').onclick=async()=>{if(!await uiConfirm('⚠️ تصفير كل شيء؟\nسيُحذف الترتيب ونتائج كل التحديات، ويبدأ الحساب من جديد.'))return;say('gt4m',1,'⏳ جاري التصفير…');try{let n=0;for(const col of ['chalpts','chalm','chalres']){const q=await db.collection(col).get();let b=db.batch(),c=0;for(const d of q.docs){b.delete(d.ref);c++;n++;if(c>=400){await b.commit();b=db.batch();c=0;}}if(c)await b.commit();}say('gt4m',1,'✔ صُفّر كل شيء، يبدأ الحساب من جديد.');gtShow();if($('ch4l'))$('ch4l').innerHTML='';}catch(e){say('gt4m',0,'خطأ: '+(e.code||e.message));}};
 /* ---- messages ---- */
 let TH=[],CUR=null,SUB=null;
-function listen(){db.collection('threads').orderBy('at','desc').limit(200).onSnapshot(q=>{TH=q.docs.map(d=>Object.assign({id:d.id},d.data()));const n=TH.filter(t=>t.unT).length;$('mbd').textContent=n;$('mbd').classList.toggle('hide',!n);
+function listen(){db.collection('threads').orderBy('at','desc').limit(200).onSnapshot(q=>{TH=q.docs.map(d=>Object.assign({id:d.id},d.data()));const n=TH.filter(t=>t.unT).length;$('mbd').textContent=n;$('mbd').classList.toggle('hide',!n);$('mbd').parentNode.classList.toggle('alert',n>0);
  $('ml4').innerHTML=TH.length?TH.map(t=>'<div class="thr'+(t.unT?' un':'')+'" data-th="'+t.id+'"><b>'+esc(t.name||'تلميذ')+'</b><small>'+esc((t.last||'').slice(0,40))+'</small></div>').join(''):'لا توجد رسائل.';},e=>{$('ml4').textContent='لا توجد صلاحية: أضف قواعد threads في Firestore.';});}
 $('ml4').onclick=e=>{const d=e.target.closest('[data-th]');if(!d)return;CUR=d.dataset.th;const t=TH.find(x=>x.id===CUR)||{};$('mn4').textContent=t.name||'تلميذ';$('mt4l').classList.add('hide');$('mt4n').classList.add('hide');$('mt4b').classList.add('hide');$('mt4v').classList.remove('hide');
  if(SUB)SUB();SUB=db.collection('threads').doc(CUR).collection('m').orderBy('at').onSnapshot(q=>{$('mc4').innerHTML=q.docs.map(x=>{const m=x.data();return '<div class="mm4 '+m.from+'"><button class="dl4" data-mid="'+x.id+'" title="حذف">🗑</button>'+esc(m.text).replace(/\n/g,'<br>')+'<small>'+(m.from==='t'?'أنت':'التلميذ')+(m.at&&m.at.toDate?' · '+iso(m.at.toDate()).replace('T',' '):'')+'</small></div>';}).join('');$('mc4').scrollTop=1e9;});
