@@ -252,6 +252,7 @@ window.uiPrompt=function(m,d){return ask(m,d,'p');};window.uiConfirm=function(m)
       <div class="msg" id="ch4cur"></div>
     </div>
     <div class="card"><h2>📊 نتائج التحدي الحالي</h2><button class="btn s" id="ch4r">تحديث النتائج</button><div id="ch4l" style="margin-top:8px"></div></div>
+    <div class="card"><h2>🏆 الترتيب العام (مجموع كل التحديات)</h2><div class="bts"><button class="btn s" id="gt4r">عرض الترتيب</button><button class="btn s" id="gt4b">إعادة الحساب من كل النتائج</button><button class="btn s" id="gt4z" style="color:#c0392b">تصفير الترتيب</button></div><div class="msg" id="gt4m"></div><div id="gt4l" style="margin-top:8px"></div></div>
   </div>
   <div id="tM" class="tab hide">
     <div class="card" id="mt4n"><h2>✉️ إرسال رسالة</h2>
@@ -606,6 +607,16 @@ $('ch4c').onclick=async()=>{if(!await uiConfirm('إلغاء تحدي الأست�
 function curKey(){const c=CFG.cur;if(c&&c.end&&new Date(c.end)>new Date())return 't'+c.seed+c.unit;const U=(CFG.units&&CFG.units.length?CFG.units:UN.map(u=>u[0]));const D=3*864e5,t0=new Date(2026,0,1).getTime(),P=Math.floor((Date.now()-t0)/D);return 'a'+P+U[((P%U.length)+U.length)%U.length];}
 $('ch4r').onclick=async()=>{$('ch4l').textContent='⏳';try{const q=await db.collection('chalres').where('key','==',curKey()).get();const L=q.docs.map(d=>d.data()).sort((a,b)=>(b.sc==null?-1:b.sc)-(a.sc==null?-1:a.sc));
  $('ch4l').innerHTML=L.length?'<div style="color:var(--m);font-size:13px">المشاركون: '+L.length+'</div>'+L.map((x,i)=>'<div class="thr"><b>'+(i+1)+'. '+esc(x.name)+'</b><span>'+(x.sc==null?'لم يُنهِ':String(x.sc).replace('.',',')+'/20')+'</span></div>').join(''):'لا توجد مشاركات بعد.';}catch(e){$('ch4l').textContent='خطأ: '+(e.code||e.message);}};
+/* ---- general ranking ---- */
+const gtShow=async()=>{$('gt4l').textContent='⏳';try{const q=await db.collection('chalpts').get();const L=q.docs.map(d=>d.data()).sort((a,b)=>(b.pts||0)-(a.pts||0)||(a.n||0)-(b.n||0));
+ $('gt4l').innerHTML=L.length?'<div style="color:var(--m);font-size:13px">عدد التلاميذ: '+L.length+'</div>'+L.map((x,i)=>'<div class="thr"><b>'+(i+1)+'. '+esc(x.name||'تلميذ')+'</b><span>'+String(x.pts||0).replace('.',',')+' ن · '+(x.n||0)+' تحدٍّ</span></div>').join(''):'لا توجد نقاط بعد.';}catch(e){$('gt4l').textContent='خطأ: '+(e.code||e.message);}};
+$('gt4r').onclick=gtShow;
+$('gt4b').onclick=async()=>{if(!await uiConfirm('إعادة حساب الترتيب العام من كل نتائج التحديات السابقة؟'))return;say('gt4m',1,'⏳ جاري الحساب…');try{const q=await db.collection('chalres').get();const A={};q.docs.forEach(d=>{const x=d.data();if(x.sc==null||!x.uid)return;const a=A[x.uid]||(A[x.uid]={name:x.name||'',pts:0,n:0,k:'',t:0});a.pts=Math.round((a.pts+(+x.sc||0))*100)/100;a.n++;const t=x.done&&x.done.toMillis?x.done.toMillis():0;if(t>=a.t){a.t=t;a.k=x.key;if(x.name)a.name=x.name;}});
+ const old=await db.collection('chalpts').get();let b=db.batch(),c=0;const flush=async()=>{if(c){await b.commit();b=db.batch();c=0;}};
+ for(const d of old.docs){if(!A[d.id]){b.delete(d.ref);c++;if(c>=400)await flush();}}
+ for(const u in A){const a=A[u];b.set(db.collection('chalpts').doc(u),{name:a.name,pts:a.pts,n:a.n,k:a.k,at:SV()});c++;if(c>=400)await flush();}await flush();
+ say('gt4m',1,'✔ تم: '+Object.keys(A).length+' تلميذ.');gtShow();}catch(e){say('gt4m',0,'خطأ: '+(e.code||e.message));}};
+$('gt4z').onclick=async()=>{if(!await uiConfirm('تصفير الترتيب العام لكل التلاميذ؟ (نتائج التحديات تبقى محفوظة)'))return;try{const q=await db.collection('chalpts').get();let b=db.batch(),c=0;for(const d of q.docs){b.delete(d.ref);c++;if(c>=400){await b.commit();b=db.batch();c=0;}}if(c)await b.commit();say('gt4m',1,'✔ صُفّر الترتيب.');gtShow();}catch(e){say('gt4m',0,'خطأ: '+(e.code||e.message));}};
 /* ---- messages ---- */
 let TH=[],CUR=null,SUB=null;
 function listen(){db.collection('threads').orderBy('at','desc').limit(200).onSnapshot(q=>{TH=q.docs.map(d=>Object.assign({id:d.id},d.data()));const n=TH.filter(t=>t.unT).length;$('mbd').textContent=n;$('mbd').classList.toggle('hide',!n);
