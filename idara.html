@@ -112,7 +112,7 @@ window.APP_HOSTS = [];
 <div id="dlg9" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:99999;align-items:center;justify-content:center;padding:18px"><div style="background:#fff;border-radius:16px;padding:16px;width:100%;max-width:380px;box-shadow:0 10px 30px rgba(0,0,0,.25)"><div id="dlg9t" style="white-space:pre-line;font-weight:700;line-height:1.7;margin-bottom:10px"></div><input id="dlg9i" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #ddd;border-radius:10px;font-size:16px;font-family:inherit;margin-bottom:10px"><div style="display:flex;gap:8px"><button id="dlg9o" class="btn g" style="flex:1;margin:0">موافق</button><button id="dlg9c" class="btn s" style="flex:1;margin:0">إلغاء</button></div></div></div>
 <script>
 (function(){function ask(msg,def,mode){return new Promise(function(res){var d=document.getElementById('dlg9'),t=document.getElementById('dlg9t'),i=document.getElementById('dlg9i'),o=document.getElementById('dlg9o'),c=document.getElementById('dlg9c');
-t.textContent=msg;i.style.display=mode==='p'?'block':'none';i.value=def==null?'':def;c.style.display=mode==='a'?'none':'block';d.style.display='flex';if(mode==='p')setTimeout(function(){i.focus();},50);
+t.textContent=msg;i.style.display=mode==='p'?'block':'none';i.value=def==null?'':def;c.style.display=mode==='a'?'none':'block';o.textContent=mode==='c'?'نعم':'موافق';c.textContent=mode==='c'?'لا':'إلغاء';d.style.display='flex';if(mode==='p')setTimeout(function(){i.focus();},50);
 function end(v){d.style.display='none';o.onclick=c.onclick=i.onkeydown=null;res(v);}
 o.onclick=function(){end(mode==='p'?i.value:true);};c.onclick=function(){end(mode==='p'?null:false);};i.onkeydown=function(e){if(e.key==='Enter')o.onclick();};});}
 window.uiPrompt=function(m,d){return ask(m,d,'p');};window.uiConfirm=function(m){return ask(m,'','c');};window.uiAlert=function(m){return ask(m,'','a');};})();
@@ -252,7 +252,7 @@ window.uiPrompt=function(m,d){return ask(m,d,'p');};window.uiConfirm=function(m)
       <div class="msg" id="ch4cur"></div>
     </div>
     <div class="card"><h2>📊 نتائج التحدي الحالي</h2><button class="btn s" id="ch4r">تحديث النتائج</button><div id="ch4l" style="margin-top:8px"></div></div>
-    <div class="card"><h2>🏆 الترتيب العام (مجموع كل التحديات)</h2><div class="bts"><button class="btn s" id="gt4r">عرض الترتيب</button><button class="btn s" id="gt4b">إعادة الحساب من كل النتائج</button><button class="btn s" id="gt4z" style="color:#c0392b">تصفير الترتيب</button></div><div class="msg" id="gt4m"></div><div id="gt4l" style="margin-top:8px"></div></div>
+    <div class="card"><h2>🏆 الترتيب العام (مجموع كل التحديات)</h2><div class="bts"><button class="btn s" id="gt4r">عرض الترتيب العام</button><button class="btn s" id="gt4z" style="color:#c0392b">تصفير كل النتائج</button></div><div class="msg" id="gt4m"></div><div id="gt4l" style="margin-top:8px"></div></div>
   </div>
   <div id="tM" class="tab hide">
     <div class="card" id="mt4n"><h2>✉️ إرسال رسالة</h2>
@@ -611,12 +611,7 @@ $('ch4r').onclick=async()=>{$('ch4l').textContent='⏳';try{const q=await db.col
 const gtShow=async()=>{$('gt4l').textContent='⏳';try{const q=await db.collection('chalpts').get();const L=q.docs.map(d=>d.data()).sort((a,b)=>(b.pts||0)-(a.pts||0)||(a.n||0)-(b.n||0));
  $('gt4l').innerHTML=L.length?'<div style="color:var(--m);font-size:13px">عدد التلاميذ: '+L.length+'</div>'+L.map((x,i)=>'<div class="thr"><b>'+(i+1)+'. '+esc(x.name||'تلميذ')+'</b><span>'+String(x.pts||0).replace('.',',')+' ن · '+(x.n||0)+' تحدٍّ</span></div>').join(''):'لا توجد نقاط بعد.';}catch(e){$('gt4l').textContent='خطأ: '+(e.code||e.message);}};
 $('gt4r').onclick=gtShow;
-$('gt4b').onclick=async()=>{if(!await uiConfirm('إعادة حساب الترتيب العام من كل نتائج التحديات السابقة؟'))return;say('gt4m',1,'⏳ جاري الحساب…');try{const q=await db.collection('chalres').get();const A={};q.docs.forEach(d=>{const x=d.data();if(x.sc==null||!x.uid)return;const a=A[x.uid]||(A[x.uid]={name:x.name||'',pts:0,n:0,k:'',t:0});a.pts=Math.round((a.pts+(+x.sc||0))*100)/100;a.n++;const t=x.done&&x.done.toMillis?x.done.toMillis():0;if(t>=a.t){a.t=t;a.k=x.key;if(x.name)a.name=x.name;}});
- const old=await db.collection('chalpts').get();let b=db.batch(),c=0;const flush=async()=>{if(c){await b.commit();b=db.batch();c=0;}};
- for(const d of old.docs){if(!A[d.id]){b.delete(d.ref);c++;if(c>=400)await flush();}}
- for(const u in A){const a=A[u];b.set(db.collection('chalpts').doc(u),{name:a.name,pts:a.pts,n:a.n,k:a.k,at:SV()});c++;if(c>=400)await flush();}await flush();
- say('gt4m',1,'✔ تم: '+Object.keys(A).length+' تلميذ.');gtShow();}catch(e){say('gt4m',0,'خطأ: '+(e.code||e.message));}};
-$('gt4z').onclick=async()=>{if(!await uiConfirm('تصفير الترتيب العام لكل التلاميذ؟ (نتائج التحديات تبقى محفوظة)'))return;try{const q=await db.collection('chalpts').get();let b=db.batch(),c=0;for(const d of q.docs){b.delete(d.ref);c++;if(c>=400){await b.commit();b=db.batch();c=0;}}if(c)await b.commit();say('gt4m',1,'✔ صُفّر الترتيب.');gtShow();}catch(e){say('gt4m',0,'خطأ: '+(e.code||e.message));}};
+$('gt4z').onclick=async()=>{if(!await uiConfirm('⚠️ تصفير كل شيء؟\nسيُحذف الترتيب العام ونتائج كل التحديات، ويبدأ الحساب من جديد.'))return;say('gt4m',1,'⏳ جاري التصفير…');try{let n=0;for(const col of ['chalpts','chalres']){const q=await db.collection(col).get();let b=db.batch(),c=0;for(const d of q.docs){b.delete(d.ref);c++;n++;if(c>=400){await b.commit();b=db.batch();c=0;}}if(c)await b.commit();}say('gt4m',1,'✔ صُفّر كل شيء، يبدأ الحساب من جديد.');gtShow();if($('ch4l'))$('ch4l').innerHTML='';}catch(e){say('gt4m',0,'خطأ: '+(e.code||e.message));}};
 /* ---- messages ---- */
 let TH=[],CUR=null,SUB=null;
 function listen(){db.collection('threads').orderBy('at','desc').limit(200).onSnapshot(q=>{TH=q.docs.map(d=>Object.assign({id:d.id},d.data()));const n=TH.filter(t=>t.unT).length;$('mbd').textContent=n;$('mbd').classList.toggle('hide',!n);
