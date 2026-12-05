@@ -466,6 +466,7 @@ function subHtml(u){const t=now(),e=u.exp?u.exp.toDate():null,dl=e?Math.max(0,Ma
     (tr1?'<div id="spr" class="hide"><div class="sg">'+B('x3','🎁','تجربة 3 أيام','y')+B('x7','🎁','تجربة أسبوع','y')+'</div></div>':'')+(sub1?'<div id="spr" class="hide"><div class="sg">'+B('rm1','🔁','تجديد شهر','bl')+B('rm3','🔁','تجديد 3 أشهر','bl')+B('rm6','🔁','تجديد 6 أشهر','bl')+B('sy','🔁','حتى نهاية السنة','bl')+'</div></div>':'');}
 function openU(id,msg){
   const u=users.find(x=>x.id===id);if(!u)return;cur=u;const s=state(u);
+  if(s==='p'&&!msg){$('sheet').classList.add('hide');pq4(id);return;}
   if(!msg)db.collection('sessions').doc(id).get().then(d=>{if(d.exists){SS[id]=d.data();const o=$('dv');if(o)o.outerHTML=devHtml(u);render();}}).catch(()=>{});
   $('sh').innerHTML='<button class="x" id="shx">×</button><h2>'+esc(u.name||u.u)+' <button class="btn s" id="enm" title="تعديل الاسم" style="padding:2px 10px;font-size:12px;width:auto;display:inline-block">✏️</button> <span class="tag '+s+'">'+SL[s]+'</span>'+(u.trial?' <span class="tag t">🎁 تجريبي</span>':'')+'</h2>'+
    '<div class="cred">اسم المستخدم: <span>'+esc(u.u)+'</span><br>كلمة المرور: <span>'+(u.pw?esc(u.pw):'غير محفوظة')+'</span><br>الهاتف: <span dir="ltr">'+(u.tel?esc(u.tel):'—')+'</span> <button class="btn s" id="etel" style="padding:2px 10px;font-size:12px;width:auto;display:inline-block">✏️</button><br>أُنشئ: '+(u.created?dmy(u.created.toDate()):'—')+'</div>'+
