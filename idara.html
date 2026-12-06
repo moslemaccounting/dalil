@@ -315,7 +315,7 @@ const TS=firebase.firestore.Timestamp, SV=()=>firebase.firestore.FieldValue.serv
 const p2=v=>String(v).padStart(2,'0');
 const dmy=d=>p2(d.getDate())+'-'+p2(d.getMonth()+1)+'-'+d.getFullYear();
 const dmyhm=d=>dmy(d)+' '+p2(d.getHours())+':'+p2(d.getMinutes());
-let users=[],G={},off=0,cur=null,SS={};let SELM=false,SEL=new Set(),LV=[];
+let users=[],G={},off=0,cur=null,SS={};let LD=false,OFFP=Promise.resolve();let SELM=false,SEL=new Set(),LV=[];
 window.__adm={get users(){return users},get cur(){return cur},get SEL(){return SEL}};
 const now=()=>new Date(Date.now()+off); // world time from Google's servers
 const gref=()=>db.collection('settings').doc('global');
@@ -325,8 +325,8 @@ $('lg').onclick=()=>{$('lm').textContent='';auth.signInWithEmailAndPassword($('e
 $('out').onclick=()=>auth.signOut();
 auth.onAuthStateChanged(async u=>{$('login').classList.toggle('hide',!!u);$('panel').classList.toggle('hide',!u);
   if(!u)return;
-  try{const r=db.collection('sessions').doc(u.uid);await r.set({at:SV(),admin:true});const s=await r.get({source:'server'});if(s.data().at)off=s.data().at.toMillis()-Date.now();}catch(_){}
-  tick();setInterval(tick,30000);load();info();
+  OFFP=(async()=>{try{const r=db.collection('sessions').doc(u.uid);await r.set({at:SV(),admin:true});const s=await r.get({source:'server'});if(s.data().at)off=s.data().at.toMillis()-Date.now();}catch(_){}})();
+  load();info();await OFFP;tick();setInterval(tick,30000);
   gref().onSnapshot(s=>{G=s.exists?s.data():{};renderS();},e=>{$('pm2').className='msg err';$('pm2').textContent='لا توجد صلاحية للإعدادات: حدّث قواعد Firestore ('+e.code+')';});});
 function tick(){$('clk').textContent='🕒 الساعة العالمية: '+dmyhm(now());render();renderS();}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
@@ -356,17 +356,17 @@ function saveCache(){try{localStorage.setItem('adm_cache',ser({u:users,s:SS,t:sy
 let syncT=0;
 async function load(full){
   let c=null;if(!full){try{c=des(localStorage.getItem('adm_cache')||'null');}catch(_){c=null;}}
-  const t0=Date.now()+off-120000;
+  const tS=Date.now();
   try{
-    if(c&&c.t){users=c.u||[];SS=c.s||{};render();
+    if(c&&c.t){users=c.u||[];SS=c.s||{};LD=true;render();
       const q=await db.collection('users').where('mt','>',TS.fromMillis(c.t)).get();
       q.docs.forEach(d=>{const o=Object.assign({id:d.id},d.data()),i=users.findIndex(x=>x.id===d.id);if(i>=0)users[i]=o;else users.push(o);});
       const q2=await db.collection('sessions').where('at','>',TS.fromMillis(c.t)).get();q2.docs.forEach(d=>SS[d.id]=d.data());
     } else {
-      const s=await db.collection('users').get();users=s.docs.map(d=>Object.assign({id:d.id},d.data()));render();
+      const s=await db.collection('users').get();users=s.docs.map(d=>Object.assign({id:d.id},d.data()));LD=true;render();
       try{const q=await db.collection('sessions').get();SS={};q.docs.forEach(d=>SS[d.id]=d.data());}catch(_){}
     }
-    syncT=t0;saveCache();try{livePend();liveAll();sumFix();telSync(users);phLoad().then(()=>render()).catch(()=>{});}catch(_){};render();
+    await OFFP;syncT=tS+off-120000;saveCache();try{livePend();liveAll();sumFix();telSync(users);phLoad().then(()=>render()).catch(()=>{});}catch(_){};render();
   }catch(e){if(!users||!users.length)$('list').innerHTML='<div class="msg err">لا توجد صلاحية: تأكد أن بريدك مكتوب في قواعد Firestore ('+e.code+')</div>';}
 }
 $('rfull').onclick=async()=>{$('rfull').disabled=true;await load(true);$('rfull').disabled=false;toast('✔ حُدّثت القائمة');};
@@ -381,7 +381,7 @@ function render(){
   let L=users.filter(u=>(!q||(u.name||'').toLowerCase().includes(q)||(u.u||'').includes(q)||(u.tel||'').includes(q))&&(!f||(f==='t'?!!u.trial:state(u)===f)));
   L.sort(so==='nm'?(a,b)=>(a.name||'').localeCompare(b.name||'','ar'):so==='exp'?(a,b)=>(a.exp?a.exp.seconds:9e9)-(b.exp?b.exp.seconds:9e9):(a,b)=>(b.created?.seconds||0)-(a.created?.seconds||0));
   $('list').innerHTML=L.length?L.map(u=>{const s=state(u);const ss=SS[u.id]||{},warn=(ss.blocked?' <span title="موقوف تلقائياً">⛔</span>':'')+((ss.tries&&!ss.blocked&&!ss.allowNew)?' <span title="يحاول الدخول من هاتف جديد — افتحه واضغط «السماح بهاتف جديد»">⚠️</span>':'');return '<div class="usr'+(SEL.has(u.id)?' on':'')+'" data-id="'+u.id+'"><span class="ck">✓</span><div class="i"><b>'+esc(u.name||u.u)+warn+(u.trial?' <span class="tag t">🎁 تجريبي</span>':'')+(u.self?' <span title="سجّل بنفسه">🆕</span>':'')+'</b><small><span dir="ltr">'+esc(u.u)+'</span>'+(u.tel?' · <span dir="ltr">'+esc(u.tel)+'</span>':'')+' · حتى '+(u.exp?dmy(u.exp.toDate()):'—')+' '+left(u)+'</small></div><span class="tag '+s+'">'+SL[s]+'</span><span class="ar">‹</span></div>';}).join('')
-    :'<div class="msg" style="color:#7a6f6a">لا يوجد تلاميذ.</div>';
+    :'<div class="msg" style="color:#7a6f6a">'+(LD?'لا يوجد تلاميذ.':'⏳ جاري تحميل القائمة…')+'</div>';
   $('list').querySelectorAll('.usr').forEach(r=>r.onclick=()=>{if(SELM){const id=r.dataset.id;SEL.has(id)?SEL.delete(id):SEL.add(id);r.classList.toggle('on',SEL.has(id));selUpd();}else openU(r.dataset.id);});
   LV=L;selUpd();
 }
