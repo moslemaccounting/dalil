@@ -338,6 +338,7 @@ const ser=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&typeof v.toMillis==
 const des=t=>JSON.parse(t,(k,v)=>v&&v.__ts!=null?TS.fromMillis(v.__ts):v);
 // live: new registration requests appear without leaving the app
 let PUNS=null;function livePend(){if(PUNS)return;PUNS=db.collection('users').where('self','==',true).where('active','==',false).onSnapshot(q=>{let ch=0;
+  const ids=new Set(q.docs.map(d=>d.id));users.filter(u=>u.self&&!u.active&&!u.exp&&!ids.has(u.id)).forEach(u=>{db.collection('users').doc(u.id).get().then(d=>{const i=users.findIndex(x=>x.id===u.id);if(i<0)return;if(d.exists)users[i]=Object.assign({id:d.id},d.data());else users.splice(i,1);saveCache();render();}).catch(()=>{});});
   q.docChanges().forEach(c=>{const o=Object.assign({id:c.doc.id},c.doc.data()),i=users.findIndex(x=>x.id===o.id);if(c.type==='removed')return;if(i>=0)users[i]=o;else users.push(o);ch=1;});
   if(ch){saveCache();render();telSync(q.docs.map(d=>Object.assign({id:d.id},d.data())));}},()=>{});}
 // phone numbers already used are saved (tels/{number}) so nobody can register again with them
