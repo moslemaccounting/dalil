@@ -732,18 +732,18 @@ const gtShow=async()=>{$('gt4l').textContent='⏳';try{const v=$('gt4s').value;l
 $('gt4r').onclick=gtShow;
 $('gt4z').onclick=async()=>{if(!await uiConfirm('⚠️ تصفير كل شيء؟\nسيُحذف الترتيب ونتائج كل التحديات، ويبدأ الحساب من جديد.'))return;say('gt4m',1,'⏳ جاري التصفير…');try{let n=0;for(const col of ['chalpts','chalm','chalres']){const q=await db.collection(col).get();let b=db.batch(),c=0;for(const d of q.docs){b.delete(d.ref);c++;n++;if(c>=400){await b.commit();b=db.batch();c=0;}}if(c)await b.commit();}say('gt4m',1,'✔ صُفّر كل شيء، يبدأ الحساب من جديد.');gtShow();if($('ch4l'))$('ch4l').innerHTML='';}catch(e){say('gt4m',0,'خطأ: '+(e.code||e.message));}};
 /* ---- messages ---- */
-let TH=[],CUR=null,SUB=null;
-function listen(){db.collection('threads').orderBy('at','desc').limit(200).onSnapshot(q=>{TH=q.docs.map(d=>Object.assign({id:d.id},d.data()));const n=TH.filter(t=>t.unT).length;$('mbd').textContent=n;$('mbd').classList.toggle('hide',!n);$('mbd').parentNode.classList.toggle('alert',n>0);
- $('ml4').innerHTML=TH.length?TH.map(t=>'<div class="thr'+(t.unT?' un':'')+'" data-th="'+t.id+'"><b>'+esc(t.name||'تلميذ')+'</b><small>'+esc((t.last||'').slice(0,40))+'</small></div>').join(''):'لا توجد رسائل.';},e=>{$('ml4').textContent='لا توجد صلاحية: أضف قواعد threads في Firestore.';});}
-$('ml4').onclick=e=>{const d=e.target.closest('[data-th]');if(!d)return;CUR=d.dataset.th;const t=TH.find(x=>x.id===CUR)||{};$('mn4').textContent=t.name||'تلميذ';$('mt4l').classList.add('hide');$('mt4n').classList.add('hide');$('mt4b').classList.add('hide');$('mt4v').classList.remove('hide');
- if(SUB)SUB();SUB=db.collection('threads').doc(CUR).collection('m').orderBy('at').onSnapshot(q=>{$('mc4').innerHTML=q.docs.map(x=>{const m=x.data();return '<div class="mm4 '+m.from+'"><button class="dl4" data-mid="'+x.id+'" title="حذف">🗑</button>'+esc(m.text).replace(/\n/g,'<br>')+'<small>'+(m.from==='t'?'أنت':'التلميذ')+(m.at&&m.at.toDate?' · '+iso(m.at.toDate()).replace('T',' '):'')+'</small></div>';}).join('');$('mc4').scrollTop=1e9;});
+let TH=[],CUR=null,SUB=null,TLIM=30,TUNS=null;
+function listen(){if(TUNS)TUNS();TUNS=db.collection('threads').orderBy('at','desc').limit(TLIM).onSnapshot(q=>{TH=q.docs.map(d=>Object.assign({id:d.id},d.data()));const n=TH.filter(t=>t.unT).length;$('mbd').textContent=n;$('mbd').classList.toggle('hide',!n);$('mbd').parentNode.classList.toggle('alert',n>0);
+ $('ml4').innerHTML=TH.length?TH.map(t=>'<div class="thr'+(t.unT?' un':'')+'" data-th="'+t.id+'"><b>'+esc(t.name||'تلميذ')+'</b><small>'+esc((t.last||'').slice(0,40))+'</small></div>').join(''):'لا توجد رسائل.';if(TH.length>=TLIM)$('ml4').insertAdjacentHTML('beforeend','<button class="btn s" id="tmore" style="margin-top:8px">عرض محادثات أقدم</button>');},e=>{$('ml4').textContent='لا توجد صلاحية: أضف قواعد threads في Firestore.';});}
+$('ml4').onclick=e=>{if(e.target.id==='tmore'){TLIM+=30;listen();return;}const d=e.target.closest('[data-th]');if(!d)return;CUR=d.dataset.th;const t=TH.find(x=>x.id===CUR)||{};$('mn4').textContent=t.name||'تلميذ';$('mt4l').classList.add('hide');$('mt4n').classList.add('hide');$('mt4b').classList.add('hide');$('mt4v').classList.remove('hide');
+ if(SUB)SUB();SUB=db.collection('threads').doc(CUR).collection('m').orderBy('at','desc').limit(40).onSnapshot(q=>{$('mc4').innerHTML=q.docs.slice().reverse().map(x=>{const m=x.data();return '<div class="mm4 '+m.from+'"><button class="dl4" data-mid="'+x.id+'" title="حذف">🗑</button>'+esc(m.text).replace(/\n/g,'<br>')+'<small>'+(m.from==='t'?'أنت':'التلميذ')+(m.at&&m.at.toDate?' · '+iso(m.at.toDate()).replace('T',' '):'')+'</small></div>';}).join('');$('mc4').scrollTop=1e9;});
  db.collection('threads').doc(CUR).set({unT:false},{merge:true}).catch(()=>{});};
 $('mb4').onclick=()=>{if(SUB)SUB();SUB=null;CUR=null;$('mt4v').classList.add('hide');$('mt4l').classList.remove('hide');$('mt4n').classList.remove('hide');$('mt4b').classList.remove('hide');};
 $('msd4').onclick=async()=>{const t=$('mr4').value.trim();if(!t||!CUR)return;$('msd4').disabled=true;try{await db.collection('threads').doc(CUR).collection('m').add({from:'t',text:t,at:SV()});await db.collection('threads').doc(CUR).set({last:'الأستاذ: '+t.slice(0,100),at:SV(),unS:true,unT:false},{merge:true});$('mr4').value='';}catch(e){uiAlert('خطأ: '+(e.code||e.message));}$('msd4').disabled=false;};
 auth.onAuthStateChanged(u=>{if(u){load();listen();}});
 /* ---- new message / to all ---- */
 let USR=[];
-async function loadUsers(){try{const q=await db.collection('users').get();const now=Date.now();USR=q.docs.map(d=>Object.assign({id:d.id},d.data())).map(u=>Object.assign(u,{act:!!(u.active&&u.exp&&u.exp.toMillis&&u.exp.toMillis()>now),nm:u.name||u.u||'مشترك'})).sort((a,b)=>(b.act-a.act)||a.nm.localeCompare(b.nm,'ar'));
+async function loadUsers(){try{const now=Date.now();USR=((window.__adm&&window.__adm.users)||[]).map(d=>Object.assign({},d)).map(u=>Object.assign(u,{act:!!(u.active&&u.exp&&u.exp.toMillis&&u.exp.toMillis()>now),nm:u.name||u.u||'مشترك'})).sort((a,b)=>(b.act-a.act)||a.nm.localeCompare(b.nm,'ar'));
  const n=USR.filter(u=>u.act).length;$('nr4').innerHTML='<option value="">— اختر —</option><option value="*">📢 كل المشتركين المفعّلين ('+n+')</option>'+USR.map(u=>'<option value="'+u.id+'">'+esc(u.nm)+(u.act?'':' (غير مفعّل)')+'</option>').join('');}catch(e){$('nr4').innerHTML='<option value="">تعذر تحميل المشتركين</option>';}}
 async function sendTo(u,t){const r=db.collection('threads').doc(u.id);const d=await r.collection('m').add({from:'t',text:t,at:SV()});BCI.push([u.id,d.id]);await r.set({name:u.nm,last:'الأستاذ: '+t.slice(0,100),at:SV(),unS:true,unT:false},{merge:true});}
 $('ns4').onclick=async()=>{const to=$('nr4').value,t=$('nt4').value.trim();if(!to||!t){say('nm4',0,'اختر المرسَل إليه واكتب الرسالة.');return;}
@@ -751,7 +751,7 @@ $('ns4').onclick=async()=>{const to=$('nr4').value,t=$('nt4').value.trim();if(!t
  if(to==='*'&&!await uiConfirm('إرسال هذه الرسالة إلى '+L.length+' مشترك؟'))return;$('ns4').disabled=true;let ok=0;
  BCI=[];for(const u of L){try{await sendTo(u,t);ok++;$('nm4').className='msg';$('nm4').textContent='⏳ '+ok+' / '+L.length;}catch(e){}}
  bcSave(t);$('ns4').disabled=false;say('nm4',ok===L.length,'✔ أُرسلت إلى '+ok+' من '+L.length+'.');if(ok)$('nt4').value='';};
-auth.onAuthStateChanged(u=>{if(u)loadUsers();});
+auth.onAuthStateChanged(u=>{if(u)setTimeout(loadUsers,2500);});document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-t="tM"]');if(b)loadUsers();});
 /* ---- delete (admin only) ---- */
 let BCI=[];
 const bcGet=()=>{try{return JSON.parse(localStorage.getItem('bc4')||'[]');}catch(e){return [];}};
