@@ -336,6 +336,10 @@ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.que
 // the student list is kept on this phone: only students changed since the last opening are read again (saves reads)
 const ser=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&typeof v.toMillis==='function'?{__ts:v.toMillis()}:(v&&v.seconds!=null&&v.nanoseconds!=null&&Object.keys(v).length===2?{__ts:v.seconds*1000}:v));
 const des=t=>JSON.parse(t,(k,v)=>v&&v.__ts!=null?TS.fromMillis(v.__ts):v);
+// live: any change to a student (from either phone) appears here — 1 read per changed student
+let AUNS=null,GUNS=null;function liveAll(){if(AUNS)return;
+  AUNS=db.collection('users').where('mt','>',TS.fromMillis(Math.max(0,syncT-180000))).onSnapshot(q=>{let ch=0;q.docChanges().forEach(c=>{if(c.type==='removed')return;const o=Object.assign({id:c.doc.id},c.doc.data()),i=users.findIndex(x=>x.id===o.id);if(i>=0)users[i]=o;else users.push(o);ch=1;});if(ch){saveCache();render();if(cur&&!$('sheet').classList.contains('hide')){const u=users.find(x=>x.id===cur.id);if(u)cur=u;}}},()=>{});
+  GUNS=db.collection('sessions').doc('_gone').onSnapshot(d=>{const ids=new Set((d.exists&&d.data().ids)||[]),n=users.length;users=users.filter(u=>!ids.has(u.id));if(users.length!==n){saveCache();render();}},()=>{});}
 // live: new registration requests appear without leaving the app
 let PUNS=null;function livePend(){if(PUNS)return;PUNS=db.collection('users').where('self','==',true).where('active','==',false).onSnapshot(q=>{let ch=0;
   const ids=new Set(q.docs.map(d=>d.id));users.filter(u=>u.self&&!u.active&&!u.exp&&!ids.has(u.id)).forEach(u=>{db.collection('users').doc(u.id).get().then(d=>{const i=users.findIndex(x=>x.id===u.id);if(i<0)return;if(d.exists)users[i]=Object.assign({id:d.id},d.data());else users.splice(i,1);saveCache();render();}).catch(()=>{});});
@@ -361,7 +365,7 @@ async function load(full){
       const s=await db.collection('users').get();users=s.docs.map(d=>Object.assign({id:d.id},d.data()));render();
       try{const q=await db.collection('sessions').get();SS={};q.docs.forEach(d=>SS[d.id]=d.data());}catch(_){}
     }
-    syncT=t0;saveCache();try{livePend();telSync(users);phLoad().then(()=>render()).catch(()=>{});}catch(_){};render();
+    syncT=t0;saveCache();try{livePend();liveAll();telSync(users);phLoad().then(()=>render()).catch(()=>{});}catch(_){};render();
   }catch(e){if(!users||!users.length)$('list').innerHTML='<div class="msg err">لا توجد صلاحية: تأكد أن بريدك مكتوب في قواعد Firestore ('+e.code+')</div>';}
 }
 $('rfull').onclick=async()=>{$('rfull').disabled=true;await load(true);$('rfull').disabled=false;toast('✔ حُدّثت القائمة');};
@@ -396,6 +400,7 @@ async function delUser(u){
   if(u.pw){try{const c=await sec.auth().signInWithEmailAndPassword(u.u+'@'+USER_DOMAIN,u.pw);await c.user.delete();}catch(_){}try{await sec.auth().signOut();}catch(_){}}
   try{await db.collection('sessions').doc(u.id).delete();}catch(_){}
   await db.collection('users').doc(u.id).delete();
+  try{await db.collection('sessions').doc('_gone').set({ids:firebase.firestore.FieldValue.arrayUnion(u.id),at:SV()},{merge:true});}catch(_){}
   users=users.filter(x=>x!==u);delete SS[u.id];}
 $('q').oninput=render;$('fl').onchange=render;$('so').onchange=render;
 
@@ -736,8 +741,10 @@ let TH=[],CUR=null,SUB=null,TLIM=30,TUNS=null;
 function listen(){if(TUNS)TUNS();TUNS=db.collection('threads').orderBy('at','desc').limit(TLIM).onSnapshot(q=>{TH=q.docs.map(d=>Object.assign({id:d.id},d.data()));const n=TH.filter(t=>t.unT).length;$('mbd').textContent=n;$('mbd').classList.toggle('hide',!n);$('mbd').parentNode.classList.toggle('alert',n>0);
  $('ml4').innerHTML=TH.length?TH.map(t=>'<div class="thr'+(t.unT?' un':'')+'" data-th="'+t.id+'"><b>'+esc(t.name||'تلميذ')+'</b><small>'+esc((t.last||'').slice(0,40))+'</small></div>').join(''):'لا توجد رسائل.';if(TH.length>=TLIM)$('ml4').insertAdjacentHTML('beforeend','<button class="btn s" id="tmore" style="margin-top:8px">عرض محادثات أقدم</button>');},e=>{$('ml4').textContent='لا توجد صلاحية: أضف قواعد threads في Firestore.';});}
 $('ml4').onclick=e=>{if(e.target.id==='tmore'){TLIM+=30;listen();return;}const d=e.target.closest('[data-th]');if(!d)return;CUR=d.dataset.th;const t=TH.find(x=>x.id===CUR)||{};$('mn4').textContent=t.name||'تلميذ';$('mt4l').classList.add('hide');$('mt4n').classList.add('hide');$('mt4b').classList.add('hide');$('mt4v').classList.remove('hide');
- if(SUB)SUB();SUB=db.collection('threads').doc(CUR).collection('m').orderBy('at','desc').limit(40).onSnapshot(q=>{$('mc4').innerHTML=q.docs.slice().reverse().map(x=>{const m=x.data();return '<div class="mm4 '+m.from+'"><button class="dl4" data-mid="'+x.id+'" title="حذف">🗑</button>'+esc(m.text).replace(/\n/g,'<br>')+'<small>'+(m.from==='t'?'أنت':'التلميذ')+(m.at&&m.at.toDate?' · '+iso(m.at.toDate()).replace('T',' '):'')+'</small></div>';}).join('');$('mc4').scrollTop=1e9;});
+ MLIM=40;subM(0);
  db.collection('threads').doc(CUR).set({unT:false},{merge:true}).catch(()=>{});};
+let MLIM=40;function subM(old){if(SUB)SUB();SUB=db.collection('threads').doc(CUR).collection('m').orderBy('at','desc').limit(MLIM).onSnapshot(q=>{const c=$('mc4'),h0=c.scrollHeight,t0=c.scrollTop;c.innerHTML=(q.docs.length>=MLIM?'<button id="mold4" style="display:block;margin:4px auto 8px;border:1px solid #cbd5e1;background:#f8fafc;border-radius:10px;padding:6px 14px;font:inherit;cursor:pointer">⬆ رسائل أقدم</button>':'')+q.docs.slice().reverse().map(x=>{const m=x.data();return '<div class="mm4 '+m.from+'"><button class="dl4" data-mid="'+x.id+'" title="حذف">🗑</button>'+esc(m.text).replace(/\n/g,'<br>')+'<small>'+(m.from==='t'?'أنت':'التلميذ')+(m.at&&m.at.toDate?' · '+iso(m.at.toDate()).replace('T',' '):'')+'</small></div>';}).join('');if(old){c.scrollTop=c.scrollHeight-h0+t0;old=0;}else c.scrollTop=1e9;});}
+$('mc4').addEventListener('click',e=>{if(e.target.id==='mold4'){e.stopPropagation();MLIM+=40;subM(1);}});
 $('mb4').onclick=()=>{if(SUB)SUB();SUB=null;CUR=null;$('mt4v').classList.add('hide');$('mt4l').classList.remove('hide');$('mt4n').classList.remove('hide');$('mt4b').classList.remove('hide');};
 $('msd4').onclick=async()=>{const t=$('mr4').value.trim();if(!t||!CUR)return;$('msd4').disabled=true;try{await db.collection('threads').doc(CUR).collection('m').add({from:'t',text:t,at:SV()});await db.collection('threads').doc(CUR).set({last:'الأستاذ: '+t.slice(0,100),at:SV(),unS:true,unT:false},{merge:true});$('mr4').value='';}catch(e){uiAlert('خطأ: '+(e.code||e.message));}$('msd4').disabled=false;};
 auth.onAuthStateChanged(u=>{if(u){load();listen();}});
