@@ -337,6 +337,7 @@ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.que
 const ser=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&typeof v.toMillis==='function'?{__ts:v.toMillis()}:(v&&v.seconds!=null&&v.nanoseconds!=null&&Object.keys(v).length===2?{__ts:v.seconds*1000}:v));
 const des=t=>JSON.parse(t,(k,v)=>v&&v.__ts!=null?TS.fromMillis(v.__ts):v);
 // live: any change to a student (from either phone) appears here — 1 read per changed student
+async function sumFix(){try{if(localStorage.getItem('sum1'))return;const q=await db.collection('chalres').get();const M={};q.docs.forEach(d=>{const x=d.data();if(x.sc==null||!x.uid||!x.g)return;(M[x.g]=M[x.g]||{})[x.uid]={name:x.name||'',sc:x.sc,k:x.key||'',t:x.done||x.at||SV()};});for(const g in M)await db.collection('chalsum').doc(g).set({r:M[g]},{merge:true});localStorage.setItem('sum1','1');}catch(_){}}
 let AUNS=null,GUNS=null;function liveAll(){if(AUNS)return;
   AUNS=db.collection('users').where('mt','>',TS.fromMillis(Math.max(0,syncT-180000))).onSnapshot(q=>{let ch=0;q.docChanges().forEach(c=>{if(c.type==='removed')return;const o=Object.assign({id:c.doc.id},c.doc.data()),i=users.findIndex(x=>x.id===o.id);if(i>=0)users[i]=o;else users.push(o);ch=1;});if(ch){saveCache();render();if(cur&&!$('sheet').classList.contains('hide')){const u=users.find(x=>x.id===cur.id);if(u)cur=u;}}},()=>{});
   GUNS=db.collection('sessions').doc('_gone').onSnapshot(d=>{const ids=new Set((d.exists&&d.data().ids)||[]),n=users.length;users=users.filter(u=>!ids.has(u.id));if(users.length!==n){saveCache();render();}},()=>{});}
@@ -365,7 +366,7 @@ async function load(full){
       const s=await db.collection('users').get();users=s.docs.map(d=>Object.assign({id:d.id},d.data()));render();
       try{const q=await db.collection('sessions').get();SS={};q.docs.forEach(d=>SS[d.id]=d.data());}catch(_){}
     }
-    syncT=t0;saveCache();try{livePend();liveAll();telSync(users);phLoad().then(()=>render()).catch(()=>{});}catch(_){};render();
+    syncT=t0;saveCache();try{livePend();liveAll();sumFix();telSync(users);phLoad().then(()=>render()).catch(()=>{});}catch(_){};render();
   }catch(e){if(!users||!users.length)$('list').innerHTML='<div class="msg err">لا توجد صلاحية: تأكد أن بريدك مكتوب في قواعد Firestore ('+e.code+')</div>';}
 }
 $('rfull').onclick=async()=>{$('rfull').disabled=true;await load(true);$('rfull').disabled=false;toast('✔ حُدّثت القائمة');};
@@ -735,7 +736,7 @@ $('gt4s').onchange=()=>gtShow();
 const gtShow=async()=>{$('gt4l').textContent='⏳';try{const v=$('gt4s').value;let L0;if(v==='all'){const q=await db.collection('chalpts').get();L0=q.docs.map(d=>d.data());}else{const G=last5(CFG);const q=G.length?await db.collection('chalres').where('g','in',G).get():{docs:[]};const A={};q.docs.forEach(d=>{const x=d.data();if(x.sc==null||!x.uid)return;const a=A[x.uid]||(A[x.uid]={name:x.name,pts:0,n:0});a.pts=Math.round((a.pts+(+x.sc||0))*2)/2;a.n++;});L0=Object.values(A);}const L=L0.filter(x=>(x.pts||0)>0).sort((a,b)=>(b.pts||0)-(a.pts||0)||(a.n||0)-(b.n||0));
  $('gt4l').innerHTML=L.length?'<div style="color:var(--m);font-size:13px">عدد التلاميذ: '+L.length+'</div>'+L.map((x,i)=>'<div class="thr"><b>'+(i<3?['🥇','🥈','🥉'][i]+' ':(i+1)+'. ')+esc(x.name||'تلميذ')+'</b><span>'+String(x.pts||0).replace('.',',')+' ن · '+(x.n||0)+' تحدٍّ</span></div>').join(''):'لا توجد نقاط بعد.';}catch(e){$('gt4l').textContent='خطأ: '+(e.code||e.message);}};
 $('gt4r').onclick=gtShow;
-$('gt4z').onclick=async()=>{if(!await uiConfirm('⚠️ تصفير كل شيء؟\nسيُحذف الترتيب ونتائج كل التحديات، ويبدأ الحساب من جديد.'))return;say('gt4m',1,'⏳ جاري التصفير…');try{let n=0;for(const col of ['chalpts','chalm','chalres']){const q=await db.collection(col).get();let b=db.batch(),c=0;for(const d of q.docs){b.delete(d.ref);c++;n++;if(c>=400){await b.commit();b=db.batch();c=0;}}if(c)await b.commit();}say('gt4m',1,'✔ صُفّر كل شيء، يبدأ الحساب من جديد.');gtShow();if($('ch4l'))$('ch4l').innerHTML='';}catch(e){say('gt4m',0,'خطأ: '+(e.code||e.message));}};
+$('gt4z').onclick=async()=>{if(!await uiConfirm('⚠️ تصفير كل شيء؟\nسيُحذف الترتيب ونتائج كل التحديات، ويبدأ الحساب من جديد.'))return;say('gt4m',1,'⏳ جاري التصفير…');try{let n=0;for(const col of ['chalpts','chalm','chalres','chalsum']){const q=await db.collection(col).get();let b=db.batch(),c=0;for(const d of q.docs){b.delete(d.ref);c++;n++;if(c>=400){await b.commit();b=db.batch();c=0;}}if(c)await b.commit();}say('gt4m',1,'✔ صُفّر كل شيء، يبدأ الحساب من جديد.');gtShow();if($('ch4l'))$('ch4l').innerHTML='';}catch(e){say('gt4m',0,'خطأ: '+(e.code||e.message));}};
 /* ---- messages ---- */
 let TH=[],CUR=null,SUB=null,TLIM=30,TUNS=null;
 function listen(){if(TUNS)TUNS();TUNS=db.collection('threads').orderBy('at','desc').limit(TLIM).onSnapshot(q=>{TH=q.docs.map(d=>Object.assign({id:d.id},d.data()));const n=TH.filter(t=>t.unT).length;$('mbd').textContent=n;$('mbd').classList.toggle('hide',!n);$('mbd').parentNode.classList.toggle('alert',n>0);
