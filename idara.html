@@ -285,7 +285,7 @@ window.uiPrompt=function(m,d){return ask(m,d,'p');};window.uiConfirm=function(m)
       <div class="msg" id="ch4cur"></div>
     </div>
     <div class="card"><h2>📊 نتائج التحدي الحالي</h2><div style="color:var(--m);font-size:13px">🟢 حيّة: تتحدّث وحدها ما دام هذا القسم مفتوحاً.</div><div id="ch4l" style="margin-top:8px"></div></div>
-    <div class="card"><h2>🏆 ترتيب التلاميذ</h2><div style="color:var(--m);font-size:13px;margin-bottom:6px">التلاميذ يرون ترتيب آخر 5 تحديات (أفضل 10).</div><select id="gt4s"></select><div class="bts"><button class="btn s" id="gt4r">عرض الترتيب</button><button class="btn s" id="gt4z" style="color:#c0392b">تصفير كل النتائج</button></div><div class="msg" id="gt4m"></div><div id="gt4l" style="margin-top:8px"></div></div>
+    <div class="card"><h2>🏆 ترتيب التلاميذ</h2><div style="color:var(--m);font-size:13px;margin-bottom:6px">التلاميذ يرون ترتيب آخر 5 تحديات (أفضل 5 + ترتيب كل تلميذ).</div><select id="gt4s"></select><div class="bts"><button class="btn s" id="gt4r">عرض الترتيب</button><button class="btn s" id="gt4z" style="color:#c0392b">تصفير كل النتائج</button></div><div class="msg" id="gt4m"></div><div id="gt4l" style="margin-top:8px"></div></div>
   </div>
   <div id="tM" class="tab hide">
     <div class="card" id="mt4n"><h2>✉️ إرسال رسالة</h2>
@@ -337,7 +337,7 @@ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.que
 const ser=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&typeof v.toMillis==='function'?{__ts:v.toMillis()}:(v&&v.seconds!=null&&v.nanoseconds!=null&&Object.keys(v).length===2?{__ts:v.seconds*1000}:v));
 const des=t=>JSON.parse(t,(k,v)=>v&&v.__ts!=null?TS.fromMillis(v.__ts):v);
 // live: any change to a student (from either phone) appears here — 1 read per changed student
-async function sumFix(){try{if(localStorage.getItem('sum2'))return;const q=await db.collection('chalres').get();const M={};q.docs.forEach(d=>{const x=d.data();if(x.sc==null||!x.uid||!x.g)return;(M[x.g]=M[x.g]||{})[x.uid]={name:x.name||'',sc:x.sc,k:x.key||'',t:x.done||x.at||SV()};});for(const g in M)await db.collection('chalsum').doc(g).set({r:M[g]},{merge:true});localStorage.setItem('sum2','1');}catch(_){}}
+async function sumFix(){try{if(localStorage.getItem('sum3'))return;const q=await db.collection('chalres').get();const M={};q.docs.forEach(d=>{const x=d.data();const ky=x.key||d.id.split('_')[0];const g=x.g||(ky[0]==='a'?(ky.match(/^a\d+/)||[ky])[0]:ky);if(x.sc==null||!x.uid||!g)return;(M[g]=M[g]||{})[x.uid]={name:x.name||'',sc:x.sc,k:ky,t:x.done||x.at||SV()};});for(const g in M)await db.collection('chalsum').doc(g).set({r:M[g]},{merge:true});localStorage.setItem('sum3','1');}catch(_){}}
 let AUNS=null,GUNS=null;function liveAll(){if(AUNS)return;
   AUNS=db.collection('users').where('mt','>',TS.fromMillis(Math.max(0,syncT-180000))).onSnapshot(q=>{let ch=0;q.docChanges().forEach(c=>{if(c.type==='removed')return;const o=Object.assign({id:c.doc.id},c.doc.data()),i=users.findIndex(x=>x.id===o.id);if(i>=0)users[i]=o;else users.push(o);ch=1;});if(ch){saveCache();render();if(cur&&!$('sheet').classList.contains('hide')){const u=users.find(x=>x.id===cur.id);if(u)cur=u;}}},()=>{});
   GUNS=db.collection('sessions').doc('_gone').onSnapshot(d=>{const ids=new Set((d.exists&&d.data().ids)||[]),n=users.length;users=users.filter(u=>!ids.has(u.id));if(users.length!==n){saveCache();render();}},()=>{});}
@@ -792,5 +792,5 @@ $('mds4').onclick=async()=>{const t=$('mdx4').value.trim();if(!t){say('mdm4',0,'
 <div id="mdl4" class="hide" style="position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center"><div style="background:#fff;width:100%;max-width:600px;border-radius:20px 20px 0 0;padding:16px">
 <h2 style="margin:0 0 6px">✉️ رسالة إلى <span id="mdt4"></span></h2><textarea id="mdx4" rows="5" placeholder="اكتب رسالتك هنا" style="width:100%;box-sizing:border-box"></textarea>
 <div class="bts"><button class="btn g" id="mds4">إرسال</button><button class="btn s" id="mdc4">إلغاء</button></div><div class="msg" id="mdm4"></div></div></div>
-<div style="position:fixed;bottom:4px;left:6px;font-size:10px;color:#999;z-index:9999;pointer-events:none">v2.64</div></body>
+<div style="position:fixed;bottom:4px;left:6px;font-size:10px;color:#999;z-index:9999;pointer-events:none">v2.66</div></body>
 </html>
