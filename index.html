@@ -130,7 +130,7 @@ if(typeof FIREBASE_CONFIG==='undefined'){bad('ملف config.js غير موجود
 if(JSON.stringify(FIREBASE_CONFIG).includes('ضع_هنا')){bad('لم تُملأ إعدادات Firebase في ملف config.js بعد.');return;}
 (function(){
 firebase.initializeApp(FIREBASE_CONFIG);
-const APP_VERSION=19; // version of this installed app (compared with the version the admin publishes)
+const APP_VERSION=20; // version of this installed app (compared with the version the admin publishes)
 const auth=firebase.auth(), db=firebase.firestore();
 const SID=Math.random().toString(36).slice(2)+Date.now().toString(36);
 const $=id=>document.getElementById(id);
@@ -165,7 +165,7 @@ $('wto').onclick=()=>{if(WUNS)WUNS();$('wt').hidden=true;$('lf').hidden=false;au
 function esc(t){return String(t).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));}
 // ===== self registration (v16) =====
 let REG=false;
-db.collection('public').doc('reg').get().then(d=>{const r=d.exists?d.data():{};if(r.open!==false){$('rgo').hidden=false;$('nt0').textContent='ليس لديك حساب؟';}}).catch(()=>{$('rgo').hidden=false;});
+let REGD={};db.collection('public').doc('reg').get().then(d=>{const r=d.exists?d.data():{};REGD=r;if(r.open!==false){$('rgo').hidden=false;$('nt0').textContent='ليس لديك حساب؟';}}).catch(()=>{$('rgo').hidden=false;});
 $('rgo').onclick=()=>{$('lf').hidden=true;$('rf').hidden=false;$('rmsg').textContent='';$('rmsg').className='';window.scrollTo(0,0);};
 $('rback').onclick=()=>{$('rf').hidden=true;$('lf').hidden=false;};
 $('rf').onsubmit=async e=>{e.preventDefault();const M=$('rmsg');M.className='';
@@ -178,8 +178,13 @@ $('rf').onsubmit=async e=>{e.preventDefault();const M=$('rmsg');M.className='';
   $('rb').disabled=true;M.textContent='⏳ جاري التسجيل…';REG=true;
   try{const cr=await auth.createUserWithEmailAndPassword(un+'@'+USER_DOMAIN,pw);
     const FV=firebase.firestore.FieldValue;
-    try{await db.collection('users').doc(cr.user.uid).set({name:nm,u:un,pw:pw,tel:tel,self:true,active:false,created:FV.serverTimestamp(),mt:FV.serverTimestamp()});}
-    catch(e2){try{await cr.user.delete();}catch(_){}throw e2;}
+    const base={name:nm,u:un,pw:pw,tel:tel,self:true,created:FV.serverTimestamp(),mt:FV.serverTimestamp()};let auto=false;
+    try{const rd=await db.collection('public').doc('reg').get();if(rd.exists)REGD=rd.data();}catch(_){}
+    if(REGD.auto&&REGD.open!==false&&REGD.untilTs&&REGD.untilTs.toMillis&&REGD.untilTs.toMillis()>Date.now()){
+      try{await db.collection('users').doc(cr.user.uid).set(Object.assign({},base,{active:true,trial:true,exp:REGD.untilTs,tst:FV.serverTimestamp(),start:FV.serverTimestamp()}));auto=true;}catch(_){}}
+    if(!auto){try{await db.collection('users').doc(cr.user.uid).set(Object.assign({},base,{active:false}));}
+    catch(e2){try{await cr.user.delete();}catch(_){}throw e2;}}
+    if(auto){M.className='ok';M.textContent='🎉 تم إنشاء حسابك وتفعيله! جاري الدخول…';setTimeout(()=>location.reload(),900);return;}
     REG=false;$('em').value=un;$('pw').value='';$('rf').reset();
     showWait(cr.user.uid,{name:nm,u:un});
   }catch(er){REG=false;try{if(auth.currentUser)await auth.signOut();}catch(_){}
