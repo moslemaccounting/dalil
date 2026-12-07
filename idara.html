@@ -257,6 +257,8 @@ window.uiPrompt=function(m,d){return ask(m,d,'p');};window.uiConfirm=function(m)
     <div class="card rg4">
       <div class="rgh"><div><b>📲 التسجيل من التطبيق</b><small id="rgst">…</small></div>
         <label class="sw4"><input type="checkbox" id="rgop"><span></span></label></div>
+      <div class="rgh" style="margin-top:12px;padding-top:12px;border-top:1px solid #eee"><div><b>⚡ قبول تلقائي</b><small id="rgas">…</small></div>
+        <label class="sw4"><input type="checkbox" id="rgau"><span></span></label></div>
       <div class="msg" id="rgm2"></div>
     </div>
     <div class="card">
@@ -344,7 +346,7 @@ let AUNS=null,GUNS=null;function liveAll(){if(AUNS)return;
 // live: new registration requests appear without leaving the app
 let PUNS=null;function livePend(){if(PUNS)return;PUNS=db.collection('users').where('self','==',true).where('active','==',false).onSnapshot(q=>{let ch=0;
   const ids=new Set(q.docs.map(d=>d.id));users.filter(u=>u.self&&!u.active&&!u.exp&&!ids.has(u.id)).forEach(u=>{db.collection('users').doc(u.id).get().then(d=>{const i=users.findIndex(x=>x.id===u.id);if(i<0)return;if(d.exists)users[i]=Object.assign({id:d.id},d.data());else users.splice(i,1);saveCache();render();}).catch(()=>{});});
-  q.docChanges().forEach(c=>{const o=Object.assign({id:c.doc.id},c.doc.data()),i=users.findIndex(x=>x.id===o.id);if(c.type==='removed')return;if(i>=0)users[i]=o;else users.push(o);ch=1;});
+  q.docChanges().forEach(c=>{const o=Object.assign({id:c.doc.id},c.doc.data()),i=users.findIndex(x=>x.id===o.id);if(c.type==='removed')return;if(i>=0)users[i]=o;else users.push(o);ch=1;});if(ch)setTimeout(autoApprove,0);
   if(ch){saveCache();render();telSync(q.docs.map(d=>Object.assign({id:d.id},d.data())));}},()=>{});}
 // phone numbers already used are saved (tels/{number}) so nobody can register again with them
 const telN=t=>{let d=String(t||'').replace(/[^0-9]/g,'');if(d.startsWith('213'))d='0'+d.slice(3);return /^0[5-7][0-9]{8}$/.test(d)?d:'';};
@@ -645,10 +647,16 @@ $('fallb').onclick=()=>{const v=$('rgun').value;$('fall4').innerHTML='';if(!v){s
 };
 // self registration settings (public/reg)
 const rref=()=>db.collection('public').doc('reg');
+const regSave=async p=>{const c=Object.assign({open:REGC.open!==false,until:REGC.until||'',auto:!!REGC.auto},p);const pp=(c.until||'').split('-');c.untilTs=pp.length===3?TS.fromDate(new Date(+pp[0],+pp[1]-1,+pp[2],23,59)):null;await rref().set(c);REGC=c;return c;};
+const rgAs=()=>{const a=$('rgau').checked,ok=regOk();$('rgas').textContent=!a?'مطفأ — الطلبات تنتظر موافقتك':ok?'✅ كل طلب جديد يُقبل وحده حتى '+dmy(regEnd()):'⚠️ الفترة المجانية انتهت — لا يُقبل أحد تلقائياً';$('rgas').style.color=a&&ok?'#1e7a3c':a?'#b83a3a':'#7a6f6a';};
+let AUB=new Set();function autoApprove(){if(!(REGC.auto&&REGC.open!==false&&regOk()))return;users.filter(u=>state(u)==='p'&&!AUB.has(u.id)).forEach(u=>{AUB.add(u.id);const ch={exp:TS.fromDate(regEnd()),active:true,trial:true,tst:TS.fromDate(now()),start:TS.fromDate(now()),mt:SV()};
+  db.collection('users').doc(u.id).update(ch).then(()=>{ch.mt=TS.fromDate(now());Object.assign(u,ch);saveCache();render();toast('⚡ قُبل تلقائياً: '+(u.name||u.u));}).catch(()=>AUB.delete(u.id));});}
 const rgSt=()=>{const o=$('rgop').checked;$('rgst').textContent=o?'✅ مفتوح — يظهر زر «إنشاء حساب جديد» للتلاميذ':'⛔ مغلق — لا يستطيع أحد التسجيل';$('rgst').style.color=o?'#1e7a3c':'#b83a3a';};
-rref().get().then(d=>{REGC=d.exists?d.data():{open:true,until:'2026-12-31'};$('rgop').checked=REGC.open!==false;$('rgun').value=REGC.until||'';rgSt();render();}).catch(()=>{$('rgop').checked=true;$('rgun').value='2026-12-31';rgSt();});
-$('rgop').onchange=async()=>{const c={open:$('rgop').checked,until:REGC.until||$('rgun').value||''};rgSt();try{await rref().set(c);REGC=c;say('rgm2',1,c.open?'✔ فُتح التسجيل':'✔ أُغلق التسجيل');}catch(e){$('rgop').checked=!c.open;rgSt();say('rgm2',0,'خطأ: '+(e.code||e.message));}};
-$('rgsv').onclick=async()=>{const c={open:REGC.open!==false,until:$('rgun').value||''};if(!c.until){say('rgm',0,'اختر التاريخ.');return;}try{await rref().set(c);REGC=c;say('rgm',1,'✔ حُفظ: مجانية حتى '+dmy(regEnd()));render();}catch(e){say('rgm',0,'خطأ: '+(e.code||e.message));}};
+rref().get().then(d=>{REGC=d.exists?d.data():{open:true,until:'2026-12-31'};$('rgop').checked=REGC.open!==false;$('rgau').checked=!!REGC.auto;$('rgun').value=REGC.until||'';rgSt();rgAs();render();if(REGC.auto&&!REGC.untilTs&&REGC.until)regSave({}).catch(()=>{});autoApprove();}).catch(()=>{$('rgop').checked=true;$('rgun').value='2026-12-31';rgSt();});
+$('rgop').onchange=async()=>{const c={open:$('rgop').checked,until:REGC.until||$('rgun').value||''};rgSt();try{await regSave(c);say('rgm2',1,c.open?'✔ فُتح التسجيل':'✔ أُغلق التسجيل');}catch(e){$('rgop').checked=!c.open;rgSt();say('rgm2',0,'خطأ: '+(e.code||e.message));}};
+$('rgsv').onclick=async()=>{const c={until:$('rgun').value||''};if(!c.until){say('rgm',0,'اختر التاريخ.');return;}try{await regSave(c);rgAs();autoApprove();say('rgm',1,'✔ حُفظ: مجانية حتى '+dmy(regEnd()));render();}catch(e){say('rgm',0,'خطأ: '+(e.code||e.message));}};
+$('rgau').onchange=async()=>{const a=$('rgau').checked;if(a&&!regOk()){$('rgau').checked=false;say('rgm2',0,'الفترة المجانية منتهية — غيّر تاريخها أولاً من «🎁 الفترة المجانية».');return;}
+  try{await regSave({auto:a});rgAs();say('rgm2',1,a?'✔ القبول التلقائي مشغّل حتى '+dmy(regEnd()):'✔ أُطفئ القبول التلقائي');autoApprove();}catch(e){$('rgau').checked=!a;rgAs();say('rgm2',0,'خطأ: '+(e.code||e.message));}};
 // contact shown on the students' login screen (public document)
 const cref=()=>db.collection('public').doc('contact');
 cref().get().then(d=>{if(d.exists){$('cph').value=d.data().phone||'';$('cmsg').value=d.data().msg||'';}}).catch(()=>{});
@@ -794,5 +802,5 @@ $('mds4').onclick=async()=>{const t=$('mdx4').value.trim();if(!t){say('mdm4',0,'
 <div id="mdl4" class="hide" style="position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center"><div style="background:#fff;width:100%;max-width:600px;border-radius:20px 20px 0 0;padding:16px">
 <h2 style="margin:0 0 6px">✉️ رسالة إلى <span id="mdt4"></span></h2><textarea id="mdx4" rows="5" placeholder="اكتب رسالتك هنا" style="width:100%;box-sizing:border-box"></textarea>
 <div class="bts"><button class="btn g" id="mds4">إرسال</button><button class="btn s" id="mdc4">إلغاء</button></div><div class="msg" id="mdm4"></div></div></div>
-<div style="position:fixed;bottom:4px;left:6px;font-size:10px;color:#999;z-index:9999;pointer-events:none">v2.67</div></body>
+<div style="position:fixed;bottom:4px;left:6px;font-size:10px;color:#999;z-index:9999;pointer-events:none">v2.68</div></body>
 </html>
