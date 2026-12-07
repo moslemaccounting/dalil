@@ -278,13 +278,13 @@ window.uiPrompt=function(m,d){return ask(m,d,'p');};window.uiConfirm=function(m)
       <div style="color:var(--m);font-size:13.5px">يحل محل التحدي التلقائي إلى تاريخ نهايته. اضغط «تمرين آخر» حتى يعجبك التمرين، ثم انشره.</div>
       <label>الوحدة</label><select id="ch4u"></select>
       <label>عنوان التحدي</label><input id="ch4t" placeholder="مثلاً: تحدي نهاية الأسبوع">
-      <label>نهاية التحدي</label><input id="ch4e" type="datetime-local">
+      <label>نهاية التحدي</label><input id="ch4e" type="datetime-local" style="display:block;box-sizing:border-box;width:100%;max-width:100%;min-width:0;-webkit-appearance:none;appearance:none;text-align:right">
       <div class="bts"><button class="btn s" id="ch4n">🔄 تمرين آخر</button><button class="btn k" id="ch4p">👁 معاينة مع الحل</button></div>
       <div class="msg" id="ch4m"></div><div id="ch4v" class="pv4"></div>
       <div class="bts"><button class="btn g" id="ch4s">نشر التحدي</button><button class="btn s" id="ch4c">إلغاء (رجوع للتلقائي)</button></div>
       <div class="msg" id="ch4cur"></div>
     </div>
-    <div class="card"><h2>📊 نتائج التحدي الحالي</h2><button class="btn s" id="ch4r">تحديث النتائج</button><div id="ch4l" style="margin-top:8px"></div></div>
+    <div class="card"><h2>📊 نتائج التحدي الحالي</h2><div style="color:var(--m);font-size:13px">🟢 حيّة: تتحدّث وحدها ما دام هذا القسم مفتوحاً.</div><div id="ch4l" style="margin-top:8px"></div></div>
     <div class="card"><h2>🏆 ترتيب التلاميذ</h2><div style="color:var(--m);font-size:13px;margin-bottom:6px">التلاميذ يرون ترتيب آخر 5 تحديات (أفضل 10).</div><select id="gt4s"></select><div class="bts"><button class="btn s" id="gt4r">عرض الترتيب</button><button class="btn s" id="gt4z" style="color:#c0392b">تصفير كل النتائج</button></div><div class="msg" id="gt4m"></div><div id="gt4l" style="margin-top:8px"></div></div>
   </div>
   <div id="tM" class="tab hide">
@@ -337,7 +337,7 @@ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.que
 const ser=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&typeof v.toMillis==='function'?{__ts:v.toMillis()}:(v&&v.seconds!=null&&v.nanoseconds!=null&&Object.keys(v).length===2?{__ts:v.seconds*1000}:v));
 const des=t=>JSON.parse(t,(k,v)=>v&&v.__ts!=null?TS.fromMillis(v.__ts):v);
 // live: any change to a student (from either phone) appears here — 1 read per changed student
-async function sumFix(){try{if(localStorage.getItem('sum1'))return;const q=await db.collection('chalres').get();const M={};q.docs.forEach(d=>{const x=d.data();if(x.sc==null||!x.uid||!x.g)return;(M[x.g]=M[x.g]||{})[x.uid]={name:x.name||'',sc:x.sc,k:x.key||'',t:x.done||x.at||SV()};});for(const g in M)await db.collection('chalsum').doc(g).set({r:M[g]},{merge:true});localStorage.setItem('sum1','1');}catch(_){}}
+async function sumFix(){try{if(localStorage.getItem('sum2'))return;const q=await db.collection('chalres').get();const M={};q.docs.forEach(d=>{const x=d.data();if(x.sc==null||!x.uid||!x.g)return;(M[x.g]=M[x.g]||{})[x.uid]={name:x.name||'',sc:x.sc,k:x.key||'',t:x.done||x.at||SV()};});for(const g in M)await db.collection('chalsum').doc(g).set({r:M[g]},{merge:true});localStorage.setItem('sum2','1');}catch(_){}}
 let AUNS=null,GUNS=null;function liveAll(){if(AUNS)return;
   AUNS=db.collection('users').where('mt','>',TS.fromMillis(Math.max(0,syncT-180000))).onSnapshot(q=>{let ch=0;q.docChanges().forEach(c=>{if(c.type==='removed')return;const o=Object.assign({id:c.doc.id},c.doc.data()),i=users.findIndex(x=>x.id===o.id);if(i>=0)users[i]=o;else users.push(o);ch=1;});if(ch){saveCache();render();if(cur&&!$('sheet').classList.contains('hide')){const u=users.find(x=>x.id===cur.id);if(u)cur=u;}}},()=>{});
   GUNS=db.collection('sessions').doc('_gone').onSnapshot(d=>{const ids=new Set((d.exists&&d.data().ids)||[]),n=users.length;users=users.filter(u=>!ids.has(u.id));if(users.length!==n){saveCache();render();}},()=>{});}
@@ -711,7 +711,7 @@ $('cu4').innerHTML=UN.map(u=>'<label style="display:flex;gap:6px;align-items:cen
 async function srv(q){const u=(localStorage.getItem('srvurl')||($('srvurl')||{}).value||'').trim();if(!/^https:\/\//.test(u))throw new Error('اكتب رابط الخادم في تبويب «الحاسبة والتحديث» أولاً.');
  const tok=await auth.currentUser.getIdToken();const body=JSON.stringify({e:'GO.x4',s:{v:{x4q:{t:'input',v:JSON.stringify(q)}},root:{t:'section'},ops:{},L:{},st:{}}});
  const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body});const j=await r.json();if(!r.ok||j.err)throw new Error(j.msg||('خطأ '+r.status+' — تأكد أنك رفعت كود الخادم من هذه النسخة (الزر 1).'));return j.ret;}
-async function load(){try{const d=await ref.get();CFG=d.exists?d.data():{};}catch(e){CFG={};say('cum4',0,'لا توجد صلاحية: أضف قواعد chal في Firestore.');}
+async function load(){try{const d=await ref.get();CFG=d.exists?d.data():{};if(CHU)setTimeout(chLive,0);}catch(e){CFG={};say('cum4',0,'لا توجد صلاحية: أضف قواعد chal في Firestore.');}
  const U=CFG.units||UN.map(u=>u[0]);document.querySelectorAll('#cu4 input').forEach(c=>c.checked=U.includes(c.value));
  const c=CFG.cur;if(c&&c.end&&new Date(c.end)>new Date()){$('ch4cur').className='msg ok';$('ch4cur').textContent='التحدي المنشور الآن: '+(c.title||'')+' — '+(UN.find(u=>u[0]===c.unit)||['',''])[1]+' — ينتهي '+c.end.replace('T',' ');}else{$('ch4cur').className='msg';$('ch4cur').textContent='لا يوجد تحدٍّ من الأستاذ الآن: التحدي التلقائي هو المعروض.';}}
 $('cus4').onclick=async()=>{const U=[...document.querySelectorAll('#cu4 input:checked')].map(c=>c.value);if(!U.length){say('cum4',0,'اختر وحدة واحدة على الأقل.');return;}
@@ -724,8 +724,10 @@ $('ch4s').onclick=async()=>{const e=$('ch4e').value;if(!e||new Date(e)<=new Date
  if(!await uiConfirm('نشر هذا التحدي لكل التلاميذ؟'))return;try{const now=Date.now(),H=(CFG.hist||[]).map(h=>Object.assign({},h,{e:Math.min(+h.e||now,now)}));H.push({g:'t'+SEED+u,s:now,e:new Date(e).getTime()});await ref.set({cur:{unit:u,seed:SEED,title:$('ch4t').value.trim()||('تحدي الأستاذ: '+(UN.find(x=>x[0]===u)||['',''])[1].slice(3)),end:e},hist:H.slice(-30),at:SV()},{merge:true});say('ch4m',1,'✔ نُشر التحدي.');load();}catch(er){say('ch4m',0,'خطأ: '+(er.code||er.message));}};
 $('ch4c').onclick=async()=>{if(!await uiConfirm('إلغاء تحدي الأستاذ والرجوع للتحدي التلقائي؟'))return;try{const now=Date.now(),H=(CFG.hist||[]).map(h=>Object.assign({},h,{e:Math.min(+h.e||now,now)}));await ref.set({cur:firebase.firestore.FieldValue.delete(),hist:H.slice(-30)},{merge:true});say('ch4m',1,'✔ رجع التحدي التلقائي.');load();}catch(er){say('ch4m',0,'خطأ: '+(er.code||er.message));}};
 function curKey(){const c=CFG.cur;if(c&&c.end&&new Date(c.end)>new Date())return 't'+c.seed+c.unit;const U=(CFG.units&&CFG.units.length?CFG.units:UN.map(u=>u[0]));const D=3*864e5,t0=new Date(2026,0,1).getTime(),P=Math.floor((Date.now()-t0)/D);return 'a'+P+U[((P%U.length)+U.length)%U.length];}
-$('ch4r').onclick=async()=>{$('ch4l').textContent='⏳';try{const k=curKey(),g=k[0]==='a'?(k.match(/^a\d+/)||[k])[0]:k;const L=(await sumRead([g])).filter(x=>!x.key||x.key===k).sort((a,b)=>(b.sc==null?-1:b.sc)-(a.sc==null?-1:a.sc));
- $('ch4l').innerHTML=L.length?'<div style="color:var(--m);font-size:13px">المشاركون: '+L.length+'</div>'+L.map((x,i)=>'<div class="thr"><b>'+(i+1)+'. '+esc(x.name)+'</b><span>'+(x.sc==null?'لم يُنهِ':String(x.sc).replace('.',',')+'/20')+'</span></div>').join(''):'لا توجد مشاركات بعد.';}catch(e){$('ch4l').textContent='خطأ: '+(e.code||e.message);}};
+let CHU=null,CHK='';function chStop(){if(CHU){CHU();CHU=null;CHK='';}}
+function chLive(){const k=curKey();if(CHU&&CHK===k)return;chStop();CHK=k;$('ch4l').textContent='⏳';CHU=db.collection('chalres').where('key','==',k).onSnapshot(q=>{try{const L=q.docs.map(d=>d.data()).sort((a,b)=>(b.sc==null?-1:b.sc)-(a.sc==null?-1:a.sc));
+ $('ch4l').innerHTML=L.length?'<div style="color:var(--m);font-size:13px">المشاركون: '+L.length+'</div>'+L.map((x,i)=>'<div class="thr"><b>'+(i+1)+'. '+esc(x.name)+'</b><span>'+(x.sc==null?'لم يُنهِ':String(x.sc).replace('.',',')+'/20')+'</span></div>').join(''):'لا توجد مشاركات بعد.';}catch(e){}},e=>{$('ch4l').textContent='خطأ: '+(e.code||e.message);chStop();});}
+new MutationObserver(()=>{if($('tC').classList.contains('hide'))chStop();else chLive();}).observe($('tC'),{attributes:true,attributeFilter:['class']});
 /* ---- general ranking ---- */
 const MN4=['جانفي','فيفري','مارس','أفريل','ماي','جوان','جويلية','أوت','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 $('gt4s').innerHTML='<option value="l5">آخر 5 تحديات (الذي يراه التلاميذ)</option><option value="all">الترتيب العام (كل التحديات)</option>';
