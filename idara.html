@@ -225,7 +225,7 @@ window.uiPrompt=function(m,d){return ask(m,d,'p');};window.uiConfirm=function(m)
     <div class="card">
       <h2>📥 تحديث تطبيق التلاميذ (APK)</h2>
       <div style="color:var(--m);font-size:13.5px">نادر الحاجة. ضع ملف APK الجديد في Google Drive (مشاركة: أي شخص لديه الرابط)، والصق الرابط هنا مع رقم النسخة الجديدة. يظهر للتلاميذ زر "تحديث الآن".</div>
-      <div class="row"><div><label>رقم النسخة الجديدة</label><input id="av" inputmode="numeric" placeholder="مثلاً 7"></div><div><label>نسخة التلاميذ الحالية</label><input value="19" disabled></div></div>
+      <div class="row"><div><label>رقم النسخة الجديدة</label><input id="av" inputmode="numeric" placeholder="مثلاً 7"></div><div><label>نسخة التلاميذ الحالية</label><input value="21" disabled></div></div>
       <label>رابط التحميل</label><input id="au" class="u" placeholder="https://drive.google.com/...">
       <div class="bts"><button class="btn g" id="asave">نشر التحديث</button><button class="btn s" id="aclr">إلغاء</button></div>
       <div class="msg" id="am2"></div>
@@ -237,6 +237,23 @@ window.uiPrompt=function(m,d){return ask(m,d,'p');};window.uiConfirm=function(m)
       <label>الرسالة</label><input id="cmsg" placeholder="مثلاً: للاشتراك أو الفترة التجريبية تواصل معي">
       <div class="bts"><button class="btn g" id="csave">حفظ</button><button class="btn s" id="cclr">إلغاء (إخفاء)</button></div>
       <div class="msg" id="cm"></div>
+    </div>
+    <div class="card">
+      <h2>💳 الاشتراك والدفع</h2>
+      <div style="color:var(--m);font-size:13.5px">تظهر للتلميذ في صفحة الاشتراك (حين يضغط الشريط الأعلى). العروض: سطر لكل عرض بالشكل <b>المدة = السعر</b>، وضع ⭐ في أول السطر للعرض الأفضل.</div>
+      <label>العروض</label><textarea id="pyp" rows="4" style="width:100%;font:inherit;padding:8px;border:1px solid #ddd;border-radius:10px" placeholder="شهر واحد = 1000 دج&#10;⭐ حتى البكالوريا = 5000 دج"></textarea>
+      <div class="row"><div><label>CCP</label><input id="pyc" class="u" placeholder="0000000000 clé 00"></div><div><label>RIP (بريدي موب)</label><input id="pyr" class="u" placeholder="00799999..."></div></div>
+      <label>باسم</label><input id="pyn" placeholder="اسم صاحب الحساب">
+      <label>طريقة الدفع (اختياري)</label><textarea id="pyh" rows="2" style="width:100%;font:inherit;padding:8px;border:1px solid #ddd;border-radius:10px" placeholder="مثلاً: ادفع في البريد ثم صوّر الوصل"></textarea>
+      <label>ملاحظة أعلى الصفحة (اختياري)</label><input id="pyo" placeholder="مثلاً: تخفيض 20% قبل 15 جانفي">
+      <div class="bts"><button class="btn g" id="pysv">حفظ</button></div>
+      <div class="msg" id="pym"></div>
+    </div>
+    <div class="card rg4">
+      <div class="rgh"><div><b>🖨 الطباعة للتلاميذ</b><small id="prst">…</small></div>
+        <label class="sw4"><input type="checkbox" id="prop"><span></span></label></div>
+      <div style="color:var(--m);font-size:13px;margin-top:6px">عند التشغيل يظهر زر «🖨 طباعة» في حلول التمارين واختبر نفسك والبكالوريا. كل ورقة تحمل اسم التلميذ.</div>
+      <div class="msg" id="prm"></div>
     </div>
   </div>
 
@@ -663,6 +680,16 @@ cref().get().then(d=>{if(d.exists){$('cph').value=d.data().phone||'';$('cmsg').v
 $('csave').onclick=async()=>{const ph=$('cph').value.replace(/[^0-9+]/g,''),m=$('cmsg').value.trim();if(!ph){say('cm',0,'اكتب رقم الهاتف.');return;}
   try{await cref().set({phone:ph,msg:m});say('cm',1,'✔ يظهر الآن في شاشة الدخول.');}catch(e){say('cm',0,e.code==='permission-denied'?'حدّث قواعد Firestore أولاً (أضف قسم public).':'خطأ: '+e.code);}};
 $('cclr').onclick=async()=>{try{await cref().delete();$('cph').value='';$('cmsg').value='';say('cm',1,'✔ أُخفي من شاشة الدخول.');}catch(e){say('cm',0,'خطأ: '+e.code);}};
+
+// subscription page data (public/pay) and print toggle (settings/global.print)
+window.imgZ4=u=>{const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:99999;display:flex;align-items:center;justify-content:center;padding:10px';d.innerHTML='<img src="'+u+'" style="max-width:100%;max-height:100%;border-radius:8px">';d.onclick=()=>d.remove();document.body.appendChild(d);};
+const pyref=()=>db.collection('public').doc('pay');
+pyref().get().then(d=>{if(!d.exists)return;const P=d.data();$('pyp').value=(P.plans||[]).map(x=>(x.best?'⭐ ':'')+x.l+' = '+(x.p||'')).join('\n');$('pyc').value=P.ccp||'';$('pyr').value=P.rip||'';$('pyn').value=P.name||'';$('pyh').value=P.how||'';$('pyo').value=P.note||'';}).catch(()=>{});
+$('pysv').onclick=async()=>{const plans=$('pyp').value.split('\n').map(x=>x.trim()).filter(Boolean).map(x=>{const best=/^⭐/.test(x);x=x.replace(/^⭐\s*/,'');const i=x.indexOf('=');return {l:(i<0?x:x.slice(0,i)).trim(),p:(i<0?'':x.slice(i+1)).trim(),best};}).filter(x=>x.l);
+  try{await pyref().set({plans,ccp:$('pyc').value.trim(),rip:$('pyr').value.trim(),name:$('pyn').value.trim(),how:$('pyh').value.trim(),note:$('pyo').value.trim()});say('pym',1,'✔ حُفظت ('+plans.length+' عروض). تظهر للتلاميذ في صفحة الاشتراك.');}catch(e){say('pym',0,'خطأ: '+(e.code||e.message));}};
+const prSt=()=>{const on=!!G.print;$('prop').checked=on;$('prst').textContent=on?'✅ مشغّلة — زر الطباعة ظاهر للتلاميذ':'مطفأة';$('prst').style.color=on?'#1e7a3c':'#7a6f6a';};
+setInterval(()=>{if(document.activeElement!==$('prop'))prSt();},1500);
+$('prop').onchange=async()=>{const on=$('prop').checked;try{await gref().set({print:on},{merge:true});G.print=on;prSt();say('prm',1,on?'✔ شُغّلت الطباعة.':'✔ أُطفئت الطباعة.');}catch(e){$('prop').checked=!on;say('prm',0,'خطأ: '+(e.code||e.message));}};
 $('pbtn').onclick=async()=>{try{const p=!G.paused;await gref().set({paused:p,pauseMsg:$('pmsg').value.trim()},{merge:true});say('pm2',1,p?'⏸ أُوقف التطبيق عند كل التلاميذ.':'▶ عاد التطبيق للعمل.');}catch(e){say('pm2',0,'خطأ: '+e.code);}};
 $('wadd').onclick=async()=>{const d=$('wd').value,f=$('wf').value,t=$('wt').value;if(!d||!f||!t){say('wm2',0,'اختر اليوم والساعتين.');return;}
   const P=d.split('-'),F=f.split(':'),T=t.split(':'),a=new Date(+P[0],+P[1]-1,+P[2],+F[0],+F[1]),b=new Date(+P[0],+P[1]-1,+P[2],+T[0],+T[1]);
@@ -759,7 +786,7 @@ function listen(){if(TUNS)TUNS();TUNS=db.collection('threads').orderBy('at','des
 $('ml4').onclick=e=>{if(e.target.id==='tmore'){TLIM+=30;listen();return;}const d=e.target.closest('[data-th]');if(!d)return;CUR=d.dataset.th;const t=TH.find(x=>x.id===CUR)||{};$('mn4').textContent=t.name||'تلميذ';$('mt4l').classList.add('hide');$('mt4n').classList.add('hide');$('mt4b').classList.add('hide');$('mt4v').classList.remove('hide');
  MLIM=40;subM(0);
  db.collection('threads').doc(CUR).set({unT:false},{merge:true}).catch(()=>{});};
-let MLIM=40;function subM(old){if(SUB)SUB();SUB=db.collection('threads').doc(CUR).collection('m').orderBy('at','desc').limit(MLIM).onSnapshot(q=>{const c=$('mc4'),h0=c.scrollHeight,t0=c.scrollTop;c.innerHTML=(q.docs.length>=MLIM?'<button id="mold4" style="display:block;margin:4px auto 8px;border:1px solid #cbd5e1;background:#f8fafc;border-radius:10px;padding:6px 14px;font:inherit;cursor:pointer">⬆ رسائل أقدم</button>':'')+q.docs.slice().reverse().map(x=>{const m=x.data();return '<div class="mm4 '+m.from+'"><button class="dl4" data-mid="'+x.id+'" title="حذف">🗑</button>'+esc(m.text).replace(/\n/g,'<br>')+'<small>'+(m.from==='t'?'أنت':'التلميذ')+(m.at&&m.at.toDate?' · '+iso(m.at.toDate()).replace('T',' '):'')+'</small></div>';}).join('');if(old){c.scrollTop=c.scrollHeight-h0+t0;old=0;}else c.scrollTop=1e9;});}
+let MLIM=40;function subM(old){if(SUB)SUB();SUB=db.collection('threads').doc(CUR).collection('m').orderBy('at','desc').limit(MLIM).onSnapshot(q=>{const c=$('mc4'),h0=c.scrollHeight,t0=c.scrollTop;c.innerHTML=(q.docs.length>=MLIM?'<button id="mold4" style="display:block;margin:4px auto 8px;border:1px solid #cbd5e1;background:#f8fafc;border-radius:10px;padding:6px 14px;font:inherit;cursor:pointer">⬆ رسائل أقدم</button>':'')+q.docs.slice().reverse().map(x=>{const m=x.data();return '<div class="mm4 '+m.from+'"><button class="dl4" data-mid="'+x.id+'" title="حذف">🗑</button>'+esc(m.text).replace(/\n/g,'<br>')+(m.img&&/^data:image\//.test(m.img)?'<img src="'+m.img.replace(/"/g,'')+'" style="display:block;max-width:100%;border-radius:10px;margin-top:6px;cursor:zoom-in" onclick="imgZ4(this.src)">':'')+'<small>'+(m.from==='t'?'أنت':'التلميذ')+(m.at&&m.at.toDate?' · '+iso(m.at.toDate()).replace('T',' '):'')+'</small></div>';}).join('');if(old){c.scrollTop=c.scrollHeight-h0+t0;old=0;}else c.scrollTop=1e9;});}
 $('mc4').addEventListener('click',e=>{if(e.target.id==='mold4'){e.stopPropagation();MLIM+=40;subM(1);}});
 $('mb4').onclick=()=>{if(SUB)SUB();SUB=null;CUR=null;$('mt4v').classList.add('hide');$('mt4l').classList.remove('hide');$('mt4n').classList.remove('hide');$('mt4b').classList.remove('hide');};
 $('msd4').onclick=async()=>{const t=$('mr4').value.trim();if(!t||!CUR)return;$('msd4').disabled=true;try{await db.collection('threads').doc(CUR).collection('m').add({from:'t',text:t,at:SV()});await db.collection('threads').doc(CUR).set({last:'الأستاذ: '+t.slice(0,100),at:SV(),unS:true,unT:false},{merge:true});$('mr4').value='';}catch(e){uiAlert('خطأ: '+(e.code||e.message));}$('msd4').disabled=false;};
@@ -802,5 +829,5 @@ $('mds4').onclick=async()=>{const t=$('mdx4').value.trim();if(!t){say('mdm4',0,'
 <div id="mdl4" class="hide" style="position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center"><div style="background:#fff;width:100%;max-width:600px;border-radius:20px 20px 0 0;padding:16px">
 <h2 style="margin:0 0 6px">✉️ رسالة إلى <span id="mdt4"></span></h2><textarea id="mdx4" rows="5" placeholder="اكتب رسالتك هنا" style="width:100%;box-sizing:border-box"></textarea>
 <div class="bts"><button class="btn g" id="mds4">إرسال</button><button class="btn s" id="mdc4">إلغاء</button></div><div class="msg" id="mdm4"></div></div></div>
-<div style="position:fixed;bottom:4px;left:6px;font-size:10px;color:#999;z-index:9999;pointer-events:none">v2.68</div></body>
+<div style="position:fixed;bottom:4px;left:6px;font-size:10px;color:#999;z-index:9999;pointer-events:none">v2.72</div></body>
 </html>
