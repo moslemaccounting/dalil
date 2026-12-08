@@ -222,6 +222,13 @@ window.uiPrompt=function(m,d){return ask(m,d,'p');};window.uiConfirm=function(m)
       <details style="display:none"><summary style="cursor:pointer;color:var(--m);font-size:13px">في حالة مشكلة</summary>
         <button class="btn s" id="up2" style="margin-top:8px">رجوع للحاسبة القديمة (الحساب في الهاتف)</button></details>
     </div>
+    <div class="card" id="baccard">
+      <h2>📚 البكالوريات</h2>
+      <div style="color:var(--m);font-size:13.5px">المواضيع والحلول محفوظة وحدها في Firebase (ليست في الخادم). يقرأها التلاميذ المفعّلون فقط، وكل موضوع يفتحه التلميذ = قراءة واحدة. اضغط بعد كل تحديث للإدارة فيه بكالوريات جديدة.</div>
+      <div id="bacst" style="margin-top:8px;font-weight:700">…</div>
+      <div class="bts" style="display:none"><button class="btn g" id="bacup">📚 رفع البكالوريات</button></div>
+      <div class="msg" id="bacm"></div>
+    </div>
     <div class="card">
       <h2>📥 تحديث تطبيق التلاميذ (APK)</h2>
       <div style="color:var(--m);font-size:13.5px">نادر الحاجة. ضع ملف APK الجديد في Google Drive (مشاركة: أي شخص لديه الرابط)، والصق الرابط هنا مع رقم النسخة الجديدة. يظهر للتلاميذ زر "تحديث الآن".</div>
@@ -702,11 +709,22 @@ $('asave').onclick=async()=>{const v=+$('av').value,u=$('au').value.trim();if(!v
 $('aclr').onclick=async()=>{try{await gref().set({apkVersion:0,apkUrl:''},{merge:true});say('am2',1,'✔ أُلغي إشعار التحديث.');}catch(e){say('am2',0,'خطأ: '+e.code);}};
 
 /* ---------- calculator upload ---------- */
-async function info(){$('pe').textContent='المدمج في هذا التطبيق: '+((window.APP_PAYLOAD||{}).version||'—');
+async function info(){setTimeout(bacInfo,0);$('pe').textContent='المدمج في هذا التطبيق: '+((window.APP_PAYLOAD||{}).version||'—');
   try{const d=await db.collection('srv').doc('main').get();if(d.exists){const x=d.data();if(x.url&&!$('srvurl').value)$('srvurl').value=x.url;$('pe').textContent+=' — كود الخادم المرفوع: '+(x.version||'—');}}catch(e){}
   try{const d=await db.collection('app').doc('ver').get();$('pv').textContent=d.exists?'النسخة عند التلاميذ: '+(d.data().version||'—'):'ارفع الحاسبة مرة واحدة من هذه النسخة.';}catch(e){}}
 const srvUrl=()=>{const u=$('srvurl').value.trim().replace(/\/+$/,'');try{localStorage.setItem('srvurl',u);}catch(e){}return u;};
 try{const u=localStorage.getItem('srvurl');if(u)$('srvurl').value=u;}catch(e){}
+
+/* ---------- BAC subjects: stored in Firestore collection "bac" ---------- */
+async function bacInfo(){const D=window.BAC_DATA;const n=D?Object.keys(D.B).length:0;let on='—';
+  try{const d=await db.collection('bac').doc('_list').get();if(d.exists){const L=JSON.parse(d.data().j||'[]');on=L.reduce((a,y)=>a+y.s.filter(x=>x.ok).length,0)+' موضوع (آخر رفع: '+(d.data().v||'—')+')';}else on='لا شيء بعد';}catch(e){on='؟ ('+(e.code||'')+')';}
+  $('bacst').textContent='في هذا التطبيق: '+(D?n+' موضوع':'— (من الأندرويد فقط)')+' — المرفوع للتلاميذ: '+on;}
+$('bacup').onclick=async()=>{const D=window.BAC_DATA;if(!D){say('bacm',0,'رفع البكالوريات من تطبيق الإدارة في الأندرويد فقط.');return;}
+  const m=$('bacm');m.className='msg';const ks=Object.keys(D.B);const v=(window.APP_PAYLOAD||{}).version||'';
+  try{let i=0;for(const k of ks){m.textContent='⏳ جاري الرفع… '+(++i)+' / '+ks.length;await db.collection('bac').doc(k).set({j:D.B[k],v,at:SV()});}
+    await db.collection('bac').doc('_list').set({j:JSON.stringify(D.L),v,at:SV()});
+    say('bacm',1,'✔ رُفعت '+ks.length+' بكالوريا. تظهر للتلاميذ مباشرة.');bacInfo();
+  }catch(e){say('bacm',0,'خطأ: '+(e.code==='permission-denied'?'أضف قاعدة bac في Firestore Rules أولاً.':(e.code||e.message)));}};
 $('sv1').onclick=async()=>{const m=$('pm');m.className='msg';m.textContent='جاري رفع كود الخادم...';const u=srvUrl();
   try{if(!/^https:\/\/\S+$/.test(u))throw{message:'اكتب رابط الخادم أولاً (يبدأ بـ https://).'};const c=window.SRV_CODE;if(!c)throw{message:'كود الخادم غير موجود داخل التطبيق.'};
     await db.collection('srv').doc('main').set({code:c.code,version:c.version,url:u,adm:auth.currentUser.uid,admEmail:auth.currentUser.email||'',at:SV()});
@@ -829,5 +847,5 @@ $('mds4').onclick=async()=>{const t=$('mdx4').value.trim();if(!t){say('mdm4',0,'
 <div id="mdl4" class="hide" style="position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center"><div style="background:#fff;width:100%;max-width:600px;border-radius:20px 20px 0 0;padding:16px">
 <h2 style="margin:0 0 6px">✉️ رسالة إلى <span id="mdt4"></span></h2><textarea id="mdx4" rows="5" placeholder="اكتب رسالتك هنا" style="width:100%;box-sizing:border-box"></textarea>
 <div class="bts"><button class="btn g" id="mds4">إرسال</button><button class="btn s" id="mdc4">إلغاء</button></div><div class="msg" id="mdm4"></div></div></div>
-<div style="position:fixed;bottom:4px;left:6px;font-size:10px;color:#999;z-index:9999;pointer-events:none">v2.72</div></body>
+<div style="position:fixed;bottom:4px;left:6px;font-size:10px;color:#999;z-index:9999;pointer-events:none">v2.77</div></body>
 </html>
