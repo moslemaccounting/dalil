@@ -139,7 +139,7 @@ window.uiPrompt=function(m,d){return ask(m,d,'p');};window.uiConfirm=function(m)
 <main>
   <div class="st"><div><b id="s1">0</b><small>مفعّل</small></div><div><b id="s2">0</b><small>منتهٍ</small></div><div><b id="s3">0</b><small>موقوف</small></div><div><b id="s4">—</b><small>التطبيق</small></div></div>
   <div class="clock" id="clk"></div>
-  <div class="tabs"><button data-t="tU" class="on" style="grid-column:1/-1;font-size:16px;padding:12px">👥 قائمة التلاميذ</button><button data-t="tW">⏳ الطلبات <span id="wbd" class="hide" style="background:#1f6fd1;color:#fff;border-radius:9px;padding:0 6px;font-size:11px"></span></button><button data-t="tA">إضافة تلميذ</button><button data-t="tB">مجموعة</button><button data-t="tS">التوقيف والرسائل</button><button data-t="tP">الحاسبة والتحديث</button><button data-t="tC">🏆 التحدي</button><button data-t="tM">💬 الرسائل <span id="mbd" class="hide" style="background:#e74c3c;color:#fff;border-radius:9px;padding:0 6px;font-size:11px"></span></button><button data-t="tF">🎁 الفترة المجانية</button></div>
+  <div class="tabs"><button data-t="tU" class="on" style="grid-column:1/-1;font-size:16px;padding:12px">👥 قائمة التلاميذ</button><button data-t="tW">⏳ الطلبات <span id="wbd" class="hide" style="background:#1f6fd1;color:#fff;border-radius:9px;padding:0 6px;font-size:11px"></span></button><button data-t="tA">إضافة تلميذ</button><button data-t="tB">مجموعة</button><button data-t="tS">📢 التوقيف والإعلان</button><button data-t="tP">الحاسبة والتحديث</button><button data-t="tC">🏆 التحدي</button><button data-t="tM">💬 الرسائل <span id="mbd" class="hide" style="background:#e74c3c;color:#fff;border-radius:9px;padding:0 6px;font-size:11px"></span></button><button data-t="tF">🎁 الفترة المجانية</button></div>
 
   <div id="tU" class="card tab">
     <div id="pndb" class="hide" hidden style="background:#e8f0fe;color:#1f4e9c;border-radius:12px;padding:10px;margin-bottom:10px;font-weight:700;cursor:pointer"></div>
@@ -289,6 +289,17 @@ window.uiPrompt=function(m,d){return ask(m,d,'p');};window.uiConfirm=function(m)
       <div class="wh4"><h2 style="margin:0">⏳ الطلبات المعلّقة</h2><span id="wcnt" class="wc4">0</span></div>
       <div style="color:var(--m);font-size:13px;margin-top:4px">اضغط على الطلب لتختار: 🎁 تجربة مجانية أو ✅ اشتراك.</div>
       <div id="wl4" style="margin-top:10px"></div>
+    </div>
+    <div class="card" id="refc">
+      <div class="wh4"><h2 style="margin:0">🤝 الإحالات</h2><span id="rfcnt" class="wc4">0</span></div>
+      <div style="color:var(--m);font-size:13px;margin-top:4px">أكّد الإحالة بعد ما تصلك رسالة التلميذ في واتساب، فيُزاد أسبوع للزميل اللي جابو.</div>
+      <div id="rfl" style="margin-top:10px"></div>
+      <details style="margin-top:12px;border-top:1px solid #eee;padding-top:10px"><summary style="cursor:pointer;font-weight:700">⚙️ إعدادات الإحالة <small id="rfst" style="font-weight:400">…</small></summary>
+        <div class="rg4" style="margin-top:10px"><div class="rgh"><div><b>تشغيل الإحالة</b><small>يظهر قسم «ادعُ زميلك» للتلاميذ</small></div><label class="sw4"><input type="checkbox" id="rfon"><span></span></label></div></div>
+        <label style="margin-top:10px">الحد الأقصى للأسابيع لكل تلميذ</label><input id="rfmx" type="number" min="1" max="52" value="4">
+        <div class="bts"><button class="btn g" id="rfsv">حفظ الحد</button></div>
+      </details>
+      <div class="msg" id="rfm"></div>
     </div>
   </div>
 
@@ -681,6 +692,28 @@ $('rgop').onchange=async()=>{const c={open:$('rgop').checked,until:REGC.until||$
 $('rgsv').onclick=async()=>{const c={until:$('rgun').value||''};if(!c.until){say('rgm',0,'اختر التاريخ.');return;}try{await regSave(c);rgAs();autoApprove();say('rgm',1,'✔ حُفظ: مجانية حتى '+dmy(regEnd()));render();}catch(e){say('rgm',0,'خطأ: '+(e.code||e.message));}};
 $('rgau').onchange=async()=>{const a=$('rgau').checked;if(a&&!regOk()){$('rgau').checked=false;say('rgm2',0,'الفترة المجانية منتهية — غيّر تاريخها أولاً من «🎁 الفترة المجانية».');return;}
   try{await regSave({auto:a});rgAs();say('rgm2',1,a?'✔ القبول التلقائي مشغّل حتى '+dmy(regEnd()):'✔ أُطفئ القبول التلقائي');autoApprove();}catch(e){$('rgau').checked=!a;rgAs();say('rgm2',0,'خطأ: '+(e.code||e.message));}};
+// referral (public/ref): confirm => +7 days to the referrer
+const fref=()=>db.collection('public').doc('ref');let RFC={on:false,max:4};
+const rfSt=()=>{$('rfon').checked=!!RFC.on;$('rfmx').value=RFC.max||4;$('rfst').textContent=RFC.on?'— ✅ مشغّلة (حتى '+(RFC.max||4)+' أسابيع)':'— مطفأة';$('rfst').style.color=RFC.on?'#1e7a3c':'#7a6f6a';};
+fref().get().then(d=>{if(d.exists)RFC=Object.assign({on:false,max:4},d.data());rfSt();refList();}).catch(()=>rfSt());
+$('rfon').onchange=async()=>{const on=$('rfon').checked;try{await fref().set({on,max:+RFC.max||4});RFC.on=on;rfSt();say('rfm',1,on?'✔ شُغّلت الإحالة':'✔ أُطفئت الإحالة');}catch(e){$('rfon').checked=!on;say('rfm',0,'خطأ: '+(e.code||e.message));}};
+$('rfsv').onclick=async()=>{const m=Math.max(1,Math.min(52,Math.round(+$('rfmx').value||4)));try{await fref().set({on:!!RFC.on,max:m});RFC.max=m;rfSt();refList();say('rfm',1,'✔ الحد: '+m+' أسابيع لكل تلميذ');}catch(e){say('rfm',0,'خطأ: '+(e.code||e.message));}};
+const ntel=t=>{t=String(t||'').replace(/[^0-9]/g,'');if(t.startsWith('213'))t='0'+t.slice(3);return t;};
+function refList(){const el=$('rfl');if(!el||!users)return;const L=users.filter(u=>u.ref&&!u.refOk&&!u.refNo);const mx=+RFC.max||4;
+ if($('rfcnt'))$('rfcnt').textContent=L.length;{const wb=$('wbd'),t=users.filter(u=>state(u)==='p').length+L.length;if(wb){wb.textContent=t;wb.classList.toggle('hide',!t);wb.parentNode.classList.toggle('alert',t>0);}}if(!L.length){el.innerHTML='<div style="color:var(--m);font-size:13px">'+(RFC.on?'لا توجد إحالات تنتظر التأكيد.':'الإحالة مطفأة — شغّلها من الإعدادات تحت.')+'</div>';return;}
+ el.innerHTML=L.map(u=>{const R=users.find(x=>x.id!==u.id&&ntel(x.tel)===ntel(u.ref)),dup=users.filter(x=>ntel(x.tel)&&ntel(x.tel)===ntel(u.tel)).length>1;
+  const why=!R?'⚠️ لا يوجد تلميذ بهذا الرقم':dup?'⚠️ رقم هاتف هذا التلميذ مكرر':state(u)!=='a'?'⚠️ حساب التلميذ الجديد غير مفعّل بعد':(+R.refN||0)>=mx?'⚠️ الزميل وصل للحد ('+mx+' أسابيع)':'';
+  return '<div class="thr" style="display:block"><b>'+esc(u.name||u.u)+'</b> <small dir="ltr">'+esc(u.tel||'')+'</small><br><span style="font-size:13px">جاء عن طريق: '+(R?'<b>'+esc(R.name||R.u)+'</b> ('+(+R.refN||0)+'/'+mx+')':'<span dir="ltr">'+esc(u.ref)+'</span>')+'</span>'+(why?'<div style="color:#b83a3a;font-size:13px">'+why+'</div>':'')+
+   '<div class="bts"><button class="btn g" data-rfok="'+u.id+'"'+(why?' disabled style="opacity:.4"':'')+'>✔ تأكيد (+أسبوع للزميل)</button><button class="btn s" data-rfno="'+u.id+'">✖ رفض</button></div></div>';}).join('');}
+document.addEventListener('click',async e=>{const ok=e.target.closest('[data-rfok]'),no=e.target.closest('[data-rfno]');if(!ok&&!no)return;
+ const u=users.find(x=>x.id===(ok?ok.dataset.rfok:no.dataset.rfno));if(!u)return;
+ if(no){if(!await uiConfirm('رفض هذه الإحالة؟'))return;try{await db.collection('users').doc(u.id).update({refNo:true,mt:SV()});u.refNo=true;saveCache();refList();say('rfm',1,'✔ رُفضت الإحالة');}catch(er){say('rfm',0,'خطأ: '+(er.code||er.message));}return;}
+ const R=users.find(x=>x.id!==u.id&&ntel(x.tel)===ntel(u.ref));if(!R)return;const mx=+RFC.max||4;if((+R.refN||0)>=mx)return;
+ if(!await uiConfirm('تأكيد إحالة '+(u.name||u.u)+'؟\nيُزاد أسبوع لـ '+(R.name||R.u)+'.'))return;
+ ok.disabled=true;try{const base=Math.max(R.exp&&R.exp.toMillis?R.exp.toMillis():0,Date.now()),ex=TS.fromMillis(base+7*864e5),n=(+R.refN||0)+1;
+  const b=db.batch();b.update(db.collection('users').doc(R.id),{exp:ex,refN:n,mt:SV()});b.update(db.collection('users').doc(u.id),{refOk:true,refBy:R.id,mt:SV()});await b.commit();
+  Object.assign(R,{exp:ex,refN:n});Object.assign(u,{refOk:true,refBy:R.id});saveCache();render();say('rfm',1,'✔ أُضيف أسبوع لـ '+(R.name||R.u)+' — ينتهي '+dmy(ex.toDate()));}catch(er){ok.disabled=false;say('rfm',0,'خطأ: '+(er.code||er.message));}});
+{const _r0=render;render=function(){_r0.apply(this,arguments);try{refList();}catch(_){}};}
 // contact shown on the students' login screen (public document)
 const cref=()=>db.collection('public').doc('contact');
 cref().get().then(d=>{if(d.exists){$('cph').value=d.data().phone||'';$('cmsg').value=d.data().msg||'';}}).catch(()=>{});
@@ -789,6 +822,14 @@ $('gt4s').innerHTML='<option value="l5">آخر 5 تحديات (الذي يراه
 function last5(c,N=5){const D=3*864e5,t0=new Date(2026,0,1).getTime(),now=Date.now();const H=(c.hist||[]).filter(h=>h&&h.g&&h.s<=now).map(h=>({g:h.g,s:+h.s,e:Math.min(+h.e||now,now+1)}));
  const L=H.map(h=>({g:h.g,s:h.s}));let P=Math.floor((now-t0)/D);for(let k=0;k<60&&L.filter(x=>x.g[0]==='a').length<N+2;k++,P--){let a=t0+P*D,b=Math.min(t0+(P+1)*D,now),un=b-a;const I=H.filter(h=>h.s<b&&h.e>a).map(h=>[Math.max(a,h.s),Math.min(b,h.e)]).sort((x,y)=>x[0]-y[0]);let cv=0,last=a;I.forEach(([x,y])=>{if(y>last){cv+=y-Math.max(x,last);last=y;}});if(un-cv>60000)L.push({g:'a'+P,s:a});}
  const seen={};return L.sort((x,y)=>y.s-x.s).filter(x=>seen[x.g]?0:(seen[x.g]=1)).slice(0,N).map(x=>x.g);}
+/* يكمّل وقت الإجابة (d) في ملخص الترتيب للنتائج القديمة، حتى يرتّب التلاميذ عند التساوي بالأسرع */
+let FIXD=0;async function fixD(){if(FIXD)return;FIXD=1;try{const G=last5(CFG);if(!G.length)return;
+ const S=await Promise.all(G.map(g=>db.collection('chalsum').doc(g).get().catch(()=>null)));const need=G.filter((g,i)=>{const d=S[i];if(!d||!d.exists)return false;const r=(d.data()||{}).r||{};return Object.keys(r).some(u=>r[u]&&r[u].d==null);});
+ if(!need.length)return;const q=await db.collection('chalres').where('g','in',need).get();const b=db.batch();let n=0;
+ q.docs.forEach(x=>{const c=x.data();if(c.sc==null||!c.uid||!c.at||!c.done||!c.at.toMillis)return;const i=G.indexOf(c.g),d=S[i]&&S[i].exists?((S[i].data()||{}).r||{})[c.uid]:null;if(!d||d.d!=null)return;
+  b.update(db.collection('chalsum').doc(c.g),new firebase.firestore.FieldPath('r',c.uid,'d'),Math.max(0,Math.floor((c.done.toMillis()-c.at.toMillis())/1000)));n++;});
+ if(n)await b.commit();}catch(e){FIXD=0;console.log('fixD',e&&e.message);}}
+new MutationObserver(()=>{if(!$('tC').classList.contains('hide'))setTimeout(fixD,1500);}).observe($('tC'),{attributes:true,attributeFilter:['class']});
 $('gt4s').onchange=()=>gtShow();
 async function sumRead(G){const R=[];if(!G.length)return R;const S=await Promise.all(G.map(g=>db.collection('chalsum').doc(g).get().catch(()=>null)));const miss=G.filter((g,i)=>!(S[i]&&S[i].exists));
  S.forEach((d,i)=>{if(d&&d.exists){const r=(d.data()||{}).r||{};for(const id in r){const y=r[id]||{};R.push({uid:id,name:y.name,sc:y.sc,g:G[i],done:y.t,d:y.d});}}});
@@ -847,5 +888,5 @@ $('mds4').onclick=async()=>{const t=$('mdx4').value.trim();if(!t){say('mdm4',0,'
 <div id="mdl4" class="hide" style="position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center"><div style="background:#fff;width:100%;max-width:600px;border-radius:20px 20px 0 0;padding:16px">
 <h2 style="margin:0 0 6px">✉️ رسالة إلى <span id="mdt4"></span></h2><textarea id="mdx4" rows="5" placeholder="اكتب رسالتك هنا" style="width:100%;box-sizing:border-box"></textarea>
 <div class="bts"><button class="btn g" id="mds4">إرسال</button><button class="btn s" id="mdc4">إلغاء</button></div><div class="msg" id="mdm4"></div></div></div>
-<div style="position:fixed;bottom:4px;left:6px;font-size:10px;color:#999;z-index:9999;pointer-events:none">v2.83</div></body>
+<div style="position:fixed;bottom:4px;left:6px;font-size:10px;color:#999;z-index:9999;pointer-events:none">v2.90</div></body>
 </html>
