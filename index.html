@@ -46,7 +46,7 @@ body{margin:0;font-family:Cairo,system-ui,sans-serif;background:#f7f3f1;color:#2
 #tbar~#out{top:44px}#tbar~#who{top:46px}
 #tbar{background:#2f8f5b;color:#fff;text-align:center;font-size:13.5px;font-weight:800;padding:7px 10px;position:relative;z-index:60}
 .bn{position:fixed;left:10px;right:10px;z-index:150;border-radius:14px;padding:10px 40px 10px 14px;font-size:14.5px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.18);line-height:1.7}
-.bn.n{bottom:56px;background:#fff8e6;color:#7a4b00;border:1px solid #f0c98a}
+.bn.n{bottom:56px;background:#fff8e6;color:#7a4b00;border:1px solid #f0c98a;text-align:center;padding:12px 40px}
 .bn.u{bottom:120px;background:#2f8f5b;color:#fff}
 .bn .bx{position:absolute;left:8px;top:6px;border:0;background:none;font-size:20px;color:inherit;cursor:pointer}
 .ubtn{display:inline-block;margin-right:8px;background:#fff;color:#2f8f5b;border-radius:9px;padding:3px 12px;text-decoration:none}
@@ -130,7 +130,7 @@ if(typeof FIREBASE_CONFIG==='undefined'){bad('ملف config.js غير موجود
 if(JSON.stringify(FIREBASE_CONFIG).includes('ضع_هنا')){bad('لم تُملأ إعدادات Firebase في ملف config.js بعد.');return;}
 (function(){
 firebase.initializeApp(FIREBASE_CONFIG);
-const APP_VERSION=21; // version of this installed app (compared with the version the admin publishes)
+const APP_VERSION=22; // version of this installed app (compared with the version the admin publishes)
 const auth=firebase.auth(), db=firebase.firestore();
 const SID=Math.random().toString(36).slice(2)+Date.now().toString(36);
 const $=id=>document.getElementById(id);
@@ -238,7 +238,7 @@ auth.onAuthStateChanged(async user=>{
     if(prev.allowNew)upd.tries=0;
     await ref.set(upd,{merge:true});
     const sv=await ref.get({source:'server'});if(sv.data()&&sv.data().at)off=sv.data().at.toMillis()-Date.now();
-    unsub.push(ref.onSnapshot(s=>{const d=s.data();if(d&&d.sid!==SID)alertOut('تم الدخول بهذا الحساب من جهاز آخر، لذلك أُغلقت الجلسة هنا.');}));
+    unsub.push(ref.onSnapshot(s=>{const d=s.data();if(d&&d.sid&&d.sid!==SID)kicked();},()=>{}));
     const us=await db.collection('users').doc(user.uid).get();U=us.exists?us.data():null;
     if(!U||!U.active){alertOut('هذا الحساب غير مفعّل. تواصل مع الأستاذ.');return;}
     if(U.exp&&U.exp.toDate()<now()){alertOut('انتهى اشتراكك. تواصل مع الأستاذ لتجديده.');return;}
@@ -254,9 +254,13 @@ auth.onAuthStateChanged(async user=>{
       P=doc.data();try{localStorage.setItem('dl_app',JSON.stringify({css:P.css,html:P.html,js:P.js,version:P.version}));}catch(_){}}
     startApp(P,U.name||user.email.split('@')[0]);
     applyAll();setInterval(applyAll,20000);
-  }catch(er){if(er.code==='permission-denied'){alertOut('اشتراكك غير مفعّل أو منتهٍ. تواصل مع الأستاذ.');return;}$('app').innerHTML='<div class="loading">تعذر التحميل: '+(er.code||er.message)+'</div>';}
+  }catch(er){if(er.code==='permission-denied'&&(!U||!U.active)){alertOut('اشتراكك غير مفعّل أو منتهٍ. تواصل مع الأستاذ.');return;}$('app').innerHTML='<div class="loading">تعذر التحميل: '+(er.code||er.message)+'<br><button onclick="location.reload()" style="margin-top:12px;padding:10px 22px;border:0;border-radius:12px;background:#b83a3a;color:#fff;font:inherit;font-weight:700">↻ إعادة المحاولة</button></div>';}
 });
-function alertOut(t){sessionStorage.setItem('outmsg',t);auth.signOut();}
+function alertOut(t){sessionStorage.setItem('outmsg',t);try{db.collection('sessions').doc(auth.currentUser.uid).set({lastOut:t,lastOutAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true}).catch(()=>{});}catch(_){}setTimeout(()=>auth.signOut(),400);}
+// فُتح الحساب في نافذة/جهاز آخر: نوقف هذه النسخة فقط دون تسجيل الخروج (الخروج كان يُخرج النسخة الأخرى أيضاً)
+function kicked(){unsub.forEach(f=>{try{f();}catch(_){}});unsub=[];let k=$('kick');if(k)return;k=document.createElement('div');k.id='kick';
+ k.style.cssText='position:fixed;inset:0;z-index:300;background:rgba(247,243,241,.97);display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font:16px/1.8 Cairo,system-ui,sans-serif;color:#2b2522';
+ k.innerHTML='<div><div style="font-size:40px">📱</div><b>التطبيق مفتوح في مكان آخر</b><br>أُوقفت هذه النسخة لأن الحساب فُتح في نافذة أو جهاز آخر.<br><button onclick="location.reload()" style="margin-top:14px;padding:11px 24px;border:0;border-radius:12px;background:#b83a3a;color:#fff;font:inherit;font-weight:700">متابعة هنا</button></div>';document.body.appendChild(k);}
 if(sessionStorage.getItem('outmsg')){$('msg').textContent=sessionStorage.getItem('outmsg');sessionStorage.removeItem('outmsg');}
 
 function startApp(p,name){

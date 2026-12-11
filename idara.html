@@ -382,7 +382,7 @@ auth.onAuthStateChanged(async u=>{$('login').classList.toggle('hide',!!u);$('pan
   if(!u)return;
   OFFP=(async()=>{try{const r=db.collection('sessions').doc(u.uid);await r.set({at:SV(),admin:true});const s=await r.get({source:'server'});if(s.data().at)off=s.data().at.toMillis()-Date.now();}catch(_){}})();
   load();info();await OFFP;tick();setInterval(tick,30000);
-  gref().onSnapshot(s=>{G=s.exists?s.data():{};renderS();},e=>{$('pm2').className='msg err';$('pm2').textContent='لا توجد صلاحية للإعدادات: حدّث قواعد Firestore ('+e.code+')';});});
+  gref().onSnapshot(s=>{G=s.exists?Object.assign({},s.data()):{};GOK=1;renderS();},e=>{$('pm2').className='msg err';$('pm2').textContent='لا توجد صلاحية للإعدادات: حدّث قواعد Firestore ('+e.code+')';});});
 function tick(){$('clk').textContent='🕒 الساعة العالمية: '+dmyhm(now());render();renderS();}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('hide',t.id!==b.dataset.t));});
@@ -475,7 +475,7 @@ function devHtml(u){const ss=SS[u.id];if(!ss||!ss.dev)return '<div id="dv"><h3>�
   const wn=ss.blocked||(ss.tries&&!ss.allowNew);
   return '<div id="dv"><button class="sb big d" data-open="dvb" style="width:100%;margin-top:10px">📱 الجهاز'+(ss.blocked?' ⛔':wn?' ⚠️':'')+'</button><div id="dvb" class="hide"><div class="cred">الجهاز الحالي: <b>'+esc(ss.dev)+'</b><br>آخر دخول: '+(ss.at?dmyhm(ss.at.toDate()):'—')+
    (n>1?'<br><span style="color:#b83a3a;font-weight:800">⚠️ استُعمل الحساب في '+n+' أجهزة ('+(ss.switches||0)+' تغيير):</span><br>'+ss.devs.map(esc).join('<br>'):'<br>جهاز واحد فقط ✔')+
-   '<br>🔒 الحساب مربوط بـ: <b>'+esc(ss.lockDev||ss.dev)+'</b>'+(ss.allowNew?'<br><span style="color:#2f8f5b;font-weight:800">✔ مسموح له بالدخول من هاتف جديد (في انتظار دخوله)</span>':'')+
+   '<br>🔒 الحساب مربوط بـ: <b>'+esc(ss.lockDev||ss.dev)+'</b>'+(ss.lastOut?'<br>🚪 آخر خروج تلقائي: '+(ss.lastOutAt&&ss.lastOutAt.toDate?dmyhm(ss.lastOutAt.toDate())+' — ':'')+esc(ss.lastOut):'')+(ss.allowNew?'<br><span style="color:#2f8f5b;font-weight:800">✔ مسموح له بالدخول من هاتف جديد (في انتظار دخوله)</span>':'')+
    (ss.tries?'<br><span style="color:#b83a3a;font-weight:800">⚠️ محاولات دخول من هاتف آخر: '+ss.tries+(ss.lastTry?' (آخرها: '+esc(ss.lastTry)+')':'')+'</span>':'')+
    (ss.blocked?'<br><span style="color:#fff;background:#b83a3a;border-radius:8px;padding:1px 8px;font-weight:800">⛔ أُوقف تلقائياً بعد 3 محاولات</span>':'')+
    '</div><button class="btn s" id="anew" style="margin-top:8px">📱 السماح بهاتف جديد'+(ss.blocked?' وإلغاء التوقيف':'')+'</button></div></div>';}
@@ -751,11 +751,17 @@ const stDay=k=>new Date(Date.now()+36e5-k*864e5).toISOString().slice(0,10);
 const ST4={'calc':'🧮 حلّ تمرينك','sum':'📝 الملخصات','test0':'✍️ اختبارات بدأها','test':'✅ اختبارات صحّحها','bac':'📚 البكالوريات','chal':'🏆 التحدي','gm':'🧠 تحفيظ'};
 async function stLoad(n){let C={};try{C=JSON.parse(localStorage.getItem('stc4')||'{}');}catch(_){}let rd=0;const out=[];
  for(let k=0;k<n;k++){const d=stDay(k);let x=k>0?C[d]:null;if(!x){const g=await db.collection('stats').doc(d).get();rd++;x=g.exists?g.data():{};if(k>0)C[d]=x;}out.push([d,x]);}
- const keep=new Set(Array.from({length:35},(_,k)=>stDay(k)));Object.keys(C).forEach(d=>{if(!keep.has(d))delete C[d];});try{localStorage.setItem('stc4',JSON.stringify(C));}catch(_){}
+ const keep=new Set(Array.from({length:31},(_,k)=>stDay(k)));Object.keys(C).forEach(d=>{if(!keep.has(d))delete C[d];});try{localStorage.setItem('stc4',JSON.stringify(C));}catch(_){}
  return {D:out.reverse(),rd};}
 const stBar=(l,v,mx,c)=>'<div class="st4r"><span class="l">'+l+'</span><span class="b"><i style="width:'+(mx?Math.round(v*100/mx):0)+'%'+(c?';background:'+c:'')+'"></i></span><span class="v">'+v+'</span></div>';
 const stWa=(u,t)=>u&&u.tel?'<a target="_blank" href="https://wa.me/'+wtel(u.tel)+'?text='+encodeURIComponent(t)+'">💬</a>':'';
-async function stShow(n){const B=$('stb');B.innerHTML='<div class="msg">⏳ جاري الحساب…</div>';try{const {D,rd}=await stLoad(n);
+/* حذف تلقائي: تُحذف إحصائيات الأيام الأقدم من 31 يوماً (كتابة واحدة لكل يوم، بلا أي قراءة). المؤشر stDel محفوظ في settings/global */
+let stCleaning=false,GOK=0;
+async function stClean(){if(stCleaning||!GOK)return;stCleaning=true;try{const lim=stDay(31);let c=G.stDel||'2026-12-10';const L=[];
+ while(c<lim&&L.length<60){const d=new Date(c+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+1);c=d.toISOString().slice(0,10);if(c<=lim)L.push(c);else break;}
+ if(!L.length)return;const b=db.batch();L.forEach(d=>b.delete(db.collection('stats').doc(d)));b.set(gref(),{stDel:L[L.length-1]},{merge:true});await b.commit();G.stDel=L[L.length-1];}catch(e){console.warn('stClean',e&&e.message);}finally{stCleaning=false;}}
+setInterval(()=>{try{stClean();}catch(_){}},60000);
+async function stShow(n){stClean();const B=$('stb');B.innerHTML='<div class="msg">⏳ جاري الحساب…</div>';try{const {D,rd}=await stLoad(n);
  const O={},A={},DA={},F={},H=Array(24).fill(0),daily=[];const U=id=>users.find(v=>v.id===id);
  D.forEach(([d,x])=>{const o=x.o||{},u=x.u||{},act=new Set([...Object.keys(o),...Object.keys(u)]);daily.push([d,act.size]);
   for(const k in o)O[k]=(O[k]||0)+o[k];for(const k in u)A[k]=(A[k]||0)+u[k];act.forEach(k=>DA[k]=(DA[k]||0)+1);
@@ -773,7 +779,7 @@ async function stShow(n){const B=$('stb');B.innerHTML='<div class="msg">⏳ جا
  h+='<div class="st4s"><h4>🎯 تجريبيون تنتهي فترتهم خلال 7 أيام ('+tr.length+')</h4><div style="font-size:12px;color:var(--m)">الأنشط في الأعلى — هم الأقرب للاشتراك</div>'+(tr.length?tr.map(([u,d,r])=>'<div class="st4u"><b>'+esc(u.name||u.u)+'</b><span>'+(d?'نشط '+d+(n>1?' يوم':''):'لم يستعمل')+' · باقي '+r+' يوم</span>'+stWa(u,'السلام عليكم '+(u.name||'')+'، فترتك المجانية في تطبيق «دليل التسوية» تنتهي بعد '+r+' يوم. إذا أعجبك التطبيق تقدر تشترك باش تكمل معانا 🌟')+'</div>').join(''):'<div class="msg">لا أحد.</div>')+'</div>';
  const idl=act.filter(u=>!DA[u.id]);
  h+='<details class="st4s"><summary style="cursor:pointer;font-weight:700">💤 مفعّلون لم يستعملوا التطبيق في هذه المدة ('+idl.length+')</summary>'+idl.map(u=>'<div class="st4u"><b>'+esc(u.name||u.u)+'</b>'+(u.trial?'<span class="tag t">تجريبي</span>':'')+stWa(u,'السلام عليكم '+(u.name||'')+'، لاحظنا أنك ما استعملتش تطبيق «دليل التسوية» مؤخراً. راهو فيه ملخصات وتمارين وتحدي جديد كل 3 أيام 💪')+'</div>').join('')+'</details>';
- h+='<div style="font-size:11px;color:var(--m);margin-top:12px;text-align:center">قراءات هذا العرض: '+rd+' · الأيام الماضية محفوظة في الهاتف · العمليات تُحدَّث كل 3 دقائق تقريباً</div>';
+ h+='<div style="font-size:11px;color:var(--m);margin-top:12px;text-align:center">قراءات هذا العرض: '+rd+' · الأيام الماضية محفوظة في الهاتف · ما هو أقدم من 30 يوماً يُحذف تلقائياً · العمليات تُحدَّث كل 3 دقائق تقريباً</div>';
  B.innerHTML=h;}catch(e){B.innerHTML='<div class="msg err">خطأ: '+esc(e.code||e.message)+'</div>';}}
 document.querySelectorAll('.st4p button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.st4p button').forEach(x=>x.classList.toggle('on',x===b));stShow(+b.dataset.n);});
 document.querySelector('[data-t="tX"]').addEventListener('click',()=>{const b=document.querySelector('.st4p button.on');stShow(+(b?b.dataset.n:7));});
@@ -967,5 +973,5 @@ $('mds4').onclick=async()=>{const t=$('mdx4').value.trim();if(!t){say('mdm4',0,'
 <div id="mdl4" class="hide" style="position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center"><div style="background:#fff;width:100%;max-width:600px;border-radius:20px 20px 0 0;padding:16px">
 <h2 style="margin:0 0 6px">✉️ رسالة إلى <span id="mdt4"></span></h2><textarea id="mdx4" rows="5" placeholder="اكتب رسالتك هنا" style="width:100%;box-sizing:border-box"></textarea>
 <div class="bts"><button class="btn g" id="mds4">إرسال</button><button class="btn s" id="mdc4">إلغاء</button></div><div class="msg" id="mdm4"></div></div></div>
-<div style="position:fixed;bottom:2px;left:4px;font-size:9px;opacity:.4">v3.03</div></body>
+<div style="position:fixed;bottom:2px;left:4px;font-size:9px;opacity:.4">v3.05</div></body>
 </html>
