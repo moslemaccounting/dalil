@@ -60,6 +60,11 @@ input.u{direction:ltr;text-align:left}
 .tag.t{background:#fff3d6;color:#a8670a}
 .usr .i{flex:1;min-width:0}
 .usr .i b{display:block}.usr .i small{color:var(--m);font-size:12.5px}
+.st4p{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.st4p button{border:1px solid var(--l);background:#fff;border-radius:10px;padding:8px;font:inherit;font-weight:700;cursor:pointer}.st4p button.on{background:var(--d);color:#fff}
+.st4k{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}.st4k div{background:#f7f3ef;border-radius:12px;padding:10px;text-align:center}.st4k b{display:block;font-size:22px}.st4k span{font-size:12px;color:var(--m)}
+.st4s{margin-top:14px}.st4s h4{margin:0 0 6px;font-size:15px}.st4r{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:13px}.st4r .l{width:110px;flex:none}.st4r .b{flex:1;direction:rtl;background:#f1ece7;border-radius:6px;height:14px;overflow:hidden}.st4r .b{display:flex;justify-content:flex-start}.st4r .b i{display:block;height:100%;background:#1f6fd1;border-radius:6px}.st4r .v{width:44px;text-align:left;font-weight:700;flex:none}
+.st4c{display:flex;align-items:flex-end;gap:2px;height:90px;border-bottom:1px solid var(--l);direction:ltr}.st4c div{flex:1;background:#2e9e6a;border-radius:3px 3px 0 0;min-height:2px;position:relative}.st4x{display:flex;gap:2px;direction:ltr;font-size:9px;color:var(--m)}.st4x span{flex:1;text-align:center}
+.st4u{display:flex;align-items:center;gap:8px;border:1px solid var(--l);border-radius:10px;padding:7px 9px;margin:5px 0;font-size:13px;background:#fff}.st4u b{flex:1}.st4u a{text-decoration:none;font-size:18px}
 .tag{font-size:12px;font-weight:800;border-radius:20px;padding:2px 9px;white-space:nowrap}
 .tag.p{background:#e8f0fe;color:#1f4e9c}.tag.a{background:#e5f4ea;color:var(--g)}.tag.x{background:#fbe9e7;color:var(--r)}.tag.e{background:#fff3df;color:var(--o)}
 .ar{color:var(--m);font-size:20px}
@@ -139,16 +144,14 @@ window.uiPrompt=function(m,d){return ask(m,d,'p');};window.uiConfirm=function(m)
 <main>
   <div class="st"><div><b id="s1">0</b><small>مفعّل</small></div><div><b id="s2">0</b><small>منتهٍ</small></div><div><b id="s3">0</b><small>موقوف</small></div><div><b id="s4">—</b><small>التطبيق</small></div></div>
   <div class="clock" id="clk"></div>
-  <div class="tabs"><button data-t="tU" class="on" style="grid-column:1/-1;font-size:16px;padding:12px">👥 قائمة التلاميذ</button><button data-t="tW">⏳ الطلبات <span id="wbd" class="hide" style="background:#1f6fd1;color:#fff;border-radius:9px;padding:0 6px;font-size:11px"></span></button><button data-t="tA">إضافة تلميذ</button><button data-t="tB">مجموعة</button><button data-t="tS">📢 التوقيف والإعلان</button><button data-t="tP">الحاسبة والتحديث</button><button data-t="tC">🏆 التحدي</button><button data-t="tM">💬 الرسائل <span id="mbd" class="hide" style="background:#e74c3c;color:#fff;border-radius:9px;padding:0 6px;font-size:11px"></span></button><button data-t="tF">🎁 الفترة المجانية</button></div>
+  <div class="tabs"><button data-t="tU" class="on" style="grid-column:1/-1;font-size:16px;padding:12px">👥 قائمة التلاميذ</button><button data-t="tW">⏳ الطلبات <span id="wbd" class="hide" style="background:#1f6fd1;color:#fff;border-radius:9px;padding:0 6px;font-size:11px"></span></button><button data-t="tA">إضافة تلميذ</button><button data-t="tB">مجموعة</button><button data-t="tS">📢 التوقيف والإعلان</button><button data-t="tP">الحاسبة والتحديث</button><button data-t="tC">🏆 التحدي</button><button data-t="tM">💬 الرسائل <span id="mbd" class="hide" style="background:#e74c3c;color:#fff;border-radius:9px;padding:0 6px;font-size:11px"></span></button><button data-t="tF">🎁 الفترة المجانية</button><button data-t="tX" style="grid-column:1/-1;font-size:16px;padding:12px">📊 الإحصائيات</button></div>
 
   <div id="tU" class="card tab">
     <div id="pndb" class="hide" hidden style="background:#e8f0fe;color:#1f4e9c;border-radius:12px;padding:10px;margin-bottom:10px;font-weight:700;cursor:pointer"></div>
     <input id="q" placeholder="🔍 بحث بالاسم أو اسم المستخدم">
     <div class="row" style="margin-top:8px"><select id="fl"><option value="">الكل</option><option value="a">المفعّلون</option><option value="e">المنتهون</option><option value="x">الموقوفون</option><option value="p">⏳ ينتظرون الموافقة</option><option value="t">🎁 التجريبيون</option><option value="z">💤 غير النشطين (أسبوع+)</option></select><select id="so"><option value="new">الأحدث أولاً</option><option value="exp">الأقرب انتهاءً</option><option value="nm">بالاسم</option></select></div>
     <div style="display:flex;gap:8px;margin-top:8px"><button class="btn s" id="rfull" style="margin-top:0;font-size:13px;padding:7px;flex:1">🔄 تحديث كامل للقائمة</button><button class="btn k" id="selm" style="margin-top:0;font-size:13px;padding:7px;flex:1">☑ تحديد عدة حسابات</button></div>
-    <details id="opd" style="margin-top:10px;background:#f7f3ef;border-radius:12px;padding:8px 10px"><summary style="cursor:pointer;font-weight:700">📊 إحصائيات الاستعمال (من يفتح التطبيق أكثر)</summary>
-      <div id="opsum" style="font-size:13px;color:var(--m);margin-top:6px">اضغط «عرض» — قراءة واحدة لكل تلميذ.</div>
-      <div class="bts"><button class="btn s" id="opgo">عرض الإحصائيات</button></div><div id="opl" style="margin-top:6px"></div></details>
+    
     <div id="list" style="margin-top:6px"><div class="msg">جاري التحميل...</div></div>
   </div>
 
@@ -272,6 +275,10 @@ window.uiPrompt=function(m,d){return ask(m,d,'p');};window.uiConfirm=function(m)
     </div>
   </div>
 
+  <div id="tX" class="card tab hide">
+    <div class="st4p"><button data-n="1">اليوم</button><button data-n="7" class="on">7 أيام</button><button data-n="30">30 يوماً</button></div>
+    <div id="stb"><div class="msg">اضغط على مدة لعرض الإحصائيات.</div></div>
+  </div>
   <div id="tF" class="tab hide">
     <div class="card">
       <h2>🎁 الفترة المجانية</h2>
@@ -532,12 +539,22 @@ function subHtml(u){const t=now(),e=u.exp?u.exp.toDate():null,dl=e?Math.max(0,Ma
     '<button class="sb d" id="dk">📅 تاريخ آخر<small>اختر بنفسك</small></button></div>'+
     '<div id="dkw" class="hide"><div class="row"><input type="date" id="ed"><button class="btn g" id="eds" style="margin-top:0">✅ حفظ كاشتراك</button><button class="btn" id="edt" style="margin-top:0;background:#d9a400">🎁 حفظ كتجربة</button></div></div></div>'+
     (tr1?'<div id="spr" class="hide"><div class="sg">'+B('x3','🎁','تجربة 3 أيام','y')+B('x7','🎁','تجربة أسبوع','y')+'</div></div>':'')+(sub1?'<div id="spr" class="hide"><div class="sg">'+B('rm1','🔁','تجديد شهر','bl')+B('rm3','🔁','تجديد 3 أشهر','bl')+B('rm6','🔁','تجديد 6 أشهر','bl')+B('sy','🔁','حتى نهاية السنة','bl')+'</div></div>':'');}
+
+/* 🤝 صاحب الإحالة ومن جاء عن طريقه — من قائمة التلاميذ المحمّلة (بلا قراءات إضافية) */
+function refHtml(u){const st=x=>x.refOk?'<span class="tag a">✔ مؤكدة</span>':x.refNo?'<span class="tag x">✘ مرفوضة</span>':'<span class="tag e">⏳ تنتظر</span>';
+ const R=u.refBy?users.find(x=>x.id===u.refBy):u.ref?users.find(x=>x.id!==u.id&&ntel(x.tel)===ntel(u.ref)):null;
+ const K=users.filter(x=>x.id!==u.id&&(x.refBy===u.id||(x.ref&&!x.refBy&&ntel(u.tel)&&ntel(x.ref)===ntel(u.tel))));
+ if(!u.ref&&!K.length)return '';const ln=x=>'<a href="javascript:void 0" data-ru="'+x.id+'" style="color:#1f4e9c;font-weight:700">'+esc(x.name||x.u)+'</a>';
+ return '<div style="background:#f7f3ef;border-radius:12px;padding:9px 11px;margin-top:10px;font-size:14px;line-height:1.9"><b>🤝 الإحالة</b><br>'+
+  (u.ref?'جاء عن طريق: '+(R?ln(R):'<span dir="ltr">'+esc(u.ref)+'</span> (لا يوجد تلميذ بهذا الرقم)')+' '+st(u)+'<br>':'')+
+  (K.length?'جاب '+K.length+' زميل'+(u.refN?' · رُبح <b>'+u.refN+'</b> أسبوع':'')+':<br>'+K.map(x=>'• '+ln(x)+' '+st(x)).join('<br>'):'')+'</div>';}
 function openU(id,msg){
   const u=users.find(x=>x.id===id);if(!u)return;cur=u;const s=state(u);
   if(s==='p'&&!msg){$('sheet').classList.add('hide');pq4(id);return;}
   if(!msg)db.collection('sessions').doc(id).get().then(d=>{if(d.exists){SS[id]=d.data();const o=$('dv');if(o)o.outerHTML=devHtml(u);render();}}).catch(()=>{});
   $('sh').innerHTML='<button class="x" id="shx">×</button><h2>'+esc(u.name||u.u)+' <button class="btn s" id="enm" title="تعديل الاسم" style="padding:2px 10px;font-size:12px;width:auto;display:inline-block">✏️</button> <span class="tag '+s+'">'+SL[s]+'</span>'+(u.trial?' <span class="tag t">🎁 تجريبي</span>':'')+'</h2>'+
    '<div class="cred">اسم المستخدم: <span>'+esc(u.u)+'</span><br>كلمة المرور: <span>'+(u.pw?esc(u.pw):'غير محفوظة')+'</span><br>الهاتف: <span dir="ltr">'+(u.tel?esc(u.tel):'—')+'</span> <button class="btn s" id="etel" style="padding:2px 10px;font-size:12px;width:auto;display:inline-block">✏️</button><br>أُنشئ: '+(u.created?dmy(u.created.toDate()):'—')+'</div>'+
+   refHtml(u)+
    '<div class="bts"><button class="btn" id="umsg" style="background:#1f4e9c;color:#fff">✉️ إرسال رسالة</button><button class="btn k" id="cp">📋 نسخ المعلومات</button><button class="btn g" id="sh2">📤 مشاركة (واتساب)</button></div>'+
    (msg?'<div class="msg ok">'+msg+'</div>':'')+
    (s==='p'?penHtml(u):subHtml(u))+
@@ -546,6 +563,7 @@ function openU(id,msg){
    '<div class="msg err" id="shm"></div>';
   $('sheet').classList.remove('hide');
   $('shx').onclick=()=>$('sheet').classList.add('hide');
+  document.querySelectorAll('#sh [data-ru]').forEach(x=>x.onclick=()=>openU(x.dataset.ru));
   $('cp').onclick=e=>copy(credText(u),e.target);
   if($('pnsub'))$('pnsub').onclick=()=>$('pnd').classList.toggle('hide');if($('pnl'))$('pnl').onclick=()=>{const x=$('shx');if(x)x.click();};
   if($('acc'))$('acc').onclick=async()=>{const ch={exp:TS.fromDate(regEnd()),active:true,trial:true,tst:TS.fromDate(now()),start:TS.fromDate(now())};try{await upd(u,ch,'✔ قُبل التلميذ — مجاني حتى '+dmy(regEnd()));}catch(e){$('shm').textContent='خطأ: '+(e.code||e.message);}};
@@ -715,11 +733,7 @@ $('mvon').onchange=async()=>{const off=!$('mvon').checked;try{await gref().set({
 setInterval(()=>{try{if(document.activeElement!==$('mvon'))mvSt();}catch(_){}},3000);
 // usage stats (opens/{uid}: n = times opened, last = last open)
 const ago=d=>{const m=Math.floor((Date.now()-d)/6e4);return m<60?'منذ '+Math.max(1,m)+' د':m<1440?'منذ '+Math.floor(m/60)+' سا':'منذ '+Math.floor(m/1440)+' يوم';};
-$('opgo').onclick=async()=>{$('opgo').disabled=true;$('opl').innerHTML='<div class="msg">⏳ …</div>';try{const q=await db.collection('opens').get();const L=q.docs.map(d=>Object.assign({id:d.id},d.data())).filter(x=>x.n).sort((a,b)=>b.n-a.n);
- const t=Date.now(),D=x=>x.last&&x.last.toMillis?x.last.toMillis():0,d1=L.filter(x=>t-D(x)<864e5).length,d7=L.filter(x=>t-D(x)<7*864e5).length;
- $('opsum').innerHTML='اليوم: <b>'+d1+'</b> تلميذ · هذا الأسبوع: <b>'+d7+'</b> · المجموع: <b>'+L.length+'</b>';
- $('opl').innerHTML=L.length?L.map((x,i)=>{const u=users.find(v=>v.id===x.id);return '<div class="thr" style="display:flex;justify-content:space-between;gap:8px"><span><b>'+(i+1)+'.</b> '+esc((u&&u.name)||x.name||'—')+'</span><span style="white-space:nowrap;font-size:12.5px"><b>'+x.n+'</b> مرة · '+(D(x)?ago(D(x)):'')+'</span></div>';}).join(''):'<div class="msg">لا توجد بيانات بعد.</div>';}
- catch(e){$('opl').innerHTML='<div class="msg err">خطأ: '+esc(e.code||e.message)+'</div>';}$('opgo').disabled=false;};
+
 // referral (public/ref): confirm => +7 days to the referrer
 const fref=()=>db.collection('public').doc('ref');let RFC={on:false,max:4};
 const rfSt=()=>{$('rfon').checked=!!RFC.on;$('rfmx').value=RFC.max||4;$('rfst').textContent=RFC.on?'— ✅ مشغّلة (حتى '+(RFC.max||4)+' أسابيع)':'— مطفأة';$('rfst').style.color=RFC.on?'#1e7a3c':'#7a6f6a';};
@@ -727,6 +741,38 @@ fref().get().then(d=>{if(d.exists)RFC=Object.assign({on:false,max:4},d.data());r
 $('rfon').onchange=async()=>{const on=$('rfon').checked;try{await fref().set({on,max:+RFC.max||4});await gref().set({refOn:on},{merge:true});RFC.on=on;rfSt();say('rfm',1,on?'✔ شُغّلت الإحالة':'✔ أُطفئت الإحالة');}catch(e){$('rfon').checked=!on;say('rfm',0,'خطأ: '+(e.code||e.message));}};
 $('rfsv').onclick=async()=>{const m=Math.max(1,Math.min(52,Math.round(+$('rfmx').value||4)));try{await fref().set({on:!!RFC.on,max:m});RFC.max=m;rfSt();refList();say('rfm',1,'✔ الحد: '+m+' أسابيع لكل تلميذ');}catch(e){say('rfm',0,'خطأ: '+(e.code||e.message));}};
 const wtel=t=>{t=ntel(t);return t.startsWith('0')?'213'+t.slice(1):t;};const ntel=t=>{t=String(t||'').replace(/[^0-9]/g,'');if(t.startsWith('213'))t='0'+t.slice(3);return t;};
+
+/* ---------- 📊 الإحصائيات: وثيقة واحدة لكل يوم (stats/YYYY-MM-DD)؛ الأيام الماضية تُحفظ في الهاتف فلا تُقرأ مرتين ---------- */
+const stDay=k=>new Date(Date.now()+36e5-k*864e5).toISOString().slice(0,10);
+const ST4={'calc':'🧮 حلّ تمرينك','sum':'📝 الملخصات','test0':'✍️ اختبارات بدأها','test':'✅ اختبارات صحّحها','bac':'📚 البكالوريات','chal':'🏆 التحدي','gm':'🧠 تحفيظ'};
+async function stLoad(n){let C={};try{C=JSON.parse(localStorage.getItem('stc4')||'{}');}catch(_){}let rd=0;const out=[];
+ for(let k=0;k<n;k++){const d=stDay(k);let x=k>0?C[d]:null;if(!x){const g=await db.collection('stats').doc(d).get();rd++;x=g.exists?g.data():{};if(k>0)C[d]=x;}out.push([d,x]);}
+ const keep=new Set(Array.from({length:35},(_,k)=>stDay(k)));Object.keys(C).forEach(d=>{if(!keep.has(d))delete C[d];});try{localStorage.setItem('stc4',JSON.stringify(C));}catch(_){}
+ return {D:out.reverse(),rd};}
+const stBar=(l,v,mx,c)=>'<div class="st4r"><span class="l">'+l+'</span><span class="b"><i style="width:'+(mx?Math.round(v*100/mx):0)+'%'+(c?';background:'+c:'')+'"></i></span><span class="v">'+v+'</span></div>';
+const stWa=(u,t)=>u&&u.tel?'<a target="_blank" href="https://wa.me/'+wtel(u.tel)+'?text='+encodeURIComponent(t)+'">💬</a>':'';
+async function stShow(n){const B=$('stb');B.innerHTML='<div class="msg">⏳ جاري الحساب…</div>';try{const {D,rd}=await stLoad(n);
+ const O={},A={},DA={},F={},H=Array(24).fill(0),daily=[];const U=id=>users.find(v=>v.id===id);
+ D.forEach(([d,x])=>{const o=x.o||{},u=x.u||{},act=new Set([...Object.keys(o),...Object.keys(u)]);daily.push([d,act.size]);
+  for(const k in o)O[k]=(O[k]||0)+o[k];for(const k in u)A[k]=(A[k]||0)+u[k];act.forEach(k=>DA[k]=(DA[k]||0)+1);
+  for(const k in (x.a||{}))F[k]=(F[k]||0)+x.a[k];for(const k in (x.h||{}))H[+k]+=x.h[k];});
+ const ids=Object.keys(DA),act=users.filter(u=>state(u)==='a'),actA=act.filter(u=>DA[u.id]).length,opn=Object.values(O).reduce((a,b)=>a+b,0),ops=Object.values(F).reduce((a,b)=>a+b,0);
+ let h='<div class="st4k"><div><b>'+ids.length+'</b><span>تلميذ استعمل التطبيق</span></div><div><b>'+(act.length?Math.round(actA*100/act.length):0)+'%</b><span>من المفعّلين ('+actA+' من '+act.length+')</span></div>'+
+  '<div><b>'+opn+'</b><span>مرة فتح التطبيق</span></div><div><b>'+ops+'</b><span>عملية (حل، ملخص، اختبار…)</span></div></div>';
+ if(n>1){const mx=Math.max(1,...daily.map(x=>x[1]));h+='<div class="st4s"><h4>📈 التلاميذ النشطون كل يوم</h4><div class="st4c">'+daily.map(([d,v])=>'<div title="'+d+': '+v+'" style="height:'+Math.round(v*100/mx)+'%"></div>').join('')+'</div><div class="st4x">'+daily.map(([d],i)=>'<span>'+(n<=7||i%5===0?d.slice(8):'')+'</span>').join('')+'</div><div class="hint" style="font-size:12px;color:var(--m)">أعلى يوم: '+mx+' تلميذ · المعدل: '+Math.round(daily.reduce((a,x)=>a+x[1],0)/daily.length)+'</div></div>';}
+ const fm=Math.max(1,...Object.values(F));h+='<div class="st4s"><h4>🧭 استعمال الأقسام</h4>'+Object.keys(ST4).map(k=>stBar(ST4[k],F[k]||0,fm)).join('')+'</div>';
+ const hm=Math.max(1,...H);const top3=H.map((v,i)=>[v,i]).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]).slice(0,3).map(x=>x[1]+':00');
+ h+='<div class="st4s"><h4>🕒 أوقات الاستعمال</h4><div class="st4c" style="height:60px">'+H.map((v,i)=>'<div title="'+i+':00 — '+v+'" style="height:'+Math.round(v*100/hm)+'%;background:#a8670a"></div>').join('')+'</div><div class="st4x">'+H.map((v,i)=>'<span>'+(i%3===0?i:'')+'</span>').join('')+'</div>'+(top3.length?'<div style="font-size:12px;color:var(--m)">الذروة: '+top3.join(' · ')+' — أحسن وقت لإرسال إعلان</div>':'')+'</div>';
+ const top=ids.map(id=>[id,DA[id],O[id]||0,A[id]||0]).sort((a,b)=>b[1]-a[1]||(b[2]+b[3])-(a[2]+a[3])).slice(0,10);
+ h+='<div class="st4s"><h4>🏅 الأنشط</h4>'+(top.length?top.map(([id,d,o,a],i)=>{const u=U(id);return '<div class="st4u"><b>'+(i+1)+'. '+esc(u?(u.name||u.u):'تلميذ محذوف')+'</b><span>'+(n>1?d+' يوم · ':'')+o+' فتح · '+a+' عملية</span></div>';}).join(''):'<div class="msg">لا توجد بيانات بعد.</div>')+'</div>';
+ const now7=Date.now()+7*864e5,tr=act.filter(u=>u.trial&&u.exp&&u.exp.toDate().getTime()<now7).map(u=>[u,DA[u.id]||0,Math.max(0,Math.ceil((u.exp.toDate()-Date.now())/864e5))]).sort((a,b)=>b[1]-a[1]);
+ h+='<div class="st4s"><h4>🎯 تجريبيون تنتهي فترتهم خلال 7 أيام ('+tr.length+')</h4><div style="font-size:12px;color:var(--m)">الأنشط في الأعلى — هم الأقرب للاشتراك</div>'+(tr.length?tr.map(([u,d,r])=>'<div class="st4u"><b>'+esc(u.name||u.u)+'</b><span>'+(d?'نشط '+d+(n>1?' يوم':''):'لم يستعمل')+' · باقي '+r+' يوم</span>'+stWa(u,'السلام عليكم '+(u.name||'')+'، فترتك المجانية في تطبيق «دليل التسوية» تنتهي بعد '+r+' يوم. إذا أعجبك التطبيق تقدر تشترك باش تكمل معانا 🌟')+'</div>').join(''):'<div class="msg">لا أحد.</div>')+'</div>';
+ const idl=act.filter(u=>!DA[u.id]);
+ h+='<details class="st4s"><summary style="cursor:pointer;font-weight:700">💤 مفعّلون لم يستعملوا التطبيق في هذه المدة ('+idl.length+')</summary>'+idl.map(u=>'<div class="st4u"><b>'+esc(u.name||u.u)+'</b>'+(u.trial?'<span class="tag t">تجريبي</span>':'')+stWa(u,'السلام عليكم '+(u.name||'')+'، لاحظنا أنك ما استعملتش تطبيق «دليل التسوية» مؤخراً. راهو فيه ملخصات وتمارين وتحدي جديد كل 3 أيام 💪')+'</div>').join('')+'</details>';
+ h+='<div style="font-size:11px;color:var(--m);margin-top:12px;text-align:center">قراءات هذا العرض: '+rd+' · الأيام الماضية محفوظة في الهاتف · العمليات تُحدَّث كل 3 دقائق تقريباً</div>';
+ B.innerHTML=h;}catch(e){B.innerHTML='<div class="msg err">خطأ: '+esc(e.code||e.message)+'</div>';}}
+document.querySelectorAll('.st4p button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.st4p button').forEach(x=>x.classList.toggle('on',x===b));stShow(+b.dataset.n);});
+document.querySelector('[data-t="tX"]').addEventListener('click',()=>{const b=document.querySelector('.st4p button.on');stShow(+(b?b.dataset.n:7));});
 function refList(){const el=$('rfl');if(!el||!users)return;const L=users.filter(u=>u.ref&&!u.refOk&&!u.refNo);const mx=+RFC.max||4;
  if($('rfcnt'))$('rfcnt').textContent=L.length;{const wb=$('wbd'),t=users.filter(u=>state(u)==='p').length+L.length;if(wb){wb.textContent=t;wb.classList.toggle('hide',!t);wb.parentNode.classList.toggle('alert',t>0);}}if(!L.length){el.innerHTML='<div style="color:var(--m);font-size:13px">'+(RFC.on?'لا توجد إحالات تنتظر التأكيد.':'الإحالة مطفأة — شغّلها من الإعدادات تحت.')+'</div>';return;}
  el.innerHTML=L.map(u=>{const R=users.find(x=>x.id!==u.id&&ntel(x.tel)===ntel(u.ref)),dup=users.filter(x=>ntel(x.tel)&&ntel(x.tel)===ntel(u.tel)).length>1;
@@ -916,5 +962,5 @@ $('mds4').onclick=async()=>{const t=$('mdx4').value.trim();if(!t){say('mdm4',0,'
 <div id="mdl4" class="hide" style="position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center"><div style="background:#fff;width:100%;max-width:600px;border-radius:20px 20px 0 0;padding:16px">
 <h2 style="margin:0 0 6px">✉️ رسالة إلى <span id="mdt4"></span></h2><textarea id="mdx4" rows="5" placeholder="اكتب رسالتك هنا" style="width:100%;box-sizing:border-box"></textarea>
 <div class="bts"><button class="btn g" id="mds4">إرسال</button><button class="btn s" id="mdc4">إلغاء</button></div><div class="msg" id="mdm4"></div></div></div>
-<div style="position:fixed;bottom:2px;left:4px;font-size:9px;opacity:.4">v3.00</div></body>
+<div style="position:fixed;bottom:2px;left:4px;font-size:9px;opacity:.4">v3.01</div></body>
 </html>
