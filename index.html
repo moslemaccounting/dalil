@@ -211,7 +211,7 @@ function applyAll(){
    if(on){if(!tb){tb=document.createElement('div');tb.id='tbar';document.body.insertBefore(tb,document.body.firstChild);}
      const d=Math.max(0,Math.round((U.exp.toDate()-t)/864e5));tb.innerHTML='🎁 فترة تجريبية — باقي '+d+(d===1?' يوم':' أيام')+' (تنتهي '+fmt(U.exp.toDate())+')';}
    else if(tb)tb.remove();}
-  banner('nb',G.notice?'📢 '+G.notice.replace(/</g,'&lt;'):'','n');
+  banner('nb',started&&G.notice?'📢 '+G.notice.replace(/</g,'&lt;'):'','n');
   banner('ub',(typeof Android!=='undefined'&&G.apkVersion>APP_VERSION&&G.apkUrl)?'📥 يوجد تحديث جديد للتطبيق <a class="ubtn" href="'+G.apkUrl.replace(/"/g,'')+'">تحديث الآن</a>':'','u');
 }
 
