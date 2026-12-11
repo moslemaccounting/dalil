@@ -146,6 +146,9 @@ window.uiPrompt=function(m,d){return ask(m,d,'p');};window.uiConfirm=function(m)
     <input id="q" placeholder="🔍 بحث بالاسم أو اسم المستخدم">
     <div class="row" style="margin-top:8px"><select id="fl"><option value="">الكل</option><option value="a">المفعّلون</option><option value="e">المنتهون</option><option value="x">الموقوفون</option><option value="p">⏳ ينتظرون الموافقة</option><option value="t">🎁 التجريبيون</option><option value="z">💤 غير النشطين (أسبوع+)</option></select><select id="so"><option value="new">الأحدث أولاً</option><option value="exp">الأقرب انتهاءً</option><option value="nm">بالاسم</option></select></div>
     <div style="display:flex;gap:8px;margin-top:8px"><button class="btn s" id="rfull" style="margin-top:0;font-size:13px;padding:7px;flex:1">🔄 تحديث كامل للقائمة</button><button class="btn k" id="selm" style="margin-top:0;font-size:13px;padding:7px;flex:1">☑ تحديد عدة حسابات</button></div>
+    <details id="opd" style="margin-top:10px;background:#f7f3ef;border-radius:12px;padding:8px 10px"><summary style="cursor:pointer;font-weight:700">📊 إحصائيات الاستعمال (من يفتح التطبيق أكثر)</summary>
+      <div id="opsum" style="font-size:13px;color:var(--m);margin-top:6px">اضغط «عرض» — قراءة واحدة لكل تلميذ.</div>
+      <div class="bts"><button class="btn s" id="opgo">عرض الإحصائيات</button></div><div id="opl" style="margin-top:6px"></div></details>
     <div id="list" style="margin-top:6px"><div class="msg">جاري التحميل...</div></div>
   </div>
 
@@ -309,6 +312,7 @@ window.uiPrompt=function(m,d){return ask(m,d,'p');};window.uiConfirm=function(m)
   </div>
 
   <div id="tC" class="tab hide">
+    <div class="card rg4"><div class="rgh"><div><b>🎮 قسم «تحفيظ» عند التلاميذ</b><small id="gmst">…</small></div><label class="sw4"><input type="checkbox" id="gmon"><span></span></label></div><div style="margin-top:8px"><label>⏳ الانتظار بين جولتين (كل جولة 3 أسئلة)</label><select id="gmcd" style="width:100%;min-width:0"><option value="0">بدون انتظار</option><option value="30">30 دقيقة</option><option value="60">ساعة</option><option value="120">ساعتان</option><option value="180">3 ساعات</option><option value="360">6 ساعات</option><option value="720">12 ساعة</option><option value="1440">24 ساعة</option></select></div><div class="msg" id="gmm"></div></div>
     <div class="card">
       <h2>📚 وحدات التحدي التلقائي</h2>
       <div style="color:var(--m);font-size:13.5px">اختر الوحدات التي درسها التلاميذ. التحدي التلقائي (كل 3 أيام) يتناوب عليها فقط.</div>
@@ -330,6 +334,7 @@ window.uiPrompt=function(m,d){return ask(m,d,'p');};window.uiConfirm=function(m)
     <div class="card"><h2>🏆 ترتيب التلاميذ</h2><div style="color:var(--m);font-size:13px;margin-bottom:6px">التلاميذ يرون ترتيب آخر 5 تحديات (أفضل 5 + ترتيب كل تلميذ).</div><select id="gt4s"></select><div class="bts"><button class="btn s" id="gt4r">عرض الترتيب</button><button class="btn s" id="gt4z" style="color:#c0392b">تصفير كل النتائج</button></div><div class="msg" id="gt4m"></div><div id="gt4l" style="margin-top:8px"></div></div>
   </div>
   <div id="tM" class="tab hide">
+    <div class="card rg4"><div class="rgh"><div><b>💬 زر «راسل الأستاذ» عند التلاميذ</b><small id="mvst">…</small></div><label class="sw4"><input type="checkbox" id="mvon"><span></span></label></div><div class="msg" id="mvm"></div></div>
     <div class="card" id="mt4n"><h2>✉️ إرسال رسالة</h2>
       <label>إلى</label><select id="nr4"><option value="">— جاري تحميل المشتركين —</option></select>
       <textarea id="nt4" placeholder="اكتب رسالتك هنا"></textarea>
@@ -698,19 +703,36 @@ $('rgop').onchange=async()=>{const c={open:$('rgop').checked,until:REGC.until||$
 $('rgsv').onclick=async()=>{const c={until:$('rgun').value||''};if(!c.until){say('rgm',0,'اختر التاريخ.');return;}try{await regSave(c);rgAs();autoApprove();say('rgm',1,'✔ حُفظ: مجانية حتى '+dmy(regEnd()));render();}catch(e){say('rgm',0,'خطأ: '+(e.code||e.message));}};
 $('rgau').onchange=async()=>{const a=$('rgau').checked;if(a&&!regOk()){$('rgau').checked=false;say('rgm2',0,'الفترة المجانية منتهية — غيّر تاريخها أولاً من «🎁 الفترة المجانية».');return;}
   try{await regSave({auto:a});rgAs();say('rgm2',1,a?'✔ القبول التلقائي مشغّل حتى '+dmy(regEnd()):'✔ أُطفئ القبول التلقائي');autoApprove();}catch(e){$('rgau').checked=!a;rgAs();say('rgm2',0,'خطأ: '+(e.code||e.message));}};
+// open/close the «تحفيظ» games (settings/global.gamesOn)
+const gmSt=()=>{const on=!!(G&&G.gamesOn);$('gmon').checked=on;$('gmst').textContent=on?'مفتوح — يظهر بجانب «التحدي»':'مغلق — لا يظهر للتلاميذ';$('gmst').style.color=on?'#1e7a3c':'#b83a3a';};
+$('gmon').onchange=async()=>{const on=$('gmon').checked;try{await gref().set({gamesOn:on},{merge:true});G.gamesOn=on;gmSt();say('gmm',1,on?'✔ فُتح قسم التحفيظ':'✔ أُغلق قسم التحفيظ');}catch(e){$('gmon').checked=!on;say('gmm',0,'خطأ: '+(e.code||e.message));}};
+setInterval(()=>{try{if(document.activeElement!==$('gmon'))gmSt();}catch(_){}},3000);
+const gcdSt=()=>{if(document.activeElement!==$('gmcd'))$('gmcd').value=String(G&&G.gameCd!=null?G.gameCd:60);};gcdSt();setInterval(()=>{try{gcdSt();}catch(_){}},3000);
+$('gmcd').onchange=async()=>{const v=+$('gmcd').value;try{await gref().set({gameCd:v},{merge:true});G.gameCd=v;say('gmm',1,'✔ الانتظار بين الجولات: '+$('gmcd').selectedOptions[0].text);}catch(e){say('gmm',0,'خطأ: '+(e.code||e.message));}};
+// show/hide «راسل الأستاذ» for students (settings/global.msgOff)
+const mvSt=()=>{const off=!!(G&&G.msgOff);$('mvon').checked=!off;$('mvst').textContent=off?'مخفي — التلاميذ لا يرون زر المراسلة':'ظاهر للتلاميذ';$('mvst').style.color=off?'#b83a3a':'#1e7a3c';};
+$('mvon').onchange=async()=>{const off=!$('mvon').checked;try{await gref().set({msgOff:off},{merge:true});G.msgOff=off;mvSt();say('mvm',1,off?'✔ أُخفي زر «راسل الأستاذ»':'✔ ظهر زر «راسل الأستاذ»');}catch(e){$('mvon').checked=off;say('mvm',0,'خطأ: '+(e.code||e.message));}};
+setInterval(()=>{try{if(document.activeElement!==$('mvon'))mvSt();}catch(_){}},3000);
+// usage stats (opens/{uid}: n = times opened, last = last open)
+const ago=d=>{const m=Math.floor((Date.now()-d)/6e4);return m<60?'منذ '+Math.max(1,m)+' د':m<1440?'منذ '+Math.floor(m/60)+' سا':'منذ '+Math.floor(m/1440)+' يوم';};
+$('opgo').onclick=async()=>{$('opgo').disabled=true;$('opl').innerHTML='<div class="msg">⏳ …</div>';try{const q=await db.collection('opens').get();const L=q.docs.map(d=>Object.assign({id:d.id},d.data())).filter(x=>x.n).sort((a,b)=>b.n-a.n);
+ const t=Date.now(),D=x=>x.last&&x.last.toMillis?x.last.toMillis():0,d1=L.filter(x=>t-D(x)<864e5).length,d7=L.filter(x=>t-D(x)<7*864e5).length;
+ $('opsum').innerHTML='اليوم: <b>'+d1+'</b> تلميذ · هذا الأسبوع: <b>'+d7+'</b> · المجموع: <b>'+L.length+'</b>';
+ $('opl').innerHTML=L.length?L.map((x,i)=>{const u=users.find(v=>v.id===x.id);return '<div class="thr" style="display:flex;justify-content:space-between;gap:8px"><span><b>'+(i+1)+'.</b> '+esc((u&&u.name)||x.name||'—')+'</span><span style="white-space:nowrap;font-size:12.5px"><b>'+x.n+'</b> مرة · '+(D(x)?ago(D(x)):'')+'</span></div>';}).join(''):'<div class="msg">لا توجد بيانات بعد.</div>';}
+ catch(e){$('opl').innerHTML='<div class="msg err">خطأ: '+esc(e.code||e.message)+'</div>';}$('opgo').disabled=false;};
 // referral (public/ref): confirm => +7 days to the referrer
 const fref=()=>db.collection('public').doc('ref');let RFC={on:false,max:4};
 const rfSt=()=>{$('rfon').checked=!!RFC.on;$('rfmx').value=RFC.max||4;$('rfst').textContent=RFC.on?'— ✅ مشغّلة (حتى '+(RFC.max||4)+' أسابيع)':'— مطفأة';$('rfst').style.color=RFC.on?'#1e7a3c':'#7a6f6a';};
 fref().get().then(d=>{if(d.exists)RFC=Object.assign({on:false,max:4},d.data());rfSt();refList();}).catch(()=>rfSt());
-$('rfon').onchange=async()=>{const on=$('rfon').checked;try{await fref().set({on,max:+RFC.max||4});RFC.on=on;rfSt();say('rfm',1,on?'✔ شُغّلت الإحالة':'✔ أُطفئت الإحالة');}catch(e){$('rfon').checked=!on;say('rfm',0,'خطأ: '+(e.code||e.message));}};
+$('rfon').onchange=async()=>{const on=$('rfon').checked;try{await fref().set({on,max:+RFC.max||4});await gref().set({refOn:on},{merge:true});RFC.on=on;rfSt();say('rfm',1,on?'✔ شُغّلت الإحالة':'✔ أُطفئت الإحالة');}catch(e){$('rfon').checked=!on;say('rfm',0,'خطأ: '+(e.code||e.message));}};
 $('rfsv').onclick=async()=>{const m=Math.max(1,Math.min(52,Math.round(+$('rfmx').value||4)));try{await fref().set({on:!!RFC.on,max:m});RFC.max=m;rfSt();refList();say('rfm',1,'✔ الحد: '+m+' أسابيع لكل تلميذ');}catch(e){say('rfm',0,'خطأ: '+(e.code||e.message));}};
-const ntel=t=>{t=String(t||'').replace(/[^0-9]/g,'');if(t.startsWith('213'))t='0'+t.slice(3);return t;};
+const wtel=t=>{t=ntel(t);return t.startsWith('0')?'213'+t.slice(1):t;};const ntel=t=>{t=String(t||'').replace(/[^0-9]/g,'');if(t.startsWith('213'))t='0'+t.slice(3);return t;};
 function refList(){const el=$('rfl');if(!el||!users)return;const L=users.filter(u=>u.ref&&!u.refOk&&!u.refNo);const mx=+RFC.max||4;
  if($('rfcnt'))$('rfcnt').textContent=L.length;{const wb=$('wbd'),t=users.filter(u=>state(u)==='p').length+L.length;if(wb){wb.textContent=t;wb.classList.toggle('hide',!t);wb.parentNode.classList.toggle('alert',t>0);}}if(!L.length){el.innerHTML='<div style="color:var(--m);font-size:13px">'+(RFC.on?'لا توجد إحالات تنتظر التأكيد.':'الإحالة مطفأة — شغّلها من الإعدادات تحت.')+'</div>';return;}
  el.innerHTML=L.map(u=>{const R=users.find(x=>x.id!==u.id&&ntel(x.tel)===ntel(u.ref)),dup=users.filter(x=>ntel(x.tel)&&ntel(x.tel)===ntel(u.tel)).length>1;
   const why=!R?'⚠️ لا يوجد تلميذ بهذا الرقم':dup?'⚠️ رقم هاتف هذا التلميذ مكرر':state(u)!=='a'?'⚠️ حساب التلميذ الجديد غير مفعّل بعد':(+R.refN||0)>=mx?'⚠️ الزميل وصل للحد ('+mx+' أسابيع)':'';
   return '<div class="thr" style="display:block"><b>'+esc(u.name||u.u)+'</b> <small dir="ltr">'+esc(u.tel||'')+'</small><br><span style="font-size:13px">جاء عن طريق: '+(R?'<b>'+esc(R.name||R.u)+'</b> ('+(+R.refN||0)+'/'+mx+')':'<span dir="ltr">'+esc(u.ref)+'</span>')+'</span>'+(why?'<div style="color:#b83a3a;font-size:13px">'+why+'</div>':'')+
-   '<div class="bts"><button class="btn g" data-rfok="'+u.id+'"'+(why?' disabled style="opacity:.4"':'')+'>✔ تأكيد (+أسبوع للزميل)</button><button class="btn s" data-rfno="'+u.id+'">✖ رفض</button></div></div>';}).join('');}
+   (R&&R.tel?'<div class="bts"><a class="btn s" style="text-decoration:none" target="_blank" href="https://wa.me/'+wtel(R.tel)+'?text='+encodeURIComponent('السلام عليكم '+(R.name||'')+'، هل '+(u.name||'')+' سجّل في تطبيق «دليل التسوية» عن طريقك؟')+'">💬 واتساب للزميل</a><a class="btn s" style="text-decoration:none" target="_blank" href="https://wa.me/'+wtel(u.tel)+'">💬 واتساب للجديد</a></div>':'')+'<div class="bts"><button class="btn g" data-rfok="'+u.id+'"'+(why?' disabled style="opacity:.4"':'')+'>✔ تأكيد (+أسبوع للزميل)</button><button class="btn s" data-rfno="'+u.id+'">✖ رفض</button></div></div>';}).join('');}
 document.addEventListener('click',async e=>{const ok=e.target.closest('[data-rfok]'),no=e.target.closest('[data-rfno]');if(!ok&&!no)return;
  const u=users.find(x=>x.id===(ok?ok.dataset.rfok:no.dataset.rfno));if(!u)return;
  if(no){if(!await uiConfirm('رفض هذه الإحالة؟'))return;try{await db.collection('users').doc(u.id).update({refNo:true,mt:SV()});u.refNo=true;saveCache();refList();say('rfm',1,'✔ رُفضت الإحالة');}catch(er){say('rfm',0,'خطأ: '+(er.code||er.message));}return;}
@@ -894,5 +916,5 @@ $('mds4').onclick=async()=>{const t=$('mdx4').value.trim();if(!t){say('mdm4',0,'
 <div id="mdl4" class="hide" style="position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center"><div style="background:#fff;width:100%;max-width:600px;border-radius:20px 20px 0 0;padding:16px">
 <h2 style="margin:0 0 6px">✉️ رسالة إلى <span id="mdt4"></span></h2><textarea id="mdx4" rows="5" placeholder="اكتب رسالتك هنا" style="width:100%;box-sizing:border-box"></textarea>
 <div class="bts"><button class="btn g" id="mds4">إرسال</button><button class="btn s" id="mdc4">إلغاء</button></div><div class="msg" id="mdm4"></div></div></div>
-<div style="position:fixed;bottom:4px;left:6px;font-size:10px;color:#999;z-index:9999;pointer-events:none">v2.92</div></body>
+<div style="position:fixed;bottom:2px;left:4px;font-size:9px;opacity:.4">v3.00</div></body>
 </html>
