@@ -677,7 +677,7 @@ function renderS(){
   $('pst').className='pill '+(p||w?'on':'off');$('pst').textContent=p?'موقوف يدوياً':w?'موقوف (مجدول) حتى '+dmyhm(w.to.toDate()):'التطبيق يعمل';
   $('pbtn').textContent=p?'▶ إعادة تشغيل التطبيق لكل التلاميذ':'⏸ إيقاف التطبيق الآن لكل التلاميذ';$('pbtn').className='btn '+(p?'g':'');
   if(G.pauseMsg&&document.activeElement!==$('pmsg'))$('pmsg').value=G.pauseMsg;
-  if(document.activeElement!==$('ntc'))$('ntc').value=G.notice||'';
+  if(document.activeElement!==$('ntc'))$('ntc').value=G.notice4||G.notice||'';
   if(!$('ndur').dataset.ed){const v=G.noticeDur!=null?+G.noticeDur:20;$('ndur0').checked=!v;$('ndur').disabled=!v;if(v)$('ndur').value=v;}if(!$('nmax').dataset.ed){const v=G.noticeMax!=null?+G.noticeMax:3;$('nmax0').checked=!v;$('nmax').disabled=!v;if(v)$('nmax').value=v;}
   if(document.activeElement!==$('av'))$('av').value=G.apkVersion||'';if(document.activeElement!==$('au'))$('au').value=G.apkUrl||'';
   $('s4').textContent=p||w?'⏸':'▶';
@@ -827,8 +827,8 @@ $('wadd').onclick=async()=>{const d=$('wd').value,f=$('wf').value,t=$('wt').valu
   if(b<=a){say('wm2',0,'ساعة النهاية يجب أن تكون بعد ساعة البداية.');return;}
   try{await gref().set({windows:(G.windows||[]).concat([{from:TS.fromDate(a),to:TS.fromDate(b),label:$('wl').value.trim()}])},{merge:true});$('wl').value='';say('wm2',1,'✔ أُضيفت الفترة.');}catch(e){say('wm2',0,'خطأ: '+e.code);}};
 ['ndur','nmax'].forEach(k=>{$(k).addEventListener('input',()=>$(k).dataset.ed=1);$(k+'0').onchange=()=>{$(k).dataset.ed=1;$(k).disabled=$(k+'0').checked;if(!$(k+'0').checked&&!+$(k).value)$(k).value=k==='ndur'?20:3;};});
-$('nsave').onclick=async()=>{try{await gref().set({notice:$('ntc').value.trim(),noticeDur:$('ndur0').checked?0:Math.max(1,Math.min(3600,Math.round(+$('ndur').value||20))),noticeMax:$('nmax0').checked?0:Math.max(1,Math.min(100,Math.round(+$('nmax').value||3))),noticeAt:Date.now()},{merge:true});delete $('ndur').dataset.ed;delete $('nmax').dataset.ed;say('nm2',1,'✔ نُشرت الرسالة.');}catch(e){say('nm2',0,'خطأ: '+e.code);}};
-$('nclr').onclick=async()=>{try{await gref().set({notice:''},{merge:true});say('nm2',1,'✔ حُذفت الرسالة.');}catch(e){say('nm2',0,'خطأ: '+e.code);}};
+$('nsave').onclick=async()=>{try{await gref().set({notice:'',notice4:$('ntc').value.trim(),noticeDur:$('ndur0').checked?0:Math.max(1,Math.min(3600,Math.round(+$('ndur').value||20))),noticeMax:$('nmax0').checked?0:Math.max(1,Math.min(100,Math.round(+$('nmax').value||3))),noticeAt:Date.now()},{merge:true});delete $('ndur').dataset.ed;delete $('nmax').dataset.ed;say('nm2',1,'✔ نُشرت الرسالة.');}catch(e){say('nm2',0,'خطأ: '+e.code);}};
+$('nclr').onclick=async()=>{try{await gref().set({notice:'',notice4:''},{merge:true});say('nm2',1,'✔ حُذفت الرسالة.');}catch(e){say('nm2',0,'خطأ: '+e.code);}};
 $('asave').onclick=async()=>{const v=+$('av').value,u=$('au').value.trim();if(!v||!/^https?:\/\//.test(u)){say('am2',0,'اكتب رقم النسخة والرابط.');return;}
   try{await gref().set({apkVersion:v,apkUrl:u},{merge:true});say('am2',1,'✔ سيظهر زر التحديث للتلاميذ.');}catch(e){say('am2',0,'خطأ: '+e.code);}};
 $('aclr').onclick=async()=>{try{await gref().set({apkVersion:0,apkUrl:''},{merge:true});say('am2',1,'✔ أُلغي إشعار التحديث.');}catch(e){say('am2',0,'خطأ: '+e.code);}};
@@ -980,5 +980,5 @@ $('mds4').onclick=async()=>{const t=$('mdx4').value.trim();if(!t){say('mdm4',0,'
 <div id="mdl4" class="hide" style="position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center"><div style="background:#fff;width:100%;max-width:600px;border-radius:20px 20px 0 0;padding:16px">
 <h2 style="margin:0 0 6px">✉️ رسالة إلى <span id="mdt4"></span></h2><textarea id="mdx4" rows="5" placeholder="اكتب رسالتك هنا" style="width:100%;box-sizing:border-box"></textarea>
 <div class="bts"><button class="btn g" id="mds4">إرسال</button><button class="btn s" id="mdc4">إلغاء</button></div><div class="msg" id="mdm4"></div></div></div>
-<div style="position:fixed;bottom:2px;left:4px;font-size:9px;opacity:.4">v3.07</div></body>
+<div style="position:fixed;bottom:2px;left:4px;font-size:9px;opacity:.4">v3.08</div></body>
 </html>
