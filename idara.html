@@ -65,6 +65,7 @@ input.u{direction:ltr;text-align:left}
 .st4s{margin-top:14px}.st4s h4{margin:0 0 6px;font-size:15px}.st4r{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:13px}.st4r .l{width:110px;flex:none}.st4r .b{flex:1;direction:rtl;background:#f1ece7;border-radius:6px;height:14px;overflow:hidden}.st4r .b{display:flex;justify-content:flex-start}.st4r .b i{display:block;height:100%;background:#1f6fd1;border-radius:6px}.st4r .v{width:44px;text-align:left;font-weight:700;flex:none}
 .st4c{display:flex;align-items:flex-end;gap:2px;height:90px;border-bottom:1px solid var(--l);direction:ltr}.st4c div{flex:1;background:#2e9e6a;border-radius:3px 3px 0 0;min-height:2px;position:relative}.st4x{display:flex;gap:2px;direction:ltr;font-size:9px;color:var(--m)}.st4x span{flex:1;text-align:center}
 .st4u{display:flex;align-items:center;gap:8px;border:1px solid var(--l);border-radius:10px;padding:7px 9px;margin:5px 0;font-size:13px;background:#fff}.st4u b{flex:1}.st4u a{text-decoration:none;font-size:18px}
+.ck4{display:flex;align-items:center;gap:6px;font-size:13px;margin-top:6px;cursor:pointer;font-weight:700}.ck4 input{width:18px;height:18px;margin:0;flex:none}input:disabled{opacity:.45}
 .tag{font-size:12px;font-weight:800;border-radius:20px;padding:2px 9px;white-space:nowrap}
 .tag.p{background:#e8f0fe;color:#1f4e9c}.tag.a{background:#e5f4ea;color:var(--g)}.tag.x{background:#fbe9e7;color:var(--r)}.tag.e{background:#fff3df;color:var(--o)}
 .ar{color:var(--m);font-size:20px}
@@ -211,8 +212,8 @@ window.uiPrompt=function(m,d){return ask(m,d,'p');};window.uiConfirm=function(m)
       <div style="color:var(--m);font-size:13.5px">تظهر في شريط عند فتح التطبيق، مثلاً: "أُضيفت الوحدة 08".</div>
       <textarea id="ntc" placeholder="اكتب الرسالة هنا"></textarea>
       <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:8px">
-        <div><label>⏱ مدة الظهور</label><select id="ndur" style="width:100%;min-width:0"><option value="10">10 ثوانٍ</option><option value="20">20 ثانية</option><option value="30">30 ثانية</option><option value="60">دقيقة</option><option value="0">حتى يغلقه التلميذ</option></select></div>
-        <div><label>🔁 عدد المرات</label><select id="nmax" style="width:100%;min-width:0"><option value="1">مرة واحدة</option><option value="2">مرتين</option><option value="3">3 مرات</option><option value="5">5 مرات</option><option value="0">كل مرة يفتح التطبيق</option></select></div>
+        <div><label>⏱ مدة الظهور</label><input id="ndur" type="number" inputmode="numeric" min="0" max="3600" style="width:100%;min-width:0" placeholder="عدد الثواني"><label class="ck4"><input type="checkbox" id="ndur0"> حتى يغلقه التلميذ</label></div>
+        <div><label>🔁 عدد المرات</label><input id="nmax" type="number" inputmode="numeric" min="0" max="100" style="width:100%;min-width:0" placeholder="عدد المرات"><label class="ck4"><input type="checkbox" id="nmax0"> كل مرة يفتح التطبيق</label></div>
       </div>
       <div style="color:var(--m);font-size:12.5px;margin-top:4px">«عدد المرات» = في كم مرة يفتح فيها التلميذ التطبيق تظهر الرسالة. وإذا أغلقها لا تعود حتى يفتح التطبيق من جديد.</div>
       <div class="bts"><button class="btn g" id="nsave">نشر الرسالة</button><button class="btn s" id="nclr">حذف الرسالة</button></div>
@@ -319,7 +320,7 @@ window.uiPrompt=function(m,d){return ask(m,d,'p');};window.uiConfirm=function(m)
   </div>
 
   <div id="tC" class="tab hide">
-    <div class="card rg4"><div class="rgh"><div><b>🎮 قسم «تحفيظ» عند التلاميذ</b><small id="gmst">…</small></div><label class="sw4"><input type="checkbox" id="gmon"><span></span></label></div><div style="margin-top:8px"><label>⏳ الانتظار بين جولتين (كل جولة 3 أسئلة)</label><select id="gmcd" style="width:100%;min-width:0"><option value="0">بدون انتظار</option><option value="30">30 دقيقة</option><option value="60">ساعة</option><option value="120">ساعتان</option><option value="180">3 ساعات</option><option value="360">6 ساعات</option><option value="720">12 ساعة</option><option value="1440">24 ساعة</option></select></div><div class="msg" id="gmm"></div></div>
+    <div class="card rg4"><div class="rgh"><div><b>🎮 قسم «تحفيظ» عند التلاميذ</b><small id="gmst">…</small></div><label class="sw4"><input type="checkbox" id="gmon"><span></span></label></div><div style="margin-top:8px"><label>⏳ الانتظار بين جولتين (بالدقائق)</label><div style="display:flex;gap:8px;align-items:center"><input id="gmcd" type="number" inputmode="numeric" min="0" max="10080" style="flex:1;min-width:0" placeholder="بالدقائق"><button class="btn" id="gmcds" style="width:auto;padding:8px 14px">حفظ</button></div><label class="ck4"><input type="checkbox" id="gmcd0"> بدون انتظار</label><div id="gmcdt" style="font-size:12px;color:var(--m);margin-top:3px"></div></div><div class="msg" id="gmm"></div></div>
     <div class="card">
       <h2>📚 وحدات التحدي التلقائي</h2>
       <div style="color:var(--m);font-size:13.5px">اختر الوحدات التي درسها التلاميذ. التحدي التلقائي (كل 3 أيام) يتناوب عليها فقط.</div>
@@ -677,7 +678,7 @@ function renderS(){
   $('pbtn').textContent=p?'▶ إعادة تشغيل التطبيق لكل التلاميذ':'⏸ إيقاف التطبيق الآن لكل التلاميذ';$('pbtn').className='btn '+(p?'g':'');
   if(G.pauseMsg&&document.activeElement!==$('pmsg'))$('pmsg').value=G.pauseMsg;
   if(document.activeElement!==$('ntc'))$('ntc').value=G.notice||'';
-  if(document.activeElement!==$('ndur'))$('ndur').value=String(G.noticeDur!=null?G.noticeDur:20);if(document.activeElement!==$('nmax'))$('nmax').value=String(G.noticeMax!=null?G.noticeMax:3);
+  if(!$('ndur').dataset.ed){const v=G.noticeDur!=null?+G.noticeDur:20;$('ndur0').checked=!v;$('ndur').disabled=!v;if(v)$('ndur').value=v;}if(!$('nmax').dataset.ed){const v=G.noticeMax!=null?+G.noticeMax:3;$('nmax0').checked=!v;$('nmax').disabled=!v;if(v)$('nmax').value=v;}
   if(document.activeElement!==$('av'))$('av').value=G.apkVersion||'';if(document.activeElement!==$('au'))$('au').value=G.apkUrl||'';
   $('s4').textContent=p||w?'⏸':'▶';
   const t=now(),W=(G.windows||[]).slice().sort((a,b)=>a.from.seconds-b.from.seconds);
@@ -725,8 +726,11 @@ $('rgau').onchange=async()=>{const a=$('rgau').checked;if(a&&!regOk()){$('rgau')
 const gmSt=()=>{const on=!!(G&&G.gamesOn);$('gmon').checked=on;$('gmst').textContent=on?'مفتوح — يظهر بجانب «التحدي»':'مغلق — لا يظهر للتلاميذ';$('gmst').style.color=on?'#1e7a3c':'#b83a3a';};
 $('gmon').onchange=async()=>{const on=$('gmon').checked;try{await gref().set({gamesOn:on},{merge:true});G.gamesOn=on;gmSt();say('gmm',1,on?'✔ فُتح قسم التحفيظ':'✔ أُغلق قسم التحفيظ');}catch(e){$('gmon').checked=!on;say('gmm',0,'خطأ: '+(e.code||e.message));}};
 setInterval(()=>{try{if(document.activeElement!==$('gmon'))gmSt();}catch(_){}},3000);
-const gcdSt=()=>{if(document.activeElement!==$('gmcd'))$('gmcd').value=String(G&&G.gameCd!=null?G.gameCd:60);};gcdSt();setInterval(()=>{try{gcdSt();}catch(_){}},3000);
-$('gmcd').onchange=async()=>{const v=+$('gmcd').value;try{await gref().set({gameCd:v},{merge:true});G.gameCd=v;say('gmm',1,'✔ الانتظار بين الجولات: '+$('gmcd').selectedOptions[0].text);}catch(e){say('gmm',0,'خطأ: '+(e.code||e.message));}};
+const gcdF=m=>{m=Math.round(+m||0);if(!m)return 'بدون انتظار';const h=Math.floor(m/60),r=m%60,d=Math.floor(h/24);return m<60?m+' دقيقة':(d?d+' يوم ':'')+(h%24?h%24+' سا':'')+(r?' '+r+' د':'');};
+const gcdT=()=>{$('gmcdt').textContent=$('gmcd0').checked?'التلميذ يلعب جولة بعد جولة بلا انتظار':'= '+gcdF($('gmcd').value)+' بين كل جولتين';};
+const gcdSt=()=>{if(!$('gmcd').dataset.ed){const v=G&&G.gameCd!=null?+G.gameCd:60;$('gmcd0').checked=!v;$('gmcd').disabled=!v;if(v)$('gmcd').value=v;else if(!+$('gmcd').value)$('gmcd').value=60;gcdT();}};gcdSt();setInterval(()=>{try{gcdSt();}catch(_){}},3000);
+$('gmcd').oninput=()=>{$('gmcd').dataset.ed=1;gcdT();};$('gmcd0').onchange=()=>{$('gmcd').dataset.ed=1;$('gmcd').disabled=$('gmcd0').checked;gcdT();$('gmcds').click();};
+$('gmcds').onclick=async()=>{const v=$('gmcd0').checked?0:Math.max(1,Math.min(10080,Math.round(+$('gmcd').value||60)));if(v)$('gmcd').value=v;try{await gref().set({gameCd:v},{merge:true});G.gameCd=v;delete $('gmcd').dataset.ed;gcdT();say('gmm',1,'✔ الانتظار بين الجولات: '+gcdF(v));}catch(e){say('gmm',0,'خطأ: '+(e.code||e.message));}};
 // show/hide «راسل الأستاذ» for students (settings/global.msgOff)
 const mvSt=()=>{const off=!!(G&&G.msgOff);$('mvon').checked=!off;$('mvst').textContent=off?'مخفي — التلاميذ لا يرون زر المراسلة':'ظاهر للتلاميذ';$('mvst').style.color=off?'#b83a3a':'#1e7a3c';};
 $('mvon').onchange=async()=>{const off=!$('mvon').checked;try{await gref().set({msgOff:off},{merge:true});G.msgOff=off;mvSt();say('mvm',1,off?'✔ أُخفي زر «راسل الأستاذ»':'✔ ظهر زر «راسل الأستاذ»');}catch(e){$('mvon').checked=off;say('mvm',0,'خطأ: '+(e.code||e.message));}};
@@ -809,7 +813,8 @@ $('wadd').onclick=async()=>{const d=$('wd').value,f=$('wf').value,t=$('wt').valu
   const P=d.split('-'),F=f.split(':'),T=t.split(':'),a=new Date(+P[0],+P[1]-1,+P[2],+F[0],+F[1]),b=new Date(+P[0],+P[1]-1,+P[2],+T[0],+T[1]);
   if(b<=a){say('wm2',0,'ساعة النهاية يجب أن تكون بعد ساعة البداية.');return;}
   try{await gref().set({windows:(G.windows||[]).concat([{from:TS.fromDate(a),to:TS.fromDate(b),label:$('wl').value.trim()}])},{merge:true});$('wl').value='';say('wm2',1,'✔ أُضيفت الفترة.');}catch(e){say('wm2',0,'خطأ: '+e.code);}};
-$('nsave').onclick=async()=>{try{await gref().set({notice:$('ntc').value.trim(),noticeDur:+$('ndur').value,noticeMax:+$('nmax').value,noticeAt:Date.now()},{merge:true});say('nm2',1,'✔ نُشرت الرسالة.');}catch(e){say('nm2',0,'خطأ: '+e.code);}};
+['ndur','nmax'].forEach(k=>{$(k).addEventListener('input',()=>$(k).dataset.ed=1);$(k+'0').onchange=()=>{$(k).dataset.ed=1;$(k).disabled=$(k+'0').checked;if(!$(k+'0').checked&&!+$(k).value)$(k).value=k==='ndur'?20:3;};});
+$('nsave').onclick=async()=>{try{await gref().set({notice:$('ntc').value.trim(),noticeDur:$('ndur0').checked?0:Math.max(1,Math.min(3600,Math.round(+$('ndur').value||20))),noticeMax:$('nmax0').checked?0:Math.max(1,Math.min(100,Math.round(+$('nmax').value||3))),noticeAt:Date.now()},{merge:true});delete $('ndur').dataset.ed;delete $('nmax').dataset.ed;say('nm2',1,'✔ نُشرت الرسالة.');}catch(e){say('nm2',0,'خطأ: '+e.code);}};
 $('nclr').onclick=async()=>{try{await gref().set({notice:''},{merge:true});say('nm2',1,'✔ حُذفت الرسالة.');}catch(e){say('nm2',0,'خطأ: '+e.code);}};
 $('asave').onclick=async()=>{const v=+$('av').value,u=$('au').value.trim();if(!v||!/^https?:\/\//.test(u)){say('am2',0,'اكتب رقم النسخة والرابط.');return;}
   try{await gref().set({apkVersion:v,apkUrl:u},{merge:true});say('am2',1,'✔ سيظهر زر التحديث للتلاميذ.');}catch(e){say('am2',0,'خطأ: '+e.code);}};
@@ -962,5 +967,5 @@ $('mds4').onclick=async()=>{const t=$('mdx4').value.trim();if(!t){say('mdm4',0,'
 <div id="mdl4" class="hide" style="position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center"><div style="background:#fff;width:100%;max-width:600px;border-radius:20px 20px 0 0;padding:16px">
 <h2 style="margin:0 0 6px">✉️ رسالة إلى <span id="mdt4"></span></h2><textarea id="mdx4" rows="5" placeholder="اكتب رسالتك هنا" style="width:100%;box-sizing:border-box"></textarea>
 <div class="bts"><button class="btn g" id="mds4">إرسال</button><button class="btn s" id="mdc4">إلغاء</button></div><div class="msg" id="mdm4"></div></div></div>
-<div style="position:fixed;bottom:2px;left:4px;font-size:9px;opacity:.4">v3.01</div></body>
+<div style="position:fixed;bottom:2px;left:4px;font-size:9px;opacity:.4">v3.03</div></body>
 </html>
