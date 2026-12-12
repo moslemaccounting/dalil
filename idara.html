@@ -353,7 +353,7 @@ window.uiPrompt=function(m,d){return ask(m,d,'p');};window.uiConfirm=function(m)
       <textarea id="nt4" placeholder="اكتب رسالتك هنا"></textarea>
       <div class="bts"><button class="btn g" id="ns4">إرسال</button></div><div class="msg" id="nm4"></div>
       <div id="nn4" style="color:var(--m);font-size:12.5px">الرسالة الجماعية ترسل نفس الرسالة لكل مشترك على حدة، وتظهر عنده في «راسل الأستاذ» مع علامة «جديد»، ويستطيع الرد عليك.</div></div>
-    <div class="card" id="mt4b"><h2>📢 الرسائل الجماعية المرسلة</h2><div id="bc4l" style="font-size:13.5px">لا توجد.</div></div>
+    <div class="card" id="mt4b"><h2>📢 الرسائل الجماعية المرسلة</h2><div id="bc4l" style="font-size:13.5px" onclick="var m=event.target.closest('.bc4m');if(m){var t=m.previousElementSibling;var o=t.style.maxHeight==='none';t.style.maxHeight=o?'9.5em':'none';m.textContent=o?'عرض الرسالة كاملة ▾':'إخفاء ▴';}">لا توجد.</div></div>
     <div class="card" id="mt4l"><h2>💬 رسائل التلاميذ</h2><input id="mq4" placeholder="🔍 بحث بالاسم" style="margin-bottom:8px"><div id="ml4">جاري التحميل...</div></div>
     <div class="card hide" id="mt4v"><button class="btn s" id="mb4" style="width:auto;padding:6px 14px">→ رجوع</button> <button class="btn" id="mdel4" style="width:auto;padding:6px 14px;background:#c0392b;color:#fff">🗑 حذف المحادثة</button><h2 id="mn4"></h2><div id="mc4" class="mc4"></div>
       <textarea id="mr4" placeholder="اكتب ردك هنا"></textarea><div class="bts"><button class="btn g" id="msd4">إرسال الرد</button></div></div>
@@ -985,13 +985,20 @@ $('ns4').onclick=async()=>{const to=$('nr4').value,t=$('nt4').value.trim();if(!t
 auth.onAuthStateChanged(u=>{if(u)setTimeout(loadUsers,2500);});document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-t="tM"]');if(b)loadUsers();});
 /* ---- delete (admin only) ---- */
 let BCI=[];
-const bcGet=()=>{try{return JSON.parse(localStorage.getItem('bc4')||'[]');}catch(e){return [];}};
-function bcSave(t){if(BCI.length<2){BCI=[];return;}const L=bcGet();L.unshift({id:Date.now(),t:t.slice(0,80),n:BCI.length,it:BCI});try{localStorage.setItem('bc4',JSON.stringify(L.slice(0,20)));}catch(e){}BCI=[];bcDraw();}
-function bcDraw(){const L=bcGet();$('bc4l').innerHTML=L.length?L.map(b=>'<div class="thr"><b>'+esc(b.t)+'</b><small>'+b.n+' مشترك · '+iso(new Date(b.id)).replace('T',' ')+'</small><button class="btn" data-bc="'+b.id+'" style="width:auto;padding:4px 10px;margin:0;background:#c0392b;color:#fff;font-size:12px">🗑 حذف من الجميع</button></div>').join(''):'لا توجد.';}
-bcDraw();
+/* الرسائل الجماعية المرسلة تُحفظ في Firebase (srv/bc_*) باش تبان في الأندرويد والآيفون */
+let BCL=null;const bcLocal=()=>{try{return JSON.parse(localStorage.getItem('bc4')||'[]');}catch(e){return [];}};
+const bcGet=()=>BCL||[];
+const bcDoc=id=>db.collection('srv').doc('bc_'+id);
+async function bcLoad(){try{const q=await db.collection('srv').where('kind','==','bc').get();BCL=q.docs.map(d=>{const x=d.data();return {id:x.id,t:x.t,n:x.n,it:(x.it||[]).map(v=>String(v).split('/'))};}).sort((a,b)=>b.id-a.id);
+ const loc=bcLocal().filter(l=>!BCL.some(b=>b.id===l.id));for(const l of loc){try{await bcDoc(l.id).set({kind:'bc',id:l.id,t:l.t,n:l.n,it:l.it.map(p=>p.join('/'))});BCL.push(l);}catch(e){}}
+ if(loc.length){BCL.sort((a,b)=>b.id-a.id);try{localStorage.removeItem('bc4');}catch(e){}}bcDraw();}catch(e){BCL=bcLocal();bcDraw();}}
+async function bcSave(t){if(BCI.length<2){BCI=[];return;}const x={id:Date.now(),t:t.slice(0,3000),n:BCI.length,it:BCI};BCI=[];if(!BCL)BCL=[];BCL.unshift(x);bcDraw();
+ try{await bcDoc(x.id).set({kind:'bc',id:x.id,t:x.t,n:x.n,it:x.it.map(p=>p.join('/'))});const old=BCL.slice(20);BCL=BCL.slice(0,20);for(const o of old){try{await bcDoc(o.id).delete();}catch(e){}}}catch(e){uiAlert('تعذر حفظ الرسالة في القائمة: '+(e.code||e.message));}}
+function bcDraw(){const L=bcGet();$('bc4l').innerHTML=L.length?L.map(b=>'<div class="bc4i" style="border:1px solid #ece2de;border-radius:12px;padding:10px 12px;margin:8px 0;background:#fffdfb"><div style="white-space:pre-wrap;line-height:1.7;font-size:14px;max-height:9.5em;overflow:hidden" class="bc4t">'+esc(b.t)+'</div>'+(String(b.t).split('\n').length>5||String(b.t).length>220?'<button class="bc4m" style="border:0;background:none;color:#1f4e9c;font:inherit;font-size:13px;padding:2px 0;cursor:pointer">عرض الرسالة كاملة ▾</button>':'')+'<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;border-top:1px dashed #ece2de;padding-top:6px"><small style="color:#7a6f6a">👥 '+b.n+' مشترك · '+iso(new Date(b.id)).replace('T',' ')+'</small><button class="btn" data-bc="'+b.id+'" style="width:auto;padding:4px 10px;margin:0;background:#c0392b;color:#fff;font-size:12px;flex:none">🗑 حذف</button></div></div>').join(''):'لا توجد.';}
+bcDraw();auth.onAuthStateChanged(u=>{if(u)setTimeout(bcLoad,1500);});document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-t="tM"]');if(b)bcLoad();});
 $('bc4l').addEventListener('click',async e=>{const b=e.target.closest('[data-bc]');if(!b)return;const L=bcGet(),x=L.find(y=>String(y.id)===b.dataset.bc);if(!x||!await uiConfirm('حذف هذه الرسالة من عند '+x.n+' مشترك؟'))return;b.disabled=true;let ok=0;
  for(const [uid,mid] of x.it){try{await db.collection('threads').doc(uid).collection('m').doc(mid).delete();ok++;b.textContent='⏳ '+ok+'/'+x.n;}catch(er){}}
- try{localStorage.setItem('bc4',JSON.stringify(L.filter(y=>y!==x)));}catch(er){}bcDraw();uiAlert('✔ حُذفت من '+ok+' مشترك.');});
+ try{await bcDoc(x.id).delete();}catch(er){}BCL=(BCL||[]).filter(y=>y!==x);bcDraw();uiAlert('✔ حُذفت من '+ok+' مشترك.');});
 $('mc4').addEventListener('click',async e=>{const b=e.target.closest('[data-mid]');if(!b||!CUR)return;if(!await uiConfirm('حذف هذه الرسالة؟ تُحذف عند التلميذ أيضاً.'))return;try{await db.collection('threads').doc(CUR).collection('m').doc(b.dataset.mid).delete();}catch(er){uiAlert('خطأ: '+(er.code||er.message));}});
 $('mdel4').onclick=async()=>{if(!CUR||!await uiConfirm('حذف المحادثة كاملة مع هذا التلميذ؟'))return;const id=CUR;try{const q=await db.collection('threads').doc(id).collection('m').get();for(const d of q.docs)await d.ref.delete();await db.collection('threads').doc(id).delete();$('mb4').click();}catch(er){uiAlert('خطأ: '+(er.code||er.message));}};
 
@@ -1010,5 +1017,5 @@ $('mds4').onclick=async()=>{const t=$('mdx4').value.trim();if(!t){say('mdm4',0,'
 <div id="mdl4" class="hide" style="position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center"><div style="background:#fff;width:100%;max-width:600px;border-radius:20px 20px 0 0;padding:16px">
 <h2 style="margin:0 0 6px">✉️ رسالة إلى <span id="mdt4"></span></h2><textarea id="mdx4" rows="5" placeholder="اكتب رسالتك هنا" style="width:100%;box-sizing:border-box"></textarea>
 <div class="bts"><button class="btn g" id="mds4">إرسال</button><button class="btn s" id="mdc4">إلغاء</button></div><div class="msg" id="mdm4"></div></div></div>
-<div style="position:fixed;bottom:2px;left:4px;font-size:9px;opacity:.4">v3.17</div></body>
+<div style="position:fixed;bottom:2px;left:4px;font-size:9px;opacity:.4">v3.19</div></body>
 </html>
