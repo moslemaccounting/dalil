@@ -67,6 +67,7 @@ input.u{direction:ltr;text-align:left}
 .st4u{display:flex;align-items:center;gap:8px;border:1px solid var(--l);border-radius:10px;padding:7px 9px;margin:5px 0;font-size:13px;background:#fff}.st4u b{flex:1}.st4u a{text-decoration:none;font-size:18px}
 .w2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}.w2>div{background:#f7f3ef;border-radius:10px;padding:8px}
 .ck4{display:flex;align-items:center;gap:6px;font-size:13px;margin-top:6px;cursor:pointer;font-weight:700}.ck4 input{width:18px;height:18px;margin:0;flex:none}input:disabled{opacity:.45}
+.seg4{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}.seg4 button{border:1px solid var(--l,#e4dcd6);background:#fff;border-radius:12px;padding:11px 6px;font:inherit;font-weight:800;cursor:pointer}.seg4 button.on{background:#b83a3a;color:#fff;border-color:#b83a3a}.sgn{background:#e74c3c;color:#fff;border-radius:10px;padding:0 7px;font-size:12px;margin-right:4px}.seg4 button.on .sgn{background:#fff;color:#b83a3a}
 .tag{font-size:12px;font-weight:800;border-radius:20px;padding:2px 9px;white-space:nowrap}
 .tag.p{background:#e8f0fe;color:#1f4e9c}.tag.a{background:#e5f4ea;color:var(--g)}.tag.x{background:#fbe9e7;color:var(--r)}.tag.e{background:#fff3df;color:var(--o)}
 .ar{color:var(--m);font-size:20px}
@@ -346,13 +347,14 @@ window.uiPrompt=function(m,d){return ask(m,d,'p');};window.uiConfirm=function(m)
   </div>
   <div id="tM" class="tab hide">
     <div class="card rg4"><div class="rgh"><div><b>💬 زر «راسل الأستاذ» عند التلاميذ</b><small id="mvst">…</small></div><label class="sw4"><input type="checkbox" id="mvon"><span></span></label></div><div class="msg" id="mvm"></div></div>
-    <div class="card" id="mt4n"><h2>✉️ إرسال رسالة</h2>
+    <div class="seg4" id="sg4"><button id="sgG" class="on">📢 الرسائل الجماعية</button><button id="sgF">💬 الرسائل الفردية <span id="sgFn" class="sgn hide"></span></button></div>
+    <div class="card" id="mt4n"><h2 id="nh4">📢 رسالة جماعية</h2>
       <label>إلى</label><select id="nr4"><option value="">— جاري تحميل المشتركين —</option></select>
       <textarea id="nt4" placeholder="اكتب رسالتك هنا"></textarea>
       <div class="bts"><button class="btn g" id="ns4">إرسال</button></div><div class="msg" id="nm4"></div>
-      <div style="color:var(--m);font-size:12.5px">«كل المشتركين المفعّلين» ترسل نفس الرسالة لكل مشترك على حدة، وتظهر عنده في «راسل الأستاذ» مع علامة «جديد»، ويستطيع الرد عليك.</div></div>
+      <div id="nn4" style="color:var(--m);font-size:12.5px">الرسالة الجماعية ترسل نفس الرسالة لكل مشترك على حدة، وتظهر عنده في «راسل الأستاذ» مع علامة «جديد»، ويستطيع الرد عليك.</div></div>
     <div class="card" id="mt4b"><h2>📢 الرسائل الجماعية المرسلة</h2><div id="bc4l" style="font-size:13.5px">لا توجد.</div></div>
-    <div class="card" id="mt4l"><h2>💬 رسائل التلاميذ</h2><div id="ml4">جاري التحميل...</div></div>
+    <div class="card" id="mt4l"><h2>💬 رسائل التلاميذ</h2><input id="mq4" placeholder="🔍 بحث بالاسم" style="margin-bottom:8px"><div id="ml4">جاري التحميل...</div></div>
     <div class="card hide" id="mt4v"><button class="btn s" id="mb4" style="width:auto;padding:6px 14px">→ رجوع</button> <button class="btn" id="mdel4" style="width:auto;padding:6px 14px;background:#c0392b;color:#fff">🗑 حذف المحادثة</button><h2 id="mn4"></h2><div id="mc4" class="mc4"></div>
       <textarea id="mr4" placeholder="اكتب ردك هنا"></textarea><div class="bts"><button class="btn g" id="msd4">إرسال الرد</button></div></div>
   </div>
@@ -946,24 +948,38 @@ $('gt4r').onclick=gtShow;
 $('gt4z').onclick=async()=>{if(!await uiConfirm('⚠️ تصفير كل شيء؟\nسيُحذف الترتيب ونتائج كل التحديات، ويبدأ الحساب من جديد.'))return;say('gt4m',1,'⏳ جاري التصفير…');try{let n=0;for(const col of ['chalpts','chalm','chalres','chalsum']){const q=await db.collection(col).get();let b=db.batch(),c=0;for(const d of q.docs){b.delete(d.ref);c++;n++;if(c>=400){await b.commit();b=db.batch();c=0;}}if(c)await b.commit();}say('gt4m',1,'✔ صُفّر كل شيء، يبدأ الحساب من جديد.');gtShow();if($('ch4l'))$('ch4l').innerHTML='';}catch(e){say('gt4m',0,'خطأ: '+(e.code||e.message));}};
 /* ---- messages ---- */
 let TH=[],CUR=null,SUB=null,TLIM=30,TUNS=null;
-function listen(){if(TUNS)TUNS();TUNS=db.collection('threads').orderBy('at','desc').limit(TLIM).onSnapshot(q=>{TH=q.docs.map(d=>Object.assign({id:d.id},d.data()));const n=TH.filter(t=>t.unT).length;$('mbd').textContent=n;$('mbd').classList.toggle('hide',!n);$('mbd').parentNode.classList.toggle('alert',n>0);
- $('ml4').innerHTML=TH.length?TH.map(t=>'<div class="thr'+(t.unT?' un':'')+'" data-th="'+t.id+'"><b>'+esc(t.name||'تلميذ')+'</b><small>'+esc((t.last||'').slice(0,40))+'</small></div>').join(''):'لا توجد رسائل.';if(TH.length>=TLIM)$('ml4').insertAdjacentHTML('beforeend','<button class="btn s" id="tmore" style="margin-top:8px">عرض محادثات أقدم</button>');},e=>{$('ml4').textContent='لا توجد صلاحية: أضف قواعد threads في Firestore.';});}
-$('ml4').onclick=e=>{if(e.target.id==='tmore'){TLIM+=30;listen();return;}const d=e.target.closest('[data-th]');if(!d)return;CUR=d.dataset.th;const t=TH.find(x=>x.id===CUR)||{};$('mn4').textContent=t.name||'تلميذ';$('mt4l').classList.add('hide');$('mt4n').classList.add('hide');$('mt4b').classList.add('hide');$('mt4v').classList.remove('hide');
+function listen(){if(TUNS)TUNS();TUNS=db.collection('threads').orderBy('at','desc').limit(TLIM).onSnapshot(q=>{TH=q.docs.map(d=>Object.assign({id:d.id},d.data()));const n=TH.filter(t=>t.unT).length;$('mbd').textContent=n;$('mbd').classList.toggle('hide',!n);window.__sgF&&window.__sgF(n);$('mbd').parentNode.classList.toggle('alert',n>0);
+ $('ml4').innerHTML=TH.length?TH.slice().sort((a,b)=>(b.unT?1:0)-(a.unT?1:0)).map(t=>'<div class="thr'+(t.unT?' un':'')+'" data-th="'+t.id+'"><b>'+esc(t.name||'تلميذ')+'</b><small>'+esc((t.last||'').slice(0,40))+'</small></div>').join(''):'لا توجد رسائل.';if(TH.length>=TLIM)$('ml4').insertAdjacentHTML('beforeend','<button class="btn s" id="tmore" style="margin-top:8px">عرض محادثات أقدم</button>');},e=>{$('ml4').textContent='لا توجد صلاحية: أضف قواعد threads في Firestore.';});}
+$('ml4').onclick=e=>{if(e.target.id==='tmore'){TLIM+=30;listen();return;}const d=e.target.closest('[data-th]');if(!d)return;CUR=d.dataset.th;const t=TH.find(x=>x.id===CUR)||{};$('mn4').textContent=t.name||'تلميذ';$('mt4l').classList.add('hide');$('mt4n').classList.add('hide');$('mt4b').classList.add('hide');$('sg4').style.display='none';$('mt4v').classList.remove('hide');
  MLIM=40;subM(0);
  db.collection('threads').doc(CUR).set({unT:false},{merge:true}).catch(()=>{});};
 let MLIM=40;function subM(old){if(SUB)SUB();SUB=db.collection('threads').doc(CUR).collection('m').orderBy('at','desc').limit(MLIM).onSnapshot(q=>{const c=$('mc4'),h0=c.scrollHeight,t0=c.scrollTop;c.innerHTML=(q.docs.length>=MLIM?'<button id="mold4" style="display:block;margin:4px auto 8px;border:1px solid #cbd5e1;background:#f8fafc;border-radius:10px;padding:6px 14px;font:inherit;cursor:pointer">⬆ رسائل أقدم</button>':'')+q.docs.slice().reverse().map(x=>{const m=x.data();return '<div class="mm4 '+m.from+'"><button class="dl4" data-mid="'+x.id+'" title="حذف">🗑</button>'+esc(m.text).replace(/\n/g,'<br>')+(m.img&&/^data:image\//.test(m.img)?'<img src="'+m.img.replace(/"/g,'')+'" style="display:block;max-width:100%;border-radius:10px;margin-top:6px;cursor:zoom-in" onclick="imgZ4(this.src)">':'')+'<small>'+(m.from==='t'?'أنت':'التلميذ')+(m.at&&m.at.toDate?' · '+iso(m.at.toDate()).replace('T',' '):'')+'</small></div>';}).join('');if(old){c.scrollTop=c.scrollHeight-h0+t0;old=0;}else c.scrollTop=1e9;});}
 $('mc4').addEventListener('click',e=>{if(e.target.id==='mold4'){e.stopPropagation();MLIM+=40;subM(1);}});
-$('mb4').onclick=()=>{if(SUB)SUB();SUB=null;CUR=null;$('mt4v').classList.add('hide');$('mt4l').classList.remove('hide');$('mt4n').classList.remove('hide');$('mt4b').classList.remove('hide');};
+$('mb4').onclick=()=>{if(SUB)SUB();SUB=null;CUR=null;$('mt4v').classList.add('hide');$('sg4').style.display='';setMode(MMODE);};
 $('msd4').onclick=async()=>{const t=$('mr4').value.trim();if(!t||!CUR)return;$('msd4').disabled=true;try{await db.collection('threads').doc(CUR).collection('m').add({from:'t',text:t,at:SV()});await db.collection('threads').doc(CUR).set({last:'الأستاذ: '+t.slice(0,100),at:SV(),unS:true,unT:false},{merge:true});$('mr4').value='';}catch(e){uiAlert('خطأ: '+(e.code||e.message));}$('msd4').disabled=false;};
 auth.onAuthStateChanged(u=>{if(u){load();listen();}});
 /* ---- new message / to all ---- */
 let USR=[];
-async function loadUsers(){try{const now=Date.now();USR=((window.__adm&&window.__adm.users)||[]).map(d=>Object.assign({},d)).map(u=>Object.assign(u,{act:!!(u.active&&u.exp&&u.exp.toMillis&&u.exp.toMillis()>now),nm:u.name||u.u||'مشترك'})).sort((a,b)=>(b.act-a.act)||a.nm.localeCompare(b.nm,'ar'));
- const n=USR.filter(u=>u.act).length;$('nr4').innerHTML='<option value="">— اختر —</option><option value="*">📢 كل المشتركين المفعّلين ('+n+')</option>'+USR.map(u=>'<option value="'+u.id+'">'+esc(u.nm)+(u.act?'':' (غير مفعّل)')+'</option>').join('');}catch(e){$('nr4').innerHTML='<option value="">تعذر تحميل المشتركين</option>';}}
+async function loadUsers(){try{const now=Date.now();USR=((window.__adm&&window.__adm.users)||[]).map(d=>Object.assign({},d)).map(u=>Object.assign(u,{act:!!(u.active&&u.exp&&u.exp.toMillis&&u.exp.toMillis()>now),nm:u.name||u.u||'مشترك',tr:!!u.trial})).sort((a,b)=>(b.act-a.act)||a.nm.localeCompare(b.nm,'ar'));
+ fillNr();}catch(e){$('nr4').innerHTML='<option value="">تعذر تحميل المشتركين</option>';}}
+function fillNr(){const A=USR.filter(u=>u.act),T=A.filter(u=>u.tr),S=A.filter(u=>!u.tr),g=MMODE==='g';
+ $('nr4').innerHTML=g?'<option value="*">📢 كل المفعّلين ('+A.length+')</option><option value="*s">✅ المشتركون فقط ('+S.length+')</option><option value="*t">🎁 التجريبيون فقط ('+T.length+')</option>'
+  :'<option value="">— اختر التلميذ —</option>'+USR.map(u=>'<option value="'+u.id+'">'+esc(u.nm)+(u.act?'':' (غير مفعّل)')+(u.tr&&u.act?' 🎁':'')+'</option>').join('');}
+let MMODE='g';
+function setMode(m){MMODE=m;try{const L=$('mt4l'),N=$('mt4n');if(m==='f')N.parentNode.insertBefore(L,N);else N.parentNode.insertBefore(L,$('mt4v'));}catch(_){}$('sgG').classList.toggle('on',m==='g');$('sgF').classList.toggle('on',m==='f');
+ const v=!$('mt4v').classList.contains('hide');
+ $('mt4b').classList.toggle('hide',m!=='g'||v);$('mt4l').classList.toggle('hide',m!=='f'||v);$('mt4n').classList.toggle('hide',v);
+ $('nh4').textContent=m==='g'?'📢 رسالة جماعية':'✉️ رسالة لتلميذ';$('nn4').style.display=m==='g'?'':'none';$('ns4').textContent=m==='g'?'إرسال للجميع':'إرسال';
+ try{fillNr();}catch(_){}}
+$('sgG').onclick=()=>{if(!$('mt4v').classList.contains('hide'))$('mb4').click();setMode('g');};
+$('sgF').onclick=()=>{if(!$('mt4v').classList.contains('hide'))$('mb4').click();setMode('f');};
+window.__sgF=n=>{$('sgFn').textContent=n;$('sgFn').classList.toggle('hide',!n);};
+$('mq4').oninput=()=>{const q=$('mq4').value.trim();document.querySelectorAll('#ml4 .thr').forEach(e=>{e.style.display=!q||e.textContent.includes(q)?'':'none';});};
+setTimeout(()=>setMode('g'),0);
 async function sendTo(u,t){const r=db.collection('threads').doc(u.id);const d=await r.collection('m').add({from:'t',text:t,at:SV()});BCI.push([u.id,d.id]);await r.set({name:u.nm,last:'الأستاذ: '+t.slice(0,100),at:SV(),unS:true,unT:false},{merge:true});}
 $('ns4').onclick=async()=>{const to=$('nr4').value,t=$('nt4').value.trim();if(!to||!t){say('nm4',0,'اختر المرسَل إليه واكتب الرسالة.');return;}
- const L=to==='*'?USR.filter(u=>u.act):USR.filter(u=>u.id===to);if(!L.length){say('nm4',0,'لا يوجد مشتركون.');return;}
- if(to==='*'&&!await uiConfirm('إرسال هذه الرسالة إلى '+L.length+' مشترك؟'))return;$('ns4').disabled=true;let ok=0;
+ const L=to==='*'?USR.filter(u=>u.act):to==='*s'?USR.filter(u=>u.act&&!u.tr):to==='*t'?USR.filter(u=>u.act&&u.tr):USR.filter(u=>u.id===to);if(!L.length){say('nm4',0,'لا يوجد مشتركون.');return;}
+ if(to[0]==='*'&&!await uiConfirm('إرسال هذه الرسالة إلى '+L.length+' مشترك؟'))return;$('ns4').disabled=true;let ok=0;
  BCI=[];for(const u of L){try{await sendTo(u,t);ok++;$('nm4').className='msg';$('nm4').textContent='⏳ '+ok+' / '+L.length;}catch(e){}}
  bcSave(t);$('ns4').disabled=false;say('nm4',ok===L.length,'✔ أُرسلت إلى '+ok+' من '+L.length+'.');if(ok)$('nt4').value='';};
 auth.onAuthStateChanged(u=>{if(u)setTimeout(loadUsers,2500);});document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-t="tM"]');if(b)loadUsers();});
@@ -994,5 +1010,5 @@ $('mds4').onclick=async()=>{const t=$('mdx4').value.trim();if(!t){say('mdm4',0,'
 <div id="mdl4" class="hide" style="position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center"><div style="background:#fff;width:100%;max-width:600px;border-radius:20px 20px 0 0;padding:16px">
 <h2 style="margin:0 0 6px">✉️ رسالة إلى <span id="mdt4"></span></h2><textarea id="mdx4" rows="5" placeholder="اكتب رسالتك هنا" style="width:100%;box-sizing:border-box"></textarea>
 <div class="bts"><button class="btn g" id="mds4">إرسال</button><button class="btn s" id="mdc4">إلغاء</button></div><div class="msg" id="mdm4"></div></div></div>
-<div style="position:fixed;bottom:2px;left:4px;font-size:9px;opacity:.4">v3.16</div></body>
+<div style="position:fixed;bottom:2px;left:4px;font-size:9px;opacity:.4">v3.17</div></body>
 </html>
