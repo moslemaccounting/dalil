@@ -154,7 +154,7 @@ window.uiPrompt=function(m,d){return ask(m,d,'p');};window.uiConfirm=function(m)
     <div id="pndb" class="hide" hidden style="background:#e8f0fe;color:#1f4e9c;border-radius:12px;padding:10px;margin-bottom:10px;font-weight:700;cursor:pointer"></div>
     <input id="q" placeholder="🔍 بحث بالاسم أو اسم المستخدم">
     <div class="row" style="margin-top:8px"><select id="fl"><option value="">الكل</option><option value="a">المفعّلون</option><option value="e">المنتهون</option><option value="x">الموقوفون</option><option value="p">⏳ ينتظرون الموافقة</option><option value="t">🎁 التجريبيون</option><option value="z">💤 غير النشطين (أسبوع+)</option></select><select id="so"><option value="new">الأحدث أولاً</option><option value="exp">الأقرب انتهاءً</option><option value="nm">بالاسم</option></select></div>
-    <div style="display:flex;gap:8px;margin-top:8px"><button class="btn s" id="rfull" style="margin-top:0;font-size:13px;padding:7px;flex:1">🔄 تحديث كامل للقائمة</button><button class="btn k" id="selm" style="margin-top:0;font-size:13px;padding:7px;flex:1">☑ تحديد عدة حسابات</button></div>
+    <div style="display:flex;gap:8px;margin-top:8px"><button class="btn s" id="rfull" style="margin-top:0;font-size:13px;padding:7px;flex:1">🔄 تحديث <small style="color:#2e9e6a">● تلقائي</small></button><button class="btn k" id="selm" style="margin-top:0;font-size:13px;padding:7px;flex:1">☑ تحديد عدة حسابات</button></div>
     
     <div id="list" style="margin-top:6px"><div class="msg">جاري التحميل...</div></div>
   </div>
@@ -398,9 +398,13 @@ const ser=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&typeof v.toMillis==
 const des=t=>JSON.parse(t,(k,v)=>v&&v.__ts!=null?TS.fromMillis(v.__ts):v);
 // live: any change to a student (from either phone) appears here — 1 read per changed student
 async function sumFix(){try{if(localStorage.getItem('sum3'))return;const q=await db.collection('chalres').get();const M={};q.docs.forEach(d=>{const x=d.data();const ky=x.key||d.id.split('_')[0];const g=x.g||(ky[0]==='a'?(ky.match(/^a\d+/)||[ky])[0]:ky);if(x.sc==null||!x.uid||!g)return;(M[g]=M[g]||{})[x.uid]={name:x.name||'',sc:x.sc,k:ky,t:x.done||x.at||SV()};});for(const g in M)await db.collection('chalsum').doc(g).set({r:M[g]},{merge:true});localStorage.setItem('sum3','1');}catch(_){}}
-let AUNS=null,GUNS=null;function liveAll(){if(AUNS)return;
+let AUNS=null,GUNS=null,SUNS=null,HIDT=0,SPT=Date.now(),SPS=0;
+/* تحديث تلقائي بأقل قراءات: يقرأ فقط الحسابات التي تغيرت، ويتوقف الاستماع عندما يكون التطبيق في الخلفية */
+document.addEventListener('visibilitychange',()=>{if(!syncT)return;if(document.hidden){if(AUNS){AUNS();AUNS=null;}if(SUNS){SUNS();SUNS=null;}HIDT=Date.now()+off-120000;const k=syncT;syncT=HIDT;saveCache();syncT=k;}else if(HIDT&&!AUNS){const h=HIDT;syncT=h;HIDT=0;liveAll();if(Date.now()-SPT>600000){const f0=SPS||h;SPT=Date.now();SPS=Date.now()+off-120000;db.collection('sessions').where('at','>',TS.fromMillis(f0)).get().then(q=>{q.docs.forEach(d=>SS[d.id]=d.data());if(q.size){saveCache();render();}}).catch(()=>{});}}});
+function liveAll(){if(AUNS)return;
   AUNS=db.collection('users').where('mt','>',TS.fromMillis(Math.max(0,syncT-180000))).onSnapshot(q=>{let ch=0;q.docChanges().forEach(c=>{if(c.type==='removed')return;const o=Object.assign({id:c.doc.id},c.doc.data()),i=users.findIndex(x=>x.id===o.id);if(i>=0)users[i]=o;else users.push(o);ch=1;});if(ch){saveCache();render();if(cur&&!$('sheet').classList.contains('hide')){const u=users.find(x=>x.id===cur.id);if(u)cur=u;}}},()=>{});
-  GUNS=db.collection('sessions').doc('_gone').onSnapshot(d=>{const ids=new Set((d.exists&&d.data().ids)||[]),n=users.length;users=users.filter(u=>!ids.has(u.id));if(users.length!==n){saveCache();render();}},()=>{});}
+  SUNS=db.collection('sessions').where('tries','>',0).onSnapshot(q=>{let ch=0;q.docChanges().forEach(c=>{if(c.type==='removed')return;SS[c.doc.id]=c.doc.data();ch=1;});if(ch){saveCache();render();}},()=>{});
+  if(!GUNS)GUNS=db.collection('sessions').doc('_gone').onSnapshot(d=>{const ids=new Set((d.exists&&d.data().ids)||[]),n=users.length;users=users.filter(u=>!ids.has(u.id));if(users.length!==n){saveCache();render();}},()=>{});}
 // live: new registration requests appear without leaving the app
 let PUNS=null;function livePend(){if(PUNS)return;PUNS=db.collection('users').where('self','==',true).where('active','==',false).onSnapshot(q=>{let ch=0;
   const ids=new Set(q.docs.map(d=>d.id));users.filter(u=>u.self&&!u.active&&!u.exp&&!ids.has(u.id)).forEach(u=>{db.collection('users').doc(u.id).get().then(d=>{const i=users.findIndex(x=>x.id===u.id);if(i<0)return;if(d.exists)users[i]=Object.assign({id:d.id},d.data());else users.splice(i,1);saveCache();render();}).catch(()=>{});});
@@ -429,7 +433,7 @@ async function load(full){
     await OFFP;syncT=tS+off-120000;saveCache();try{livePend();liveAll();sumFix();telSync(users);phLoad().then(()=>render()).catch(()=>{});}catch(_){};render();
   }catch(e){if(!users||!users.length)$('list').innerHTML='<div class="msg err">لا توجد صلاحية: تأكد أن بريدك مكتوب في قواعد Firestore ('+e.code+')</div>';}
 }
-$('rfull').onclick=async()=>{$('rfull').disabled=true;await load(true);$('rfull').disabled=false;toast('✔ حُدّثت القائمة');};
+$('rfull').onclick=async()=>{$('rfull').disabled=true;if(AUNS){AUNS();AUNS=null;}if(SUNS){SUNS();SUNS=null;}await load(false);$('rfull').disabled=false;toast('✔ حُدّثت القائمة');};
 let REGC={};function regEnd(){const p=(REGC.until||'').split('-');return p.length===3?new Date(+p[0],+p[1]-1,+p[2],23,59):new Date(0);}
 const regOk=()=>regEnd()>now();
 function state(u){if(u.self&&!u.active&&!u.exp)return 'p';if(!u.active)return 'x';if(u.exp&&u.exp.toDate()<now())return 'e';return 'a';}
@@ -1019,5 +1023,5 @@ $('mds4').onclick=async()=>{const t=$('mdx4').value.trim();if(!t){say('mdm4',0,'
 <div id="mdl4" class="hide" style="position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center"><div style="background:#fff;width:100%;max-width:600px;border-radius:20px 20px 0 0;padding:16px">
 <h2 style="margin:0 0 6px">✉️ رسالة إلى <span id="mdt4"></span></h2><textarea id="mdx4" rows="5" placeholder="اكتب رسالتك هنا" style="width:100%;box-sizing:border-box"></textarea>
 <div class="bts"><button class="btn g" id="mds4">إرسال</button><button class="btn s" id="mdc4">إلغاء</button></div><div class="msg" id="mdm4"></div></div></div>
-<div style="position:fixed;bottom:2px;left:4px;font-size:9px;opacity:.4">v3.23</div></body>
+<div style="position:fixed;bottom:2px;left:4px;font-size:9px;opacity:.4">v3.25</div></body>
 </html>
