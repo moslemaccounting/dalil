@@ -148,7 +148,6 @@ window.uiPrompt=function(m,d){return ask(m,d,'p');};window.uiConfirm=function(m)
 <main>
   <div class="st"><div><b id="s1">0</b><small>مفعّل</small></div><div><b id="s2">0</b><small>منتهٍ</small></div><div><b id="s3">0</b><small>موقوف</small></div><div><b id="s4">—</b><small>التطبيق</small></div></div>
   <div class="clock" id="clk"></div>
-  <details id="mb4" class="card" style="padding:10px 14px;margin:8px 0"><summary style="cursor:pointer;font-weight:800;font-size:15px;list-style:none">☀️ ملخص اليوم <span id="mb4s" style="font-weight:600;font-size:12.5px;color:var(--m)"></span></summary><div id="mb4b" style="margin-top:8px;font-size:13.5px"></div></details>
   <div class="tabs"><button data-t="tU" class="on" style="grid-column:1/-1;font-size:16px;padding:12px">👥 قائمة التلاميذ</button><button data-t="tW">⏳ الطلبات <span id="wbd" class="hide" style="background:#1f6fd1;color:#fff;border-radius:9px;padding:0 6px;font-size:11px"></span></button><button data-t="tA">إضافة تلميذ</button><button data-t="tB">مجموعة</button><button data-t="tS">📢 التوقيف والإعلان</button><button data-t="tP">الحاسبة والتحديث</button><button data-t="tC">🏆 التحدي</button><button data-t="tM">💬 الرسائل <span id="mbd" class="hide" style="background:#e74c3c;color:#fff;border-radius:9px;padding:0 6px;font-size:11px"></span></button><button data-t="tF">🎁 الفترة المجانية</button><button data-t="tX" style="grid-column:1/-1;font-size:16px;padding:12px">📊 الإحصائيات</button></div>
 
   <div id="tU" class="card tab">
@@ -281,6 +280,7 @@ window.uiPrompt=function(m,d){return ask(m,d,'p');};window.uiConfirm=function(m)
   </div>
 
   <div id="tX" class="card tab hide">
+    <div id="mbx4" style="background:#fffaf0;border:1px solid #f0e0c0;border-radius:12px;padding:10px 12px;margin-bottom:14px"><div style="font-weight:800;font-size:15px">☀️ ملخص اليوم <span id="mb4s" class="hide"></span></div><div id="mb4b" style="margin-top:6px;font-size:13.5px"></div></div>
     <div class="st4p"><button data-n="1">اليوم</button><button data-n="7" class="on">7 أيام</button><button data-n="30">30 يوماً</button></div>
     <div id="stb"><div class="msg">اضغط على مدة لعرض الإحصائيات.</div></div>
   </div>
@@ -460,8 +460,7 @@ function mbDraw(){const el=$('mb4b');if(!el||!users||!users.length)return;const 
  el.innerHTML=row('🆕','سجّلو في آخر 24 ساعة',nw.length,'',nm(nw))+row('🟢','دخلو للتطبيق اليوم',td.length,'')+row('⏳','طلبات تنتظر الموافقة',pend,'tW')+row('🤝','إحالات تنتظر',refp,'tW')+row('💬','رسائل ما قريتهاش',unr,'tM')+
   row('🎁','تجريبيون تنتهي فترتهم خلال 3 أيام',tr.length,'',tr.length?'<div style="padding:2px 0 4px">'+tr.slice(0,10).map(u=>'<div style="display:flex;justify-content:space-between;font-size:12.5px;padding:2px 0"><span>'+esc(u.name||u.u)+' · باقي '+Math.max(0,Math.ceil((mbMs(u.exp)-N)/D))+' يوم</span>'+(u.tel?'<a target="_blank" style="text-decoration:none" href="https://wa.me/'+wtel(u.tel)+'?text='+encodeURIComponent('السلام عليكم '+(u.name||'')+' 🌟\nفترتك المجانية في تطبيق «دليل التسوية» قريب تكمل. إذا عجبك التطبيق تقدر تشترك باش تكمل معانا 💪')+'">💬</a>':'')+'</div>').join('')+'</div>':'')+
   row('⌛','مشتركون انتهى اشتراكهم هاد الأسبوع',ex.length,'',nm(ex));
- $('mb4s').textContent='· 🆕 '+nw.length+' · 🟢 '+td.length+(pend+refp+unr?' · 🔴 '+(pend+refp+unr):'');
- const k='mb4d',d=dmy(new Date(N));try{if(localStorage.getItem(k)!==d){localStorage.setItem(k,d);$('mb4').open=true;}}catch(_){}}
+ $('mb4s').textContent='· 🆕 '+nw.length+' · 🟢 '+td.length+(pend+refp+unr?' · 🔴 '+(pend+refp+unr):'');}
 document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('[data-mbgo]');if(!g)return;const b=document.querySelector('.tabs [data-t="'+g.dataset.mbgo+'"]');if(b){b.click();b.scrollIntoView({behavior:'smooth',block:'start'});}});
 let MBT=0;
 function render(){
@@ -1049,5 +1048,5 @@ $('mds4').onclick=async()=>{const t=$('mdx4').value.trim();if(!t){say('mdm4',0,'
 <div id="mdl4" class="hide" style="position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center"><div style="background:#fff;width:100%;max-width:600px;border-radius:20px 20px 0 0;padding:16px">
 <h2 style="margin:0 0 6px">✉️ رسالة إلى <span id="mdt4"></span></h2><textarea id="mdx4" rows="5" placeholder="اكتب رسالتك هنا" style="width:100%;box-sizing:border-box"></textarea>
 <div class="bts"><button class="btn g" id="mds4">إرسال</button><button class="btn s" id="mdc4">إلغاء</button></div><div class="msg" id="mdm4"></div></div></div>
-<div style="position:fixed;bottom:2px;left:4px;font-size:9px;opacity:.4">v3.28</div></body>
+<div style="position:fixed;bottom:2px;left:4px;font-size:9px;opacity:.4">v3.29</div></body>
 </html>
