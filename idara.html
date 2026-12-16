@@ -154,7 +154,7 @@ window.uiPrompt=function(m,d){return ask(m,d,'p');};window.uiConfirm=function(m)
     <div id="pndb" class="hide" hidden style="background:#e8f0fe;color:#1f4e9c;border-radius:12px;padding:10px;margin-bottom:10px;font-weight:700;cursor:pointer"></div>
     <input id="q" placeholder="🔍 بحث بالاسم أو اسم المستخدم">
     <div class="row" style="margin-top:8px"><select id="fl"><option value="">الكل</option><option value="a">المفعّلون</option><option value="e">المنتهون</option><option value="x">الموقوفون</option><option value="p">⏳ ينتظرون الموافقة</option><option value="t">🎁 التجريبيون</option><option value="z">💤 غير النشطين (أسبوع+)</option></select><select id="so"><option value="new">الأحدث أولاً</option><option value="exp">الأقرب انتهاءً</option><option value="nm">بالاسم</option></select></div>
-    <div style="display:flex;gap:8px;margin-top:8px"><button class="btn s" id="rfull" style="margin-top:0;font-size:13px;padding:7px;flex:1">🔄 تحديث القائمة</button><button class="btn k" id="selm" style="margin-top:0;font-size:13px;padding:7px;flex:1">☑ تحديد عدة حسابات</button></div><div style="text-align:center;margin-top:4px"><a href="#" id="rfall" style="font-size:12px;color:var(--m)">⟳ تحديث كامل (إذا ما تطابقش العدد بين الهاتفين)</a></div>
+    <div style="display:flex;gap:8px;margin-top:8px"><button class="btn s" id="rfull" style="margin-top:0;font-size:13px;padding:7px;flex:1">🔄 تحديث القائمة</button><button class="btn k" id="selm" style="margin-top:0;font-size:13px;padding:7px;flex:1">☑ تحديد عدة حسابات</button></div>
     
     <div id="list" style="margin-top:6px"><div class="msg">جاري التحميل...</div></div>
   </div>
@@ -446,7 +446,6 @@ async function load(full){
     await OFFP;syncT=tS+off-120000;saveCache();if(!full)setTimeout(()=>cntCheck(true),2500);try{livePend();liveAll();sumFix();telSync(users);phLoad().then(()=>render()).catch(()=>{});}catch(_){};render();
   }catch(e){if(!users||!users.length)$('list').innerHTML='<div class="msg err">لا توجد صلاحية: تأكد أن بريدك مكتوب في قواعد Firestore ('+e.code+')</div>';}
 }
-$('rfall').onclick=async e=>{e.preventDefault();if(!await uiConfirm('تحديث كامل يقرا كامل القائمة (حوالي '+(users.length||0)+' قراءة). نكمّل؟'))return;if(AUNS){AUNS();AUNS=null;}if(SUNS){SUNS();SUNS=null;}await load(true);toast('✔ تحديث كامل');};
 $('rfull').onclick=async()=>{$('rfull').disabled=true;if(AUNS){AUNS();AUNS=null;}if(SUNS){SUNS();SUNS=null;}await load(false);$('rfull').disabled=false;toast('✔ حُدّثت القائمة');};
 let REGC={};function regEnd(){const p=(REGC.until||'').split('-');return p.length===3?new Date(+p[0],+p[1]-1,+p[2],23,59):new Date(0);}
 const regOk=()=>regEnd()>now();
@@ -1060,5 +1059,5 @@ $('mds4').onclick=async()=>{const t=$('mdx4').value.trim();if(!t){say('mdm4',0,'
 <div id="mdl4" class="hide" style="position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center"><div style="background:#fff;width:100%;max-width:600px;border-radius:20px 20px 0 0;padding:16px">
 <h2 style="margin:0 0 6px">✉️ رسالة إلى <span id="mdt4"></span></h2><textarea id="mdx4" rows="5" placeholder="اكتب رسالتك هنا" style="width:100%;box-sizing:border-box"></textarea>
 <div class="bts"><button class="btn g" id="mds4">إرسال</button><button class="btn s" id="mdc4">إلغاء</button></div><div class="msg" id="mdm4"></div></div></div>
-<div style="position:fixed;bottom:2px;left:4px;font-size:9px;opacity:.4">v3.31</div></body>
+<div style="position:fixed;bottom:2px;left:4px;font-size:9px;opacity:.4">v3.32</div></body>
 </html>
