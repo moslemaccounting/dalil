@@ -148,6 +148,7 @@ window.uiPrompt=function(m,d){return ask(m,d,'p');};window.uiConfirm=function(m)
 <main>
   <div class="st"><div><b id="s1">0</b><small>مفعّل</small></div><div><b id="s2">0</b><small>منتهٍ</small></div><div><b id="s3">0</b><small>موقوف</small></div><div><b id="s4">—</b><small>التطبيق</small></div></div>
   <div class="clock" id="clk"></div>
+  <details id="mb4" class="card" style="padding:10px 14px;margin:8px 0"><summary style="cursor:pointer;font-weight:800;font-size:15px;list-style:none">☀️ ملخص اليوم <span id="mb4s" style="font-weight:600;font-size:12.5px;color:var(--m)"></span></summary><div id="mb4b" style="margin-top:8px;font-size:13.5px"></div></details>
   <div class="tabs"><button data-t="tU" class="on" style="grid-column:1/-1;font-size:16px;padding:12px">👥 قائمة التلاميذ</button><button data-t="tW">⏳ الطلبات <span id="wbd" class="hide" style="background:#1f6fd1;color:#fff;border-radius:9px;padding:0 6px;font-size:11px"></span></button><button data-t="tA">إضافة تلميذ</button><button data-t="tB">مجموعة</button><button data-t="tS">📢 التوقيف والإعلان</button><button data-t="tP">الحاسبة والتحديث</button><button data-t="tC">🏆 التحدي</button><button data-t="tM">💬 الرسائل <span id="mbd" class="hide" style="background:#e74c3c;color:#fff;border-radius:9px;padding:0 6px;font-size:11px"></span></button><button data-t="tF">🎁 الفترة المجانية</button><button data-t="tX" style="grid-column:1/-1;font-size:16px;padding:12px">📊 الإحصائيات</button></div>
 
   <div id="tU" class="card tab">
@@ -313,6 +314,7 @@ window.uiPrompt=function(m,d){return ask(m,d,'p');};window.uiConfirm=function(m)
       <div class="wh4"><h2 style="margin:0">🤝 الإحالات</h2><span id="rfcnt" class="wc4">0</span></div>
       <div style="color:var(--m);font-size:13px;margin-top:4px">أكّد الإحالة بعد ما تصلك رسالة التلميذ في واتساب، فيُزاد أسبوع للزميل اللي جابو.</div>
       <div id="rfl" style="margin-top:10px"></div>
+      <details id="rfb4" style="margin-top:10px;border-top:1px solid #eee;padding-top:10px"><summary style="cursor:pointer;font-weight:700">🏅 قائمة المستفيدين <span id="rfbn" class="wc4" style="font-size:12px">0</span></summary><div id="rfbl" style="margin-top:8px"></div></details>
       <details style="margin-top:12px;border-top:1px solid #eee;padding-top:10px"><summary style="cursor:pointer;font-weight:700">⚙️ إعدادات الإحالة <small id="rfst" style="font-weight:400">…</small></summary>
         <div class="rg4" style="margin-top:10px"><div class="rgh"><div><b>تشغيل الإحالة</b><small>يظهر قسم «ادعُ زميلك» للتلاميذ</small></div><label class="sw4"><input type="checkbox" id="rfon"><span></span></label></div></div>
         <label style="margin-top:10px">الحد الأقصى للأسابيع لكل تلميذ</label><input id="rfmx" type="number" min="1" max="52" value="4">
@@ -446,8 +448,24 @@ const NWW={};let NWT=0;function watchNew(){if(!syncT||document.hidden||!users)re
  Object.keys(NWW).forEach(id=>{if(!keep.has(id)){NWW[id]();delete NWW[id];}});
  L.forEach(u=>{if(NWW[u.id])return;NWW[u.id]=db.collection('sessions').doc(u.id).onSnapshot(d=>{const x=d.exists?d.data():null;if(x&&x.at){SS[u.id]=x;if(NWW[u.id]){NWW[u.id]();delete NWW[u.id];}saveCache();render();}},()=>{});});}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){Object.keys(NWW).forEach(id=>{NWW[id]();delete NWW[id];});}else setTimeout(watchNew,500);});
+/* ☀️ ملخص اليوم: كلشي من الذاكرة، بلا حتى قراية */
+function mbMs(t){return t?(t.toMillis?t.toMillis():t.seconds?t.seconds*1000:+t||0):0;}
+function mbDraw(){const el=$('mb4b');if(!el||!users||!users.length)return;const N=Date.now()+off,D=864e5,t0=new Date(N);t0.setHours(0,0,0,0);
+ const nw=users.filter(u=>N-mbMs(u.created)<D),td=users.filter(u=>mbMs((SS[u.id]||{}).at)>=t0.getTime()),pend=users.filter(u=>state(u)==='p').length,refp=users.filter(u=>(u.ref&&!u.refOk&&!u.refNo)||(u.refReq&&u.refNo)).length,
+  unr=+($('mbd')&&!$('mbd').classList.contains('hide')?$('mbd').textContent:0)||0,
+  tr=users.filter(u=>state(u)==='a'&&u.trial&&u.exp&&mbMs(u.exp)-N<3*D).sort((a,b)=>mbMs(a.exp)-mbMs(b.exp)),
+  ex=users.filter(u=>u.exp&&!u.trial&&mbMs(u.exp)<N&&N-mbMs(u.exp)<7*D);
+ const row=(ic,tx,n,go,more)=>'<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed #eee'+(go?';cursor:pointer" data-mbgo="'+go+'"':'"')+'><span style="flex:1">'+ic+' '+tx+'</span><b style="min-width:28px;text-align:center;border-radius:9px;padding:1px 8px;background:'+(n?'#fdeaea;color:#b83a3a':'#eef6f1;color:#2e7d52')+'">'+n+'</b></div>'+(more||'');
+ const nm=L=>L.length?'<div style="font-size:12.5px;color:var(--m);padding:2px 0 4px">'+L.slice(0,8).map(u=>esc(u.name||u.u)).join('، ')+(L.length>8?' …':'')+'</div>':'';
+ el.innerHTML=row('🆕','سجّلو في آخر 24 ساعة',nw.length,'',nm(nw))+row('🟢','دخلو للتطبيق اليوم',td.length,'')+row('⏳','طلبات تنتظر الموافقة',pend,'tW')+row('🤝','إحالات تنتظر',refp,'tW')+row('💬','رسائل ما قريتهاش',unr,'tM')+
+  row('🎁','تجريبيون تنتهي فترتهم خلال 3 أيام',tr.length,'',tr.length?'<div style="padding:2px 0 4px">'+tr.slice(0,10).map(u=>'<div style="display:flex;justify-content:space-between;font-size:12.5px;padding:2px 0"><span>'+esc(u.name||u.u)+' · باقي '+Math.max(0,Math.ceil((mbMs(u.exp)-N)/D))+' يوم</span>'+(u.tel?'<a target="_blank" style="text-decoration:none" href="https://wa.me/'+wtel(u.tel)+'?text='+encodeURIComponent('السلام عليكم '+(u.name||'')+' 🌟\nفترتك المجانية في تطبيق «دليل التسوية» قريب تكمل. إذا عجبك التطبيق تقدر تشترك باش تكمل معانا 💪')+'">💬</a>':'')+'</div>').join('')+'</div>':'')+
+  row('⌛','مشتركون انتهى اشتراكهم هاد الأسبوع',ex.length,'',nm(ex));
+ $('mb4s').textContent='· 🆕 '+nw.length+' · 🟢 '+td.length+(pend+refp+unr?' · 🔴 '+(pend+refp+unr):'');
+ const k='mb4d',d=dmy(new Date(N));try{if(localStorage.getItem(k)!==d){localStorage.setItem(k,d);$('mb4').open=true;}}catch(_){}}
+document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('[data-mbgo]');if(!g)return;const b=document.querySelector('.tabs [data-t="'+g.dataset.mbgo+'"]');if(b){b.click();b.scrollIntoView({behavior:'smooth',block:'start'});}});
+let MBT=0;
 function render(){
-  clearTimeout(NWT);NWT=setTimeout(watchNew,800);
+  clearTimeout(NWT);NWT=setTimeout(watchNew,800);clearTimeout(MBT);MBT=setTimeout(()=>{try{mbDraw();}catch(_){}},300);
   if(!users)return;const q=$('q').value.trim().toLowerCase(),f=$('fl').value,so=$('so').value;let c={a:0,e:0,x:0,p:0};
   users.forEach(u=>c[state(u)]++);{const W=users.filter(u=>state(u)==='p').sort((a,b)=>(b.created?b.created.toMillis():0)-(a.created?a.created.toMillis():0));const wb=$('wbd');if(wb){wb.textContent=W.length;wb.classList.toggle('hide',!W.length);wb.parentNode.classList.toggle('alert',W.length>0);}const wl=$('wl4');if($('wcnt'))$('wcnt').textContent=W.length;if(wl)wl.innerHTML=W.length?W.map(u=>'<div class="wi4" data-id="'+u.id+'"><div class="av">'+esc((u.name||u.u||'؟').trim().charAt(0))+'</div><div class="tx"><b>'+esc(u.name||u.u)+'</b><small><span dir="ltr">'+esc(u.u)+'</span>'+(u.tel?' · <span dir="ltr">'+esc(u.tel)+'</span>':'')+'</small><small>سجّل '+(u.created?dmy(u.created.toDate()):'')+(telHist(telN(u.tel)||u.tel).some(o=>o.id!==u.id)?' · <b style="color:#c0392b">⚠️ رقم مكرر</b>':'')+'</small></div><div class="ac"><i class="t">🎁 تجربة</i><i class="s">✅ اشتراك</i></div></div>').join(''):'<div style="color:var(--m);padding:18px;text-align:center;font-weight:700">✔ لا توجد طلبات معلّقة</div>';if(wl)wl.querySelectorAll('[data-id]').forEach(e=>e.onclick=()=>pq4(e.dataset.id));}$('s1').textContent=c.a;$('s2').textContent=c.e;$('s3').textContent=c.x;{const pb=$('pndb');if(pb){pb.classList.add('hide');pb.innerHTML='🆕 <b>'+c.p+'</b> '+(c.p===1?'تلميذ سجّل بنفسه وينتظر':'تلاميذ سجّلوا بأنفسهم وينتظرون')+' موافقتك — <u>عرض</u>';}}
   let L=users.filter(u=>(!q||(u.name||'').toLowerCase().includes(q)||(u.u||'').includes(q)||(u.tel||'').includes(q))&&(!f||(f==='t'?!!u.trial:f==='z'?(state(u)==='a'&&idle(u)!==0):state(u)===f)));
@@ -804,7 +822,9 @@ async function stShow(n){stClean();const B=$('stb');B.innerHTML='<div class="msg
  B.innerHTML=h;}catch(e){B.innerHTML='<div class="msg err">خطأ: '+esc(e.code||e.message)+'</div>';}}
 document.querySelectorAll('.st4p button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.st4p button').forEach(x=>x.classList.toggle('on',x===b));stShow(+b.dataset.n);});
 document.querySelector('[data-t="tX"]').addEventListener('click',()=>{const b=document.querySelector('.st4p button.on');stShow(+(b?b.dataset.n:7));});
-function refList(){const el=$('rfl');if(!el||!users)return;const L=users.filter(u=>(u.ref&&!u.refOk&&!u.refNo)||(u.refReq&&u.refNo));const mx=+RFC.max||4;
+function refBen(){const el=$('rfbl');if(!el||!users)return;const B=users.filter(u=>(+u.refN||0)>0).sort((a,b)=>(+b.refN)-(+a.refN));$('rfbn').textContent=B.length;
+ el.innerHTML=B.length?B.map(R=>{const K=users.filter(x=>x.refBy===R.id);return '<div class="st4u" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+esc(R.name||R.u)+'</b><span class="tag a" style="white-space:nowrap">🎁 '+(+R.refN)+' '+((+R.refN)>2&&(+R.refN)<11?'أسابيع':'أسبوع')+'</span></div><small style="color:var(--m)" dir="ltr">'+esc(R.tel||'')+'</small>'+(K.length?'<div style="font-size:12.5px;margin-top:3px">جاب: '+K.map(k=>esc(k.name||k.u)).join('، ')+'</div>':'')+'</div>';}).join(''):'<div style="color:var(--m);font-size:13px">لا أحد استفاد بعد.</div>';}
+function refList(){try{refBen();}catch(_){}const el=$('rfl');if(!el||!users)return;const L=users.filter(u=>(u.ref&&!u.refOk&&!u.refNo)||(u.refReq&&u.refNo));const mx=+RFC.max||4;
  if($('rfcnt'))$('rfcnt').textContent=L.length;{const wb=$('wbd'),t=users.filter(u=>state(u)==='p').length+L.length;if(wb){wb.textContent=t;wb.classList.toggle('hide',!t);wb.parentNode.classList.toggle('alert',t>0);}}if(!L.length){el.innerHTML='<div style="color:var(--m);font-size:13px">'+(RFC.on?'لا توجد إحالات تنتظر التأكيد.':'الإحالة مطفأة — شغّلها من الإعدادات تحت.')+'</div>';return;}
  el.innerHTML=L.map(u=>{if(u.refReq&&u.refNo)return '<div class="thr" style="display:block;border-color:#f0c36d;background:#fffaf0"><b>'+esc(u.name||u.u)+'</b> <small dir="ltr">'+esc(u.tel||'')+'</small><br><span style="font-size:13px">🔁 <b>يطلب تصحيح رقم الزميل</b> (الرقم المرفوض: <span dir="ltr">'+esc(u.ref||'—')+'</span>)<br>إذا وافقت، يكتب الرقم الصحيح مرة واحدة فقط.</span>'+(u.tel?'<div class="bts"><a class="btn s" style="text-decoration:none" target="_blank" href="https://wa.me/'+wtel(u.tel)+'">💬 واتساب للتلميذ</a></div>':'')+'<div class="bts"><button class="btn g" data-rqok="'+u.id+'">✔ موافقة</button><button class="btn s" data-rqno="'+u.id+'">✖ رفض</button></div></div>';
   const R=users.find(x=>x.id!==u.id&&ntel(x.tel)===ntel(u.ref)),dup=users.filter(x=>ntel(x.tel)&&ntel(x.tel)===ntel(u.tel)).length>1;
@@ -1029,5 +1049,5 @@ $('mds4').onclick=async()=>{const t=$('mdx4').value.trim();if(!t){say('mdm4',0,'
 <div id="mdl4" class="hide" style="position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center"><div style="background:#fff;width:100%;max-width:600px;border-radius:20px 20px 0 0;padding:16px">
 <h2 style="margin:0 0 6px">✉️ رسالة إلى <span id="mdt4"></span></h2><textarea id="mdx4" rows="5" placeholder="اكتب رسالتك هنا" style="width:100%;box-sizing:border-box"></textarea>
 <div class="bts"><button class="btn g" id="mds4">إرسال</button><button class="btn s" id="mdc4">إلغاء</button></div><div class="msg" id="mdm4"></div></div></div>
-<div style="position:fixed;bottom:2px;left:4px;font-size:9px;opacity:.4">v3.27</div></body>
+<div style="position:fixed;bottom:2px;left:4px;font-size:9px;opacity:.4">v3.28</div></body>
 </html>
