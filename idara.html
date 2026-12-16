@@ -154,7 +154,7 @@ window.uiPrompt=function(m,d){return ask(m,d,'p');};window.uiConfirm=function(m)
     <div id="pndb" class="hide" hidden style="background:#e8f0fe;color:#1f4e9c;border-radius:12px;padding:10px;margin-bottom:10px;font-weight:700;cursor:pointer"></div>
     <input id="q" placeholder="🔍 بحث بالاسم أو اسم المستخدم">
     <div class="row" style="margin-top:8px"><select id="fl"><option value="">الكل</option><option value="a">المفعّلون</option><option value="e">المنتهون</option><option value="x">الموقوفون</option><option value="p">⏳ ينتظرون الموافقة</option><option value="t">🎁 التجريبيون</option><option value="z">💤 غير النشطين (أسبوع+)</option></select><select id="so"><option value="new">الأحدث أولاً</option><option value="exp">الأقرب انتهاءً</option><option value="nm">بالاسم</option></select></div>
-    <div style="display:flex;gap:8px;margin-top:8px"><button class="btn s" id="rfull" style="margin-top:0;font-size:13px;padding:7px;flex:1">🔄 تحديث القائمة</button><button class="btn k" id="selm" style="margin-top:0;font-size:13px;padding:7px;flex:1">☑ تحديد عدة حسابات</button></div>
+    <div style="display:flex;gap:8px;margin-top:8px"><button class="btn s" id="rfull" style="margin-top:0;font-size:13px;padding:7px;flex:1">🔄 تحديث القائمة</button><button class="btn k" id="selm" style="margin-top:0;font-size:13px;padding:7px;flex:1">☑ تحديد عدة حسابات</button></div><div style="text-align:center;margin-top:4px"><a href="#" id="rfall" style="font-size:12px;color:var(--m)">⟳ تحديث كامل (إذا ما تطابقش العدد بين الهاتفين)</a></div>
     
     <div id="list" style="margin-top:6px"><div class="msg">جاري التحميل...</div></div>
   </div>
@@ -420,7 +420,17 @@ let TELS=null;async function telSync(L){try{if(!TELS){try{TELS=new Set(JSON.pars
   localStorage.setItem('adm_tels',JSON.stringify([...TELS]));}catch(_){}}
 function saveCache(){try{localStorage.setItem('adm_cache',ser({u:users,s:SS,t:syncT}));}catch(_){}}
 let syncT=0;
+/* حيلة العدّ: Firebase يحسب عدد التلاميذ في الخادم بقراءة وحدة (لكل 1000 حساب).
+   إذا العدد عند الهاتف ماشي كيما في Firebase، يدير تحديث كامل وحدو. */
+async function fbCount(where){const t=await auth.currentUser.getIdToken();const sq={from:[{collectionId:'users'}]};if(where)sq.where={fieldFilter:{field:{fieldPath:where[0]},op:'EQUAL',value:{booleanValue:where[1]}}};
+ const r=await fetch('https://firestore.googleapis.com/v1/projects/belalem-compta/databases/(default)/documents:runAggregationQuery',{method:'POST',headers:{'Authorization':'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({structuredAggregationQuery:{structuredQuery:sq,aggregations:[{alias:'n',count:{}}]}})});
+ const j=await r.json();return +(((j[0]||{}).result||{}).aggregateFields||{}).n?.integerValue;}
+let CKT=0,CKB=false,CKF='';async function cntCheck(force){if(CKB||!users||!LD||!auth.currentUser)return;if(!force&&Date.now()-CKT<300000)return;CKB=true;CKT=Date.now();
+ try{const [n,a]=await Promise.all([fbCount(),fbCount(['active',true])]);if(isNaN(n)||isNaN(a))return;const la=users.filter(u=>u.active===true).length;
+  if((n!==users.length||a!==la)&&CKF!==n+'/'+a){CKF=n+'/'+a;if(AUNS){AUNS();AUNS=null;}if(SUNS){SUNS();SUNS=null;}await load(true);toast('✔ القائمة تطابقت مع Firebase');}}catch(_){}finally{CKB=false;}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>cntCheck(),1500);});setInterval(()=>{if(!document.hidden)cntCheck();},300000);
 async function load(full){
+  const fd=new Date().toDateString();
   let c=null;if(!full){try{c=des(localStorage.getItem('adm_cache')||'null');}catch(_){c=null;}}
   const tS=Date.now();
   try{
@@ -431,10 +441,12 @@ async function load(full){
     } else {
       const s=await db.collection('users').get();users=s.docs.map(d=>Object.assign({id:d.id},d.data()));LD=true;render();
       try{const q=await db.collection('sessions').get();SS={};q.docs.forEach(d=>SS[d.id]=d.data());}catch(_){}
+      try{localStorage.setItem('adm_full',fd);}catch(_){}
     }
-    await OFFP;syncT=tS+off-120000;saveCache();try{livePend();liveAll();sumFix();telSync(users);phLoad().then(()=>render()).catch(()=>{});}catch(_){};render();
+    await OFFP;syncT=tS+off-120000;saveCache();if(!full)setTimeout(()=>cntCheck(true),2500);try{livePend();liveAll();sumFix();telSync(users);phLoad().then(()=>render()).catch(()=>{});}catch(_){};render();
   }catch(e){if(!users||!users.length)$('list').innerHTML='<div class="msg err">لا توجد صلاحية: تأكد أن بريدك مكتوب في قواعد Firestore ('+e.code+')</div>';}
 }
+$('rfall').onclick=async e=>{e.preventDefault();if(!await uiConfirm('تحديث كامل يقرا كامل القائمة (حوالي '+(users.length||0)+' قراءة). نكمّل؟'))return;if(AUNS){AUNS();AUNS=null;}if(SUNS){SUNS();SUNS=null;}await load(true);toast('✔ تحديث كامل');};
 $('rfull').onclick=async()=>{$('rfull').disabled=true;if(AUNS){AUNS();AUNS=null;}if(SUNS){SUNS();SUNS=null;}await load(false);$('rfull').disabled=false;toast('✔ حُدّثت القائمة');};
 let REGC={};function regEnd(){const p=(REGC.until||'').split('-');return p.length===3?new Date(+p[0],+p[1]-1,+p[2],23,59):new Date(0);}
 const regOk=()=>regEnd()>now();
@@ -443,12 +455,12 @@ const SL={a:'مفعّل',e:'منتهٍ',x:'موقوف',p:'⏳ ينتظر الم�
 function left(u){if(!u.exp)return '';const d=Math.ceil((u.exp.toDate()-now())/864e5);return d>0?'باقي '+d+' يوم':'';}
 function idle(u){const a=(SS[u.id]||{}).at;const ms=a?(a.toMillis?a.toMillis():a.seconds?a.seconds*1000:+a||0):0;if(!ms)return -1;const d=Math.floor((Date.now()+off-ms)/864e5);return d>=7?d:0;}
 function idleTag(u){if(state(u)!=='a')return '';const d=idle(u);return d===-1?' <span class="tag x" style="font-size:11px">🚫 لم يفتح التطبيق</span>':d?' <span class="tag e" style="font-size:11px">💤 منذ '+d+' يوم</span>':'';}
-/* «لم يفتح التطبيق» يتحدّث وحدو: نسمع غير لجلسات التلاميذ اللي ما فتحوش (أحدث 40) — قراية وحدة لكل واحد، وكي يدخل يتوقف */
+/* «لم يفتح التطبيق» يتحدّث وحدو: نسمع غير لجلسات التلاميذ اللي ما فتحوش (أحدث 40) — قراءة وحدة لكل واحد، وكي يدخل يتوقف */
 const NWW={};let NWT=0;function watchNew(){if(!syncT||document.hidden||!users)return;const L=users.filter(u=>state(u)==='a'&&idle(u)===-1).sort((a,b)=>(b.created?.seconds||0)-(a.created?.seconds||0)).slice(0,40),keep=new Set(L.map(u=>u.id));
  Object.keys(NWW).forEach(id=>{if(!keep.has(id)){NWW[id]();delete NWW[id];}});
  L.forEach(u=>{if(NWW[u.id])return;NWW[u.id]=db.collection('sessions').doc(u.id).onSnapshot(d=>{const x=d.exists?d.data():null;if(x&&x.at){SS[u.id]=x;if(NWW[u.id]){NWW[u.id]();delete NWW[u.id];}saveCache();render();}},()=>{});});}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){Object.keys(NWW).forEach(id=>{NWW[id]();delete NWW[id];});}else setTimeout(watchNew,500);});
-/* ☀️ ملخص اليوم: كلشي من الذاكرة، بلا حتى قراية */
+/* ☀️ ملخص اليوم: كلشي من الذاكرة، بلا حتى قراءة */
 function mbMs(t){return t?(t.toMillis?t.toMillis():t.seconds?t.seconds*1000:+t||0):0;}
 function mbDraw(){const el=$('mb4b');if(!el||!users||!users.length)return;const N=Date.now()+off,D=864e5,t0=new Date(N);t0.setHours(0,0,0,0);
  const nw=users.filter(u=>N-mbMs(u.created)<D),td=users.filter(u=>mbMs((SS[u.id]||{}).at)>=t0.getTime()),pend=users.filter(u=>state(u)==='p').length,refp=users.filter(u=>(u.ref&&!u.refOk&&!u.refNo)||(u.refReq&&u.refNo)).length,
@@ -1048,5 +1060,5 @@ $('mds4').onclick=async()=>{const t=$('mdx4').value.trim();if(!t){say('mdm4',0,'
 <div id="mdl4" class="hide" style="position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center"><div style="background:#fff;width:100%;max-width:600px;border-radius:20px 20px 0 0;padding:16px">
 <h2 style="margin:0 0 6px">✉️ رسالة إلى <span id="mdt4"></span></h2><textarea id="mdx4" rows="5" placeholder="اكتب رسالتك هنا" style="width:100%;box-sizing:border-box"></textarea>
 <div class="bts"><button class="btn g" id="mds4">إرسال</button><button class="btn s" id="mdc4">إلغاء</button></div><div class="msg" id="mdm4"></div></div></div>
-<div style="position:fixed;bottom:2px;left:4px;font-size:9px;opacity:.4">v3.29</div></body>
+<div style="position:fixed;bottom:2px;left:4px;font-size:9px;opacity:.4">v3.31</div></body>
 </html>
