@@ -196,10 +196,6 @@ window.uiPrompt=function(m,d){return ask(m,d,'p');};window.uiConfirm=function(m)
   <div id="prt"></div>
 
   <div id="tS" class="tab hide">
-    <div class="card rg4"><div class="rgh"><div><b>⏳ العد التنازلي للبكالوريا</b><small id="bcst">…</small></div><label class="sw4"><input type="checkbox" id="bcon"><span></span></label></div>
-      <label style="margin-top:10px">تاريخ وساعة البكالوريا</label><input id="bcat" type="datetime-local" style="width:100%">
-      <div class="bts"><button class="btn g" id="bcsv">حفظ التاريخ</button></div><div class="msg" id="bcm"></div>
-      <div style="font-size:12px;color:var(--m)">يظهر للتلاميذ في أسفل الأقسام، ويحسب الأيام والساعات والدقائق والثواني.</div></div>
     <div class="card">
       <h2>⏸ التوقيف المؤقت للجميع</h2>
       <div>الحالة الآن: <span id="pst" class="pill off">التطبيق يعمل</span></div>
@@ -295,6 +291,10 @@ window.uiPrompt=function(m,d){return ask(m,d,'p');};window.uiConfirm=function(m)
       <div class="bts"><button class="btn s" id="rvadd">+ مادة</button><button class="btn s" id="rvrst">↺ الأصلية</button><button class="btn g" id="rvsv">💾 حفظ</button></div>
       <div class="msg" id="rvm"></div>
       <div style="font-size:12px;color:var(--m)">«معفى»: يبان زر معفى في حساب المعدل (الأمازيغية، البدنية، الفنية). «مراجعة»: المادة تجيها حصص في البرنامج.</div></div>
+    <div class="card rg4"><div class="rgh"><div><b>⏳ العد التنازلي للبكالوريا</b><small id="bcst">…</small></div><label class="sw4"><input type="checkbox" id="bcon"><span></span></label></div>
+      <label style="margin-top:10px">تاريخ وساعة البكالوريا</label><input id="bcat" type="datetime-local" style="width:100%">
+      <div class="bts"><button class="btn g" id="bcsv">حفظ التاريخ</button></div><div class="msg" id="bcm"></div>
+      <div style="font-size:12px;color:var(--m)">يظهر للتلاميذ في أسفل الأقسام، ويحسب الأيام والساعات والدقائق والثواني.</div></div>
   </div>
 
   <div id="tX" class="card tab hide">
@@ -1108,5 +1108,5 @@ $('mds4').onclick=async()=>{const t=$('mdx4').value.trim();if(!t){say('mdm4',0,'
 <div id="mdl4" class="hide" style="position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center"><div style="background:#fff;width:100%;max-width:600px;border-radius:20px 20px 0 0;padding:16px">
 <h2 style="margin:0 0 6px">✉️ رسالة إلى <span id="mdt4"></span></h2><textarea id="mdx4" rows="5" placeholder="اكتب رسالتك هنا" style="width:100%;box-sizing:border-box"></textarea>
 <div class="bts"><button class="btn g" id="mds4">إرسال</button><button class="btn s" id="mdc4">إلغاء</button></div><div class="msg" id="mdm4"></div></div></div>
-<div style="position:fixed;bottom:2px;left:4px;font-size:9px;opacity:.4">v3.46</div></body>
+<div style="position:fixed;bottom:2px;left:4px;font-size:9px;opacity:.4">v3.47</div></body>
 </html>
