@@ -363,7 +363,7 @@ window.uiPrompt=function(m,d){return ask(m,d,'p');};window.uiConfirm=function(m)
       <div class="bts"><button class="btn g" id="ch4s">نشر التحدي</button><button class="btn s" id="ch4c">إلغاء (رجوع للتلقائي)</button></div>
       <div class="msg" id="ch4cur"></div>
     </div>
-    <div class="card"><h2>📊 نتائج التحدي الحالي</h2><div style="color:var(--m);font-size:13px">🟢 حيّة: تتحدّث وحدها ما دام هذا القسم مفتوحاً.</div><div id="ch4l" style="margin-top:8px"></div><div style="color:var(--m);font-size:12.5px;margin-top:6px">👆 اضغط على اسم تلميذ باش تشوف إجابته مصحّحة.</div><button class="btn s" id="ch4x" style="width:100%;margin-top:8px">📄 التمرين الحالي والحل</button><div id="ch4xv" class="pv4"></div></div>
+    <div class="card"><h2>📊 نتائج التحدي الحالي</h2><div style="color:var(--m);font-size:13px">🟢 حيّة: تتحدّث وحدها ما دام هذا القسم مفتوحاً.</div><button class="btn s" id="ch4x" style="width:100%;margin-top:8px">📄 التمرين الحالي والحل</button><div id="ch4xv" class="pv4"></div><div style="color:var(--m);font-size:12.5px;margin-top:8px">👇 اضغط على اسم تلميذ باش تشوف إجابته مصحّحة (تبان فوق).</div><div id="ch4l" style="margin-top:8px"></div></div>
     <div class="card"><h2>🏆 ترتيب التلاميذ</h2><div style="color:var(--m);font-size:13px;margin-bottom:6px">التلاميذ يرون ترتيب آخر 5 تحديات (أفضل 5 + ترتيب كل تلميذ).</div><select id="gt4s"></select><div class="bts"><button class="btn s" id="gt4r">عرض الترتيب</button><button class="btn s" id="gt4z" style="color:#c0392b">تصفير كل النتائج</button></div><div class="msg" id="gt4m"></div><div id="gt4l" style="margin-top:8px"></div></div>
   </div>
   <div id="tM" class="tab hide">
@@ -1120,5 +1120,5 @@ $('mds4').onclick=async()=>{const t=$('mdx4').value.trim();if(!t){say('mdm4',0,'
 <div id="mdl4" class="hide" style="position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center"><div style="background:#fff;width:100%;max-width:600px;border-radius:20px 20px 0 0;padding:16px">
 <h2 style="margin:0 0 6px">✉️ رسالة إلى <span id="mdt4"></span></h2><textarea id="mdx4" rows="5" placeholder="اكتب رسالتك هنا" style="width:100%;box-sizing:border-box"></textarea>
 <div class="bts"><button class="btn g" id="mds4">إرسال</button><button class="btn s" id="mdc4">إلغاء</button></div><div class="msg" id="mdm4"></div></div></div>
-<div style="position:fixed;bottom:2px;left:4px;font-size:9px;opacity:.4">v3.57</div></body>
+<div style="position:fixed;bottom:2px;left:4px;font-size:9px;opacity:.4">v3.58</div></body>
 </html>
