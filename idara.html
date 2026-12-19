@@ -363,7 +363,7 @@ window.uiPrompt=function(m,d){return ask(m,d,'p');};window.uiConfirm=function(m)
       <div class="bts"><button class="btn g" id="ch4s">نشر التحدي</button><button class="btn s" id="ch4c">إلغاء (رجوع للتلقائي)</button></div>
       <div class="msg" id="ch4cur"></div>
     </div>
-    <div class="card"><h2>📊 نتائج التحدي الحالي</h2><div style="color:var(--m);font-size:13px">🟢 حيّة: تتحدّث وحدها ما دام هذا القسم مفتوحاً.</div><button class="btn s" id="ch4x" style="width:100%;margin-top:8px">📄 التمرين الحالي والحل</button><div id="ch4xv" class="pv4"></div><div style="color:var(--m);font-size:12.5px;margin-top:8px">👇 اضغط على اسم تلميذ باش تشوف إجابته مصحّحة (تبان فوق).</div><div id="ch4l" style="margin-top:8px"></div></div>
+    <div class="card"><h2>📊 نتائج التحدي الحالي</h2><div style="color:var(--m);font-size:13px">🟢 حيّة: تتحدّث وحدها ما دام هذا القسم مفتوحاً.</div><button class="btn s" id="ch4x" style="width:100%;margin-top:8px">📄 التمرين الحالي والحل</button><div id="ch4xv" class="pv4"></div><div style="color:var(--m);font-size:12.5px;margin-top:8px">👇 اضغط على اسم تلميذ باش تشوف إجابته مصحّحة تحت اسمه (تضغط مرة أخرى تتسكّر).</div><div id="ch4l" style="margin-top:8px"></div></div>
     <div class="card"><h2>🏆 ترتيب التلاميذ</h2><div style="color:var(--m);font-size:13px;margin-bottom:6px">التلاميذ يرون ترتيب آخر 5 تحديات (أفضل 5 + ترتيب كل تلميذ).</div><select id="gt4s"></select><div class="bts"><button class="btn s" id="gt4r">عرض الترتيب</button><button class="btn s" id="gt4z" style="color:#c0392b">تصفير كل النتائج</button></div><div class="msg" id="gt4m"></div><div id="gt4l" style="margin-top:8px"></div></div>
   </div>
   <div id="tM" class="tab hide">
@@ -1013,8 +1013,8 @@ $('ch4c').onclick=async()=>{if(!await uiConfirm('إلغاء تحدي الأست�
 function curCh(){const c=CFG.cur;if(c&&c.end&&new Date(c.end)>new Date())return{unit:c.unit,seed:+c.seed||1,key:'t'+(c.seed||1)+c.unit};const U=(CFG.units&&CFG.units.length?CFG.units:UN.map(u=>u[0]));const P=chPer();const u=U[chIdx(U,P,CFG.rot)];return{unit:u,seed:(P*7919+101)%233280,key:'a'+P+u};}
 const chClean=h=>h.replace(/<div class="f">[^<]*(?:خطأ|فارغة)[^<]*<\/div>/g,'').replace(/✘ /g,'').replace(/\(0\/[\d,]+\)/g,'').replace(/<div class="f">إجابتك: فارغة<\/div>/g,'').replace(/<div class="f">✘ خطأ في الحسابات — ✘ خطأ في المبالغ<\/div>/g,'');
 $('ch4x').onclick=async()=>{const v=$('ch4xv');if(v.dataset.on==='x'){v.innerHTML='';v.dataset.on='';return;}v.innerHTML='⏳ جاري التحضير...';try{const C=curCh();const P=await srv({a:'gen',u:C.unit,seed:C.seed});const G=await srv({a:'grade',u:C.unit,seed:C.seed,ans:{}});
- v.innerHTML='<h3>📄 التمرين الحالي</h3><div>'+P.st+'</div><h3 style="color:#1e7a46">✅ الحل</h3>'+chClean(G.html);v.dataset.on='x';v.scrollIntoView({behavior:'smooth',block:'start'});}catch(e){v.innerHTML='⚠️ '+esc(e.message||String(e));}};
-$('ch4l').addEventListener('click',async ev=>{const r=ev.target.closest('[data-chu]');if(!r||!r.dataset.chu)return;const v=$('ch4xv');v.dataset.on='';v.innerHTML='⏳ جاري جلب إجابة '+esc(r.dataset.chn)+'...';v.scrollIntoView({behavior:'smooth',block:'start'});
+ v.innerHTML='<h3>📄 التمرين الحالي</h3><div>'+P.st+'</div><h3 style="color:#1e7a46">✅ الحل</h3>'+chClean(G.html);v.dataset.on='x';}catch(e){v.innerHTML='⚠️ '+esc(e.message||String(e));}};
+$('ch4l').addEventListener('click',async ev=>{if(ev.target.closest('#ch4sv'))return;const r=ev.target.closest('[data-chu]');if(!r||!r.dataset.chu)return;let v=$('ch4sv');if(v&&v.previousElementSibling===r){v.remove();return;}if(!v){v=document.createElement('div');v.id='ch4sv';v.className='pv4';v.style.margin='6px 0 12px';}r.after(v);v.innerHTML='⏳ جاري جلب إجابة '+esc(r.dataset.chn)+'...';
  try{const d=await db.collection('sessions').doc(r.dataset.chu).get();const a=(d.exists&&d.data().chA)||null;const C=curCh();
   if(!a||a.k!==C.key){v.innerHTML='<div class="msg err" style="display:block">ما كاينش إجابة محفوظة لـ '+esc(r.dataset.chn)+' في هذا التحدي.<br><small>الإجابات تتحفظ غير للي شاركو بعد هذا التحديث، ولا التلميذ ما صحّحش.</small></div>';return;}
   let ans={};try{ans=JSON.parse(a.ans||'{}');}catch(_){}
@@ -1120,5 +1120,5 @@ $('mds4').onclick=async()=>{const t=$('mdx4').value.trim();if(!t){say('mdm4',0,'
 <div id="mdl4" class="hide" style="position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center"><div style="background:#fff;width:100%;max-width:600px;border-radius:20px 20px 0 0;padding:16px">
 <h2 style="margin:0 0 6px">✉️ رسالة إلى <span id="mdt4"></span></h2><textarea id="mdx4" rows="5" placeholder="اكتب رسالتك هنا" style="width:100%;box-sizing:border-box"></textarea>
 <div class="bts"><button class="btn g" id="mds4">إرسال</button><button class="btn s" id="mdc4">إلغاء</button></div><div class="msg" id="mdm4"></div></div></div>
-<div style="position:fixed;bottom:2px;left:4px;font-size:9px;opacity:.4">v3.61</div></body>
+<div style="position:fixed;bottom:2px;left:4px;font-size:9px;opacity:.4">v3.62</div></body>
 </html>
