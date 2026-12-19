@@ -1003,7 +1003,7 @@ $('cus4').onclick=async()=>{const sel=[...document.querySelectorAll('#cu4 input:
  const U=Uo.filter(u=>sel.includes(u)).concat(sel.filter(u=>!Uo.includes(u)));const i0=U.includes(cu)?U.indexOf(cu):Math.min(io,U.length-1);
  try{await ref.set({units:U,rot:{p0:P,i0},at:SV()},{merge:true});CFG.units=U;CFG.rot={p0:P,i0};say('cum4',1,'✔ حُفظت الوحدات ('+U.length+'). الترتيب: '+U.map(u=>(UN.find(x=>x[0]===u)||[u,u])[1].split(' ')[0]).join(' ← ')+(U.includes(cu)?' — التحدي الحالي لم يتغيّر.':''));}catch(e){say('cum4',0,'خطأ: '+(e.code||e.message));}};
 async function preview(sol){$('ch4v').innerHTML='⏳ جاري التحضير...';try{const q={a:'gen',u:$('ch4u').value,seed:SEED};const P=await srv(q);let h='<div>'+P.st+'</div>';
- if(sol){const G=await srv({a:'grade',u:q.u,seed:SEED,ans:{}});h+='<h3 style="color:#1e7a46">الحل</h3>'+G.html.replace(/✘ /g,'').replace(/\(0\/[\d,]+\)/g,'').replace(/<div class="f">إجابتك: فارغة<\/div>/g,'').replace(/<div class="f">✘ خطأ في الحسابات — ✘ خطأ في المبالغ<\/div>/g,'');}
+ if(sol){const G=await srv({a:'grade',u:q.u,seed:SEED,ans:{}});h+='<h3 style="color:#1e7a46">الحل</h3>'+G.html.replace(/<div class="f">[^<]*(?:خطأ|فارغة)[^<]*<\/div>/g,'').replace(/✘ /g,'').replace(/\(0\/[\d,]+\)/g,'').replace(/<div class="f">إجابتك: فارغة<\/div>/g,'').replace(/<div class="f">✘ خطأ في الحسابات — ✘ خطأ في المبالغ<\/div>/g,'');}
  $('ch4v').innerHTML=h;$('ch4m').className='msg';$('ch4m').textContent='رقم التمرين: '+SEED;}catch(e){$('ch4v').innerHTML='';say('ch4m',0,e.message);}}
 $('ch4n').onclick=()=>{SEED=1+Math.floor(Math.random()*233279);preview(false);};$('ch4p').onclick=()=>preview(true);$('ch4u').onchange=()=>{SEED=1+Math.floor(Math.random()*233279);preview(false);};
 $('ch4s').onclick=async()=>{const e=$('ch4e').value;if(!e||new Date(e)<=new Date()){say('ch4m',0,'اختر تاريخ نهاية في المستقبل.');return;}const u=$('ch4u').value;
@@ -1011,7 +1011,7 @@ $('ch4s').onclick=async()=>{const e=$('ch4e').value;if(!e||new Date(e)<=new Date
 $('ch4c').onclick=async()=>{if(!await uiConfirm('إلغاء تحدي الأستاذ والرجوع للتحدي التلقائي؟'))return;try{const now=Date.now(),H=(CFG.hist||[]).map(h=>Object.assign({},h,{e:Math.min(+h.e||now,now)}));await ref.set({cur:firebase.firestore.FieldValue.delete(),hist:H.slice(-30)},{merge:true});say('ch4m',1,'✔ رجع التحدي التلقائي.');load();}catch(er){say('ch4m',0,'خطأ: '+(er.code||er.message));}};
 /* 📄 التمرين الحالي وإجابات التلاميذ */
 function curCh(){const c=CFG.cur;if(c&&c.end&&new Date(c.end)>new Date())return{unit:c.unit,seed:+c.seed||1,key:'t'+(c.seed||1)+c.unit};const U=(CFG.units&&CFG.units.length?CFG.units:UN.map(u=>u[0]));const P=chPer();const u=U[chIdx(U,P,CFG.rot)];return{unit:u,seed:(P*7919+101)%233280,key:'a'+P+u};}
-const chClean=h=>h.replace(/✘ /g,'').replace(/\(0\/[\d,]+\)/g,'').replace(/<div class="f">إجابتك: فارغة<\/div>/g,'').replace(/<div class="f">✘ خطأ في الحسابات — ✘ خطأ في المبالغ<\/div>/g,'');
+const chClean=h=>h.replace(/<div class="f">[^<]*(?:خطأ|فارغة)[^<]*<\/div>/g,'').replace(/✘ /g,'').replace(/\(0\/[\d,]+\)/g,'').replace(/<div class="f">إجابتك: فارغة<\/div>/g,'').replace(/<div class="f">✘ خطأ في الحسابات — ✘ خطأ في المبالغ<\/div>/g,'');
 $('ch4x').onclick=async()=>{const v=$('ch4xv');if(v.dataset.on==='x'){v.innerHTML='';v.dataset.on='';return;}v.innerHTML='⏳ جاري التحضير...';try{const C=curCh();const P=await srv({a:'gen',u:C.unit,seed:C.seed});const G=await srv({a:'grade',u:C.unit,seed:C.seed,ans:{}});
  v.innerHTML='<h3>📄 التمرين الحالي</h3><div>'+P.st+'</div><h3 style="color:#1e7a46">✅ الحل</h3>'+chClean(G.html);v.dataset.on='x';v.scrollIntoView({behavior:'smooth',block:'start'});}catch(e){v.innerHTML='⚠️ '+esc(e.message||String(e));}};
 $('ch4l').addEventListener('click',async ev=>{const r=ev.target.closest('[data-chu]');if(!r||!r.dataset.chu)return;const v=$('ch4xv');v.dataset.on='';v.innerHTML='⏳ جاري جلب إجابة '+esc(r.dataset.chn)+'...';v.scrollIntoView({behavior:'smooth',block:'start'});
@@ -1120,5 +1120,5 @@ $('mds4').onclick=async()=>{const t=$('mdx4').value.trim();if(!t){say('mdm4',0,'
 <div id="mdl4" class="hide" style="position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center"><div style="background:#fff;width:100%;max-width:600px;border-radius:20px 20px 0 0;padding:16px">
 <h2 style="margin:0 0 6px">✉️ رسالة إلى <span id="mdt4"></span></h2><textarea id="mdx4" rows="5" placeholder="اكتب رسالتك هنا" style="width:100%;box-sizing:border-box"></textarea>
 <div class="bts"><button class="btn g" id="mds4">إرسال</button><button class="btn s" id="mdc4">إلغاء</button></div><div class="msg" id="mdm4"></div></div></div>
-<div style="position:fixed;bottom:2px;left:4px;font-size:9px;opacity:.4">v3.56</div></body>
+<div style="position:fixed;bottom:2px;left:4px;font-size:9px;opacity:.4">v3.57</div></body>
 </html>
