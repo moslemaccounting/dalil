@@ -301,7 +301,10 @@ window.uiPrompt=function(m,d){return ask(m,d,'p');};window.uiConfirm=function(m)
     <div class="card rg4"><div class="rgh"><div><b>⏳ العد التنازلي للبكالوريا</b><small id="bcst">…</small></div><label class="sw4"><input type="checkbox" id="bcon"><span></span></label></div>
       <label style="margin-top:10px">تاريخ وساعة البكالوريا</label><input id="bcat" type="datetime-local" style="width:100%">
       <div class="bts"><button class="btn g" id="bcsv">حفظ التاريخ</button></div><div class="msg" id="bcm"></div>
-      <div style="font-size:12px;color:var(--m)">يظهر للتلاميذ في أسفل الأقسام، ويحسب الأيام والساعات والدقائق والثواني.</div></div>
+      <div style="font-size:12px;color:var(--m)">يظهر للتلاميذ في أسفل الأقسام، ويحسب الأيام والساعات والدقائق والثواني.</div>
+      <hr style="border:0;border-top:1px dashed #ddd;margin:14px 0">
+      <label>📕 تاريخ بكالوريا المحاسبة <small style="font-weight:400;color:var(--m)">— فيه يتوقف اشتراك «حتى بكالوريا المحاسبة»</small></label><input id="bcac" type="date" style="width:100%">
+      <div class="bts"><button class="btn g" id="bcacs">حفظ تاريخ المحاسبة</button></div><div class="msg" id="bcacm"></div></div>
   </div>
 
   <div id="tX" class="card tab hide">
@@ -397,7 +400,7 @@ window.uiPrompt=function(m,d){return ask(m,d,'p');};window.uiConfirm=function(m)
       <div id="nn4" style="color:var(--m);font-size:12.5px">الرسالة الجماعية ترسل نفس الرسالة لكل مشترك على حدة، وتظهر عنده في «راسل الأستاذ» مع علامة «جديد»، ويستطيع الرد عليك.</div></div>
     <div class="card" id="mt4b"><h2>📢 الرسائل الجماعية المرسلة</h2><div id="bc4l" style="font-size:13.5px">لا توجد.</div></div>
     <div class="card" id="mt4l"><h2>💬 رسائل التلاميذ</h2><input id="mq4" placeholder="🔍 بحث بالاسم" style="margin-bottom:8px"><div id="ml4">جاري التحميل...</div></div>
-    <div class="card hide" id="mt4v"><button class="btn s" id="mb4" style="width:auto;padding:6px 14px">→ رجوع</button> <button class="btn" id="mdel4" style="width:auto;padding:6px 14px;background:#c0392b;color:#fff">🗑 حذف المحادثة</button><h2 id="mn4"></h2><div id="mc4" class="mc4"></div>
+    <div class="card hide" id="mt4v"><button class="btn s" id="mb4" style="width:auto;padding:6px 14px">→ رجوع</button> <button class="btn g" id="mact4" style="width:auto;padding:6px 14px">⚡ صفحة التفعيل</button> <button class="btn" id="mdel4" style="width:auto;padding:6px 14px;background:#c0392b;color:#fff">🗑 حذف المحادثة</button><h2 id="mn4"></h2><div id="mc4" class="mc4"></div>
       <textarea id="mr4" placeholder="اكتب ردك هنا"></textarea><div class="bts"><button class="btn g" id="msd4">إرسال الرد</button></div></div>
   </div>
 </main>
@@ -418,7 +421,7 @@ const p2=v=>String(v).padStart(2,'0');
 const dmy=d=>p2(d.getDate())+'-'+p2(d.getMonth()+1)+'-'+d.getFullYear();
 const dmyhm=d=>dmy(d)+' '+p2(d.getHours())+':'+p2(d.getMinutes());
 let users=[],G={},off=0,cur=null,SS={};let LD=false,OFFP=Promise.resolve();let SELM=false,SEL=new Set(),LV=[];
-window.__adm={get users(){return users},get cur(){return cur},get SEL(){return SEL}};
+window.__openU=id=>{try{openU(id);}catch(e){console.warn(e);}};window.__adm={get users(){return users},get cur(){return cur},get SEL(){return SEL}};
 const now=()=>new Date(Date.now()+off); // world time from Google's servers
 const gref=()=>db.collection('settings').doc('global');
 const esc=t=>String(t||'').replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
@@ -549,7 +552,7 @@ function credText(u){return 'دليل التسوية — الأستاذ مسلم
 function copy(t,el){try{if(window.Android&&Android.copy){Android.copy(t);}else navigator.clipboard.writeText(t);el.textContent='✔ تم النسخ';setTimeout(()=>el.textContent='📋 نسخ المعلومات',1500);}catch(e){el.textContent='تعذر النسخ';}}
 function share(t){try{if(window.Android&&Android.share)Android.share(t);else if(navigator.share)navigator.share({text:t});}catch(e){}}
 function syL(){try{const d=syEnd();return 'حتى بكالوريا المحاسبة ('+String(d.getDate()).padStart(2,'0')+'-'+String(d.getMonth()+1).padStart(2,'0')+')';}catch(_){return 'حتى بكالوريا المحاسبة';}}
-function syEnd(){if(G&&+G.bacAt&&+G.bacAt>Date.now()){const b=new Date(+G.bacAt);b.setHours(23,59,0,0);return b;}const n=now();let y=n.getFullYear();if(n.getMonth()>5||(n.getMonth()===5&&n.getDate()>10))y++;return new Date(y,5,10,23,59);}
+function syEnd(){if(G&&+G.syEnd&&+G.syEnd>Date.now()){const b=new Date(+G.syEnd);b.setHours(23,59,0,0);return b;}const n=now();let y=n.getFullYear();if(n.getMonth()>5||(n.getMonth()===5&&n.getDate()>10))y++;return new Date(y,5,10,23,59);}
 function addDur(base,k){const d=new Date(base);if(k[0]==='d'||k[0]==='t')d.setDate(d.getDate()+(+k.slice(1)));else if(k[0]==='m')d.setMonth(d.getMonth()+(+k.slice(1)));d.setHours(23,59,0,0);return d;}
 const SLK={};
 async function upd(u,data,msg){data.mt=SV();await db.collection('users').doc(u.id).update(data);data.mt=TS.fromDate(now());Object.assign(u,data);saveCache();render();openU(u.id,msg);}
@@ -1123,6 +1126,11 @@ async function refDvNotify(){if(RDN||!RFC.on||RFC.dvm===false||!users||!users.le
 setTimeout(()=>{try{refDvNotify();}catch(_){}},11000);setInterval(()=>{try{refDvNotify();}catch(_){}},10*60000);
 {const _rl2=refList;refList=function(){_rl2.apply(this,arguments);try{document.querySelectorAll('[data-rfok]').forEach(b=>{const u=users.find(x=>x.id===b.dataset.rfok);if(!u||!u.refDvN)return;const c=b.closest('.thr');if(!c||c.querySelector('.rfdn'))return;const d=document.createElement('div');d.className='rfdn';d.style.cssText='font-size:12.5px;font-weight:700;color:#1f6fd1;margin-top:4px';d.textContent='📩 وصلتو رسالة «نفس الهاتف» ('+dmyhm(new Date(u.refDvN))+')';b.closest('.bts').before(d);});}catch(_){}};}
 
+/* 📕 تاريخ بكالوريا المحاسبة (settings/global.syEnd) — منفصل على العد التنازلي */
+{const p2b=v=>String(v).padStart(2,'0');let shown=0;const fill=()=>{try{if(shown||!G)return;const d=+G.syEnd?new Date(+G.syEnd):syEnd();$('bcac').value=d.getFullYear()+'-'+p2b(d.getMonth()+1)+'-'+p2b(d.getDate());shown=1;}catch(_){}};setTimeout(fill,2500);setTimeout(fill,6000);
+ $('bcacs').onclick=async()=>{const v=$('bcac').value;if(!v){say('bcacm',0,'اختر التاريخ.');return;}const p=v.split('-'),d=new Date(+p[0],+p[1]-1,+p[2],23,59);
+  try{await gref().set({syEnd:d.getTime()},{merge:true});G.syEnd=d.getTime();const o=$('syo');if(o)o.textContent=syL();say('bcacm',1,'✔ «حتى بكالوريا المحاسبة» يتوقف في '+dmy(d));}catch(e){say('bcacm',0,'خطأ: '+(e.code||e.message));}};}
+
 })();
 });
 </script>
@@ -1204,8 +1212,9 @@ function listen(){if(TUNS)TUNS();TUNS=db.collection('threads').orderBy('at','des
 $('ml4').onclick=e=>{if(e.target.id==='tmore'){TLIM+=30;listen();return;}const d=e.target.closest('[data-th]');if(!d)return;CUR=d.dataset.th;const t=TH.find(x=>x.id===CUR)||{};$('mn4').textContent=t.name||'تلميذ';$('mt4l').classList.add('hide');$('mt4n').classList.add('hide');$('mt4b').classList.add('hide');$('sg4').style.display='none';$('mt4v').classList.remove('hide');
  MLIM=40;subM(0);
  db.collection('threads').doc(CUR).set({unT:false},{merge:true}).catch(()=>{});};
-let MLIM=40;function subM(old){if(SUB)SUB();SUB=db.collection('threads').doc(CUR).collection('m').orderBy('at','desc').limit(MLIM).onSnapshot(q=>{const c=$('mc4'),h0=c.scrollHeight,t0=c.scrollTop;c.innerHTML=(q.docs.length>=MLIM?'<button id="mold4" style="display:block;margin:4px auto 8px;border:1px solid #cbd5e1;background:#f8fafc;border-radius:10px;padding:6px 14px;font:inherit;cursor:pointer">⬆ رسائل أقدم</button>':'')+q.docs.slice().reverse().map(x=>{const m=x.data();return '<div class="mm4 '+m.from+'"><button class="dl4" data-mid="'+x.id+'" title="حذف">🗑</button>'+esc(m.text).replace(/\n/g,'<br>')+(m.img&&/^data:image\//.test(m.img)?'<img src="'+m.img.replace(/"/g,'')+'" style="display:block;max-width:100%;border-radius:10px;margin-top:6px;cursor:zoom-in" onclick="imgZ4(this.src)">':'')+'<small>'+(m.from==='t'?'أنت':'التلميذ')+(m.at&&m.at.toDate?' · '+iso(m.at.toDate()).replace('T',' '):'')+'</small></div>';}).join('');if(old){c.scrollTop=c.scrollHeight-h0+t0;old=0;}else c.scrollTop=1e9;});}
-$('mc4').addEventListener('click',e=>{if(e.target.id==='mold4'){e.stopPropagation();MLIM+=40;subM(1);}});
+let MLIM=40;function subM(old){if(SUB)SUB();SUB=db.collection('threads').doc(CUR).collection('m').orderBy('at','desc').limit(MLIM).onSnapshot(q=>{const c=$('mc4'),h0=c.scrollHeight,t0=c.scrollTop;c.innerHTML=(q.docs.length>=MLIM?'<button id="mold4" style="display:block;margin:4px auto 8px;border:1px solid #cbd5e1;background:#f8fafc;border-radius:10px;padding:6px 14px;font:inherit;cursor:pointer">⬆ رسائل أقدم</button>':'')+q.docs.slice().reverse().map(x=>{const m=x.data();return '<div class="mm4 '+m.from+'"><button class="dl4" data-mid="'+x.id+'" title="حذف">🗑</button>'+esc(m.text).replace(/\n/g,'<br>')+(m.img&&/^data:image\//.test(m.img)?'<img src="'+m.img.replace(/"/g,'')+'" style="display:block;max-width:100%;border-radius:10px;margin-top:6px;cursor:zoom-in" onclick="imgZ4(this.src)">'+(m.from==='s'?'<button class="btn g" data-act4="1" style="margin-top:8px;width:100%">⚡ تأكدت من الوصل — صفحة التفعيل</button>':''):'')+'<small>'+(m.from==='t'?'أنت':'التلميذ')+(m.at&&m.at.toDate?' · '+iso(m.at.toDate()).replace('T',' '):'')+'</small></div>';}).join('');if(old){c.scrollTop=c.scrollHeight-h0+t0;old=0;}else c.scrollTop=1e9;});}
+$('mc4').addEventListener('click',e=>{if(e.target.id==='mold4'){e.stopPropagation();MLIM+=40;subM(1);}if(e.target.closest('[data-act4]')&&CUR&&window.__openU)window.__openU(CUR);});
+$('mact4').onclick=()=>{if(CUR&&window.__openU)window.__openU(CUR);};
 $('mb4').onclick=()=>{if(SUB)SUB();SUB=null;CUR=null;$('mt4v').classList.add('hide');$('sg4').style.display='';setMode(MMODE);};
 $('msd4').onclick=async()=>{const t=$('mr4').value.trim();if(!t||!CUR)return;$('msd4').disabled=true;try{await db.collection('threads').doc(CUR).collection('m').add({from:'t',text:t,at:SV()});await db.collection('threads').doc(CUR).set({last:'الأستاذ: '+t.slice(0,100),at:SV(),unS:true,unT:false},{merge:true});$('mr4').value='';}catch(e){uiAlert('خطأ: '+(e.code||e.message));}$('msd4').disabled=false;};
 auth.onAuthStateChanged(u=>{if(u){load();listen();}});
@@ -1270,5 +1279,5 @@ $('mds4').onclick=async()=>{const t=$('mdx4').value.trim();if(!t){say('mdm4',0,'
 <div id="mdl4" class="hide" style="position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center"><div style="background:#fff;width:100%;max-width:600px;border-radius:20px 20px 0 0;padding:16px">
 <h2 style="margin:0 0 6px">✉️ رسالة إلى <span id="mdt4"></span></h2><textarea id="mdx4" rows="5" placeholder="اكتب رسالتك هنا" style="width:100%;box-sizing:border-box"></textarea>
 <div class="bts"><button class="btn g" id="mds4">إرسال</button><button class="btn s" id="mdc4">إلغاء</button></div><div class="msg" id="mdm4"></div></div></div>
-<div style="position:fixed;bottom:2px;left:4px;font-size:9px;opacity:.4">v3.76</div></body>
+<div style="position:fixed;bottom:2px;left:4px;font-size:9px;opacity:.4">v3.78</div></body>
 </html>
