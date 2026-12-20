@@ -34,6 +34,7 @@ input.u{direction:ltr;text-align:left}
 .tabs button.alert{background:#c0392b!important;color:#fff!important;border-color:#c0392b!important;animation:pl4 1.6s infinite}.tabs button.alert span{background:#fff!important;color:#c0392b!important}@keyframes pl4{0%,100%{box-shadow:0 0 0 0 rgba(192,57,43,.45)}50%{box-shadow:0 0 0 6px rgba(192,57,43,0)}}
 .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
 .tabs button{border:1px solid var(--l);background:#fff;border-radius:12px;padding:9px 2px;font:inherit;font-weight:700;font-size:13px;cursor:pointer;line-height:1.4}
+.gs4{background:#fff;border:1px solid var(--l);border-radius:14px;margin-bottom:10px;overflow:hidden}.gs4>summary{list-style:none;cursor:pointer;padding:14px 16px;font-weight:800;font-size:15.5px;display:flex;justify-content:space-between;align-items:center;gap:8px}.gs4>summary::-webkit-details-marker{display:none}.gs4>summary:after{content:"◀";font-size:12px;color:var(--m);transition:transform .2s}.gs4[open]>summary:after{transform:rotate(-90deg)}.gs4>summary small{font-weight:600;font-size:12px;color:var(--m)}.gs4>.gb{padding:0 10px 10px}.gs4 .card{margin-bottom:8px;box-shadow:none;border:1px solid #f0ebe8}.dvid{font-family:monospace;font-size:12px;background:#f3eeec;border-radius:6px;padding:1px 6px;direction:ltr;display:inline-block}
 .tabs button.on{background:var(--d);color:#fff;border-color:var(--d)}
 .hide{display:none!important}
 .msg{margin-top:10px;font-weight:700;font-size:14px}
@@ -151,7 +152,7 @@ window.uiPrompt=function(m,d){return ask(m,d,'p');};window.uiConfirm=function(m)
 <main>
   <div class="st"><div><b id="s1">0</b><small>مفعّل</small></div><div><b id="s2">0</b><small>منتهٍ</small></div><div><b id="s3">0</b><small>موقوف</small></div><div><b id="s4">—</b><small>التطبيق</small></div></div>
   <div class="clock" id="clk"></div>
-  <div class="tabs"><button data-t="tU" class="on" style="grid-column:1/-1;font-size:16px;padding:12px">👥 قائمة التلاميذ</button><button data-t="tW">⏳ الطلبات <span id="wbd" class="hide" style="background:#1f6fd1;color:#fff;border-radius:9px;padding:0 6px;font-size:11px"></span></button><button data-t="tA">إضافة تلميذ</button><button data-t="tB">مجموعة</button><button data-t="tS">📢 التوقيف والإعلان</button><button data-t="tP">الحاسبة والتحديث</button><button data-t="tC">🏆 التحدي</button><button data-t="tM">💬 الرسائل <span id="mbd" class="hide" style="background:#e74c3c;color:#fff;border-radius:9px;padding:0 6px;font-size:11px"></span></button><button data-t="tF">🎁 الفترة المجانية</button><button data-t="tX" style="grid-column:span 2;font-size:15px;padding:12px">📊 الإحصائيات</button><button data-t="tR" style="grid-column:span 2;font-size:15px;padding:12px">🗓 البرنامج والمعدل</button></div>
+  <div class="tabs"><button data-t="tU" class="on" style="grid-column:1/-1;font-size:16px;padding:12px">👥 قائمة التلاميذ</button><button data-t="tW">⏳ الطلبات <span id="wbd" class="hide" style="background:#1f6fd1;color:#fff;border-radius:9px;padding:0 6px;font-size:11px"></span></button><button data-t="tA">إضافة تلميذ</button><button data-t="tB">مجموعة</button><button data-t="tS">📢 التوقيف والإعلان</button><button data-t="tP">الحاسبة والتحديث</button><button data-t="tC">🏆 التحدي</button><button data-t="tM">💬 الرسائل <span id="mbd" class="hide" style="background:#e74c3c;color:#fff;border-radius:9px;padding:0 6px;font-size:11px"></span></button><button data-t="tF">🎁 الفترة المجانية</button><button data-t="tX" style="grid-column:span 2;font-size:15px;padding:12px">📊 الإحصائيات</button><button data-t="tR" style="grid-column:span 2;font-size:15px;padding:12px">⚙️ الإعدادات</button></div>
 
   <div id="tU" class="card tab">
     <div id="pndb" class="hide" hidden style="background:#e8f0fe;color:#1f4e9c;border-radius:12px;padding:10px;margin-bottom:10px;font-weight:700;cursor:pointer"></div>
@@ -325,8 +326,6 @@ window.uiPrompt=function(m,d){return ask(m,d,'p');};window.uiConfirm=function(m)
       <div class="wh4"><h2 style="margin:0">📱 طلبات هاتف مكرر</h2><span id="dvrc" class="wc4">0</span></div>
       <div style="color:var(--m);font-size:13px;margin:4px 0 8px">حساب جديد دخل من هاتف عليه حساب آخر (أندرويد). يبقى مبلوكي حتى توافق.</div>
       <div id="dvrl"></div><div class="msg" id="dvrm"></div>
-      <button class="btn s" id="dvscan" style="width:100%;margin-top:10px">🔍 فحص الحسابات على نفس الهاتف (كل التلاميذ)</button>
-      <div id="dvsl"></div>
     </div>
     <div class="card rg4">
       <div class="rgh"><div><b>📲 التسجيل من التطبيق</b><small id="rgst">…</small></div>
@@ -352,6 +351,10 @@ window.uiPrompt=function(m,d){return ask(m,d,'p');};window.uiConfirm=function(m)
         <div class="bts"><button class="btn g" id="rfsv">حفظ</button></div>
       </details>
       <div class="msg" id="rfm"></div>
+    </div>
+    <div class="card">
+      <button class="btn s" id="dvscan" style="width:100%">🔍 فحص الإحالات من نفس الهاتف</button>
+      <div id="dvsl"></div><div class="msg" id="dvsm"></div>
     </div>
   </div>
 
@@ -553,7 +556,7 @@ async function upd(u,data,msg){data.mt=SV();await db.collection('users').doc(u.i
 function devHtml(u){const ss=SS[u.id];if(!ss||!ss.dev)return '<div id="dv"><h3>📱 الجهاز</h3><div style="color:#7a6f6a">لم يدخل التلميذ بعد.</div></div>';
   const n=(ss.devs||[]).length;
   const wn=ss.blocked||(ss.tries&&!ss.allowNew);
-  return '<div id="dv"><button class="sb big d" data-open="dvb" style="width:100%;margin-top:10px">📱 الجهاز'+(ss.blocked?' ⛔':wn?' ⚠️':'')+'</button><div id="dvb" class="hide"><div class="cred">الجهاز الحالي: <b>'+esc(ss.dev)+'</b><br>آخر دخول: '+(ss.at?dmyhm(ss.at.toDate()):'—')+
+  return '<div id="dv"><button class="sb big d" data-open="dvb" style="width:100%;margin-top:10px">📱 الجهاز'+(ss.blocked?' ⛔':wn?' ⚠️':'')+'</button><div id="dvb" class="hide"><div class="cred">الجهاز الحالي: <b>'+esc(ss.dev)+'</b><br>🆔 Android ID: '+(ss.did?'<span class="dvid">'+esc(ss.did)+'</span>'+(()=>{const o=Object.keys(SS).filter(k=>k!==u.id&&SS[k]&&SS[k].did===ss.did).map(k=>{const z=users.find(x=>x.id===k);return z?esc(z.name||z.u):k;});return o.length?'<br><span style="color:#b83a3a;font-weight:800">⚠️ نفس الهاتف عند: '+o.join('، ')+'</span>':'';})():'— (آيفون أو نسخة قديمة)')+'<br>آخر دخول: '+(ss.at?dmyhm(ss.at.toDate()):'—')+
    (n>1?'<br><span style="color:#b83a3a;font-weight:800">⚠️ استُعمل الحساب في '+n+' أجهزة ('+(ss.switches||0)+' تغيير):</span><br>'+ss.devs.map(esc).join('<br>'):'<br>جهاز واحد فقط ✔')+
    '<br>🔒 الحساب مربوط بـ: <b>'+esc(ss.lockDev||ss.dev)+'</b>'+(ss.lastOut?'<br>🚪 آخر خروج تلقائي: '+(ss.lastOutAt&&ss.lastOutAt.toDate?dmyhm(ss.lastOutAt.toDate())+' — ':'')+esc(ss.lastOut):'')+(ss.allowNew?'<br><span style="color:#2f8f5b;font-weight:800">✔ مسموح له بالدخول من هاتف جديد (في انتظار دخوله)</span>':'')+
    (ss.tries?'<br><span style="color:#b83a3a;font-weight:800">⚠️ محاولات دخول من هاتف آخر: '+ss.tries+(ss.lastTry?' (آخرها: '+esc(ss.lastTry)+')':'')+'</span>':'')+
@@ -565,7 +568,7 @@ function startOf(u){return u.start?u.start.toDate():(u.created&&u.created.toDate
 // k: t3/t7 trial from the trial start (a new trial starts today) · m1/m3/m6 "make it" from the subscription start (correction) · sy end of school year · r… renewal after the current end
 // trial counted from the first trial day (kept in tst even if the account was switched to a subscription by mistake)
 function trialDate(u,k){const b=u.tst?u.tst.toDate():(u.trial?startOf(u):(u.created&&u.created.toDate?u.created.toDate():now()));const d=addDur(b,k);return d>now()?{d,b}:{d:addDur(now(),k),b:now()};}
-function subDate(u,k){if(k==='sy')return syEnd();if(k[0]==='x'){const e=u.exp&&u.exp.toDate()>now()?u.exp.toDate():now();return addDur(e,'d'+k.slice(1));}if(k[0]==='t')return trialDate(u,k).d;
+function subDate(u,k){if(k==='sy')return syEnd();if(k==='tf')return regEnd();if(k[0]==='x'){const e=u.exp&&u.exp.toDate()>now()?u.exp.toDate():now();return addDur(e,'d'+k.slice(1));}if(k[0]==='t')return trialDate(u,k).d;
   if(k[0]==='r'){const e=u.exp&&u.exp.toDate()>now()?u.exp.toDate():now();return addDur(e,k.slice(1));}
   if(isSub(u)){const d=addDur(startOf(u),k);return d>now()?d:addDur(now(),k);}return addDur(trEnd(u),k);}
 function trEnd(u){return u.trial&&u.active&&u.exp&&u.exp.toDate()>now()?u.exp.toDate():now();}
@@ -616,7 +619,7 @@ function subHtml(u){const t=now(),e=u.exp?u.exp.toDate():null,dl=e?Math.max(0,Ma
   return '<div class="sst '+cls+'">'+tt+'<small>'+sub+'</small></div>'+
     '<div class="sg" style="margin-bottom:8px"><button class="sb big" data-open="spe"'+(sub1||tr1?'':' style="grid-column:1/-1"')+'>✏️ '+(sub1?'تعديل الاشتراك':'تفعيل / تجربة')+'</button>'+(sub1?'<button class="sb big bl" data-open="spr">🔁 تجديد</button>':tr1?'<button class="sb big bl" data-open="spr">🔁 تجديد</button>':'')+'</div>'+
     '<div id="spe" class="hide"><div class="sg">'+
-    B('t3','🎁','تجربة 3 أيام','y')+B('t7','🎁','تجربة أسبوع','y')+B('m1','✅','شهر','gr')+B('m3','✅','3 أشهر','gr')+B('m6','✅','6 أشهر','gr')+B('sy','✅',syL(),'gr')+
+    (regOk()?B('tf','🎁','مجانية حتى '+dmy(regEnd()),'y'):B('t3','🎁','تجربة 3 أيام','y')+B('t7','🎁','تجربة أسبوع','y'))+B('m1','✅','شهر','gr')+B('m3','✅','3 أشهر','gr')+B('m6','✅','6 أشهر','gr')+B('sy','✅',syL(),'gr')+
     '<button class="sb d" id="dk">📅 تاريخ آخر<small>اختر بنفسك</small></button></div>'+
     '<div id="dkw" class="hide"><div class="row"><input type="date" id="ed"><button class="btn g" id="eds" style="margin-top:0">✅ حفظ كاشتراك</button><button class="btn" id="edt" style="margin-top:0;background:#d9a400">🎁 حفظ كتجربة</button></div></div></div>'+
     (tr1?'<div id="spr" class="hide"><div class="sg">'+B('x3','🎁','تجربة 3 أيام','y')+B('x7','🎁','تجربة أسبوع','y')+'</div></div>':'')+(sub1?'<div id="spr" class="hide"><div class="sg">'+B('rm1','🔁','تجديد شهر','bl')+B('rm3','🔁','تجديد 3 أشهر','bl')+B('rm6','🔁','تجديد 6 أشهر','bl')+B('sy','🔁',syL(),'bl')+'</div></div>':'');}
@@ -654,7 +657,7 @@ function openU(id,msg){
     try{await upd(u,{tel:t},t?'✔ حُفظ الرقم':'✔ حُذف الرقم');if(t)await phSave(t,{n:u.name||u.u,u:u.u,t:!!(u.trial||u.tst),d:u.created&&u.created.toDate?u.created.toDate().getTime():Date.now()});if(H.length){const b=document.createElement('div');b.innerHTML=telHtml(t,u.id);$('sh').insertBefore(b,$('sh').children[2]);telBind(b);}}catch(e){$('shm').textContent='خطأ: '+(e.code||e.message);}};
   $('sh2').onclick=()=>share(credText(u));
   $('sh').querySelectorAll('[data-k]').forEach(b=>b.onclick=async()=>{const k=b.dataset.k,d=subDate(u,k),tr=k[0]==='t'||k[0]==='x',was=isSub(u);
-    const ch={exp:TS.fromDate(d),active:true,trial:tr};if(k[0]==='t'){const t=trialDate(u,k);ch.tst=TS.fromDate(t.b);}
+    const ch={exp:TS.fromDate(d),active:true,trial:tr};if(k[0]==='t'){const t=k==='tf'?{b:now()}:trialDate(u,k);ch.tst=TS.fromDate(t.b);}
     if(!tr&&(!was||(k[0]==='m'&&addDur(startOf(u),k)<=now())))ch.start=TS.fromDate(u.trial?trEnd(u):now());
     await upd(u,ch,k[0]==='x'?'✔ جُدّدت التجربة حتى '+dmy(d):tr?'✔ صار تجريبياً حتى '+dmy(d):k[0]==='r'?'✔ جُدّد حتى '+dmy(d):'✔ صار مشتركاً حتى '+dmy(d));});
   $('dk').onclick=()=>$('dkw').classList.toggle('hide');
@@ -836,12 +839,13 @@ setInterval(()=>{try{if(document.activeElement!==$('gmon'))gmSt();}catch(_){}},3
  $('dvrl').addEventListener('click',async e=>{const a=e.target.closest('[data-dvok],[data-dvno]');if(!a)return;const id=a.dataset.dvok||a.dataset.dvno,r=DRQ.find(x=>x.id===id);if(!r)return;a.disabled=true;
   try{const F=firebase.firestore.FieldValue;await db.collection('devs').doc(r.did).set(a.dataset.dvok?{ok:F.arrayUnion(id)}:{no:F.arrayUnion(id)},{merge:true});await db.collection('devreq').doc(id).delete();say('dvrm',1,a.dataset.dvok?'✔ وافقت — يتفتحلو التطبيق وحدو':'✔ رفضت — يبقى مبلوكي');}catch(er){a.disabled=false;say('dvrm',0,'خطأ: '+(er.code||er.message));}});
  let DIG=null;try{DIG=new Set(JSON.parse(localStorage.getItem('adm_dvig')||'[]'));}catch(_){DIG=new Set();}
- $('dvscan').onclick=async()=>{const o=$('dvsl');o.innerHTML='⏳ جاري الفحص…';try{const q=await db.collection('sessions').get();const M={};
+ $('dvscan').onclick=async()=>{const o=$('dvsl');if(o.innerHTML.trim()){o.innerHTML='';$('dvsm').textContent='';$('dvscan').textContent='🔍 فحص الإحالات من نفس الهاتف';return;}$('dvscan').textContent='✖ إخفاء نتائج الفحص';o.innerHTML='⏳ جاري الفحص…';try{const q=await db.collection('sessions').get();const M={};
   q.docs.forEach(d=>{const x=d.data();const k=String(x.did||'');if(k.length<6||/iPhone|iPad|متصفح|حاسوب/.test(x.dev||''))return;(M[k]=M[k]||[]).push({id:d.id,dev:x.dev||'',bl:!!x.blocked});});
-  const G2=Object.entries(M).filter(([k,v])=>v.length>1&&!DIG.has(k));
-  o.innerHTML='<div style="color:var(--m);font-size:12.5px;margin:6px 0">فحصت '+q.size+' حساب ('+q.size+' قراية) — '+G2.length+' هاتف عليه أكثر من حساب.</div>'+(G2.length?G2.map(([k,v])=>'<div class="thr rfc" style="display:block"><div style="font-size:12.5px;color:var(--m)">📱 '+esc(v[0].dev)+'</div>'+v.map(x=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid #f0ebe8"><span><b>'+esc(uName(x.id))+'</b> <small style="color:var(--m)">'+esc(uTel(x.id))+'</small></span><button class="btn '+(x.bl?'g':'s')+'" style="width:auto;padding:6px 12px" data-dvbl="'+x.id+'" data-on="'+(x.bl?0:1)+'">'+(x.bl?'✔ رفع الإيقاف':'⛔ إيقاف')+'</button><button class="btn s" style="width:auto;padding:6px 10px" data-dvwk="'+x.id+'">➖ أسبوع</button></div>').join('')+'<button class="btn s" style="width:100%;margin-top:6px" data-dvig="'+esc(k)+'">✔ عاديين (خاوة…) — ما تورّيهمش</button></div>').join(''):'<div style="color:#1e7a46;font-weight:700">✔ ما كاين حتى هاتف مكرر.</div>');}catch(er){o.innerHTML='⚠️ '+esc(er.code||er.message);}};
- $('dvsl').addEventListener('click',async e=>{const wk=e.target.closest('[data-dvwk]');if(wk){const u=(users||[]).find(z=>z.id===wk.dataset.dvwk);if(!u||!u.exp||!u.exp.toDate){say('dvrm',0,'ما عندوش تاريخ اشتراك.');return;}
-  const ne=new Date(u.exp.toDate().getTime()-7*864e5);if(!confirm('نقص أسبوع من '+(u.name||'')+'؟\nالاشتراك يولّي ينتهي في '+dmy(ne)))return;wk.disabled=true;
+  const UU=id=>users.find(z=>z.id===id)||{};const refRel=v=>{const R=[];v.forEach(a=>{const A=UU(a.id);v.forEach(b=>{if(a.id===b.id)return;const B=UU(b.id);if(A.refBy===b.id||(A.ref&&ntel(A.ref)&&ntel(A.ref)===ntel(B.tel)))R.push([a.id,b.id]);});});return R;};
+  const G2=Object.entries(M).map(([k,v])=>[k,v,refRel(v)]).filter(([k,v,r])=>v.length>1&&r.length&&!DIG.has(k));
+  o.innerHTML='<div style="color:var(--m);font-size:12.5px;margin:6px 0">فحصت '+q.size+' حساب ('+q.size+' قراية) — '+G2.length+' هاتف فيه إحالة لصاحب نفس الهاتف.</div>'+(G2.length?G2.map(([k,v,r])=>'<div class="thr rfc" style="display:block"><div style="font-size:12.5px;color:var(--m)">📱 '+esc(v[0].dev)+' · 🆔 <span class="dvid">'+esc(k)+'</span></div>'+r.map(([a,b])=>'<div style="font-size:13px;color:#b83a3a;font-weight:700">🤝 '+esc(uName(a))+' كتب رقم '+esc(uName(b))+(UU(a).refOk?' — ✔ تقبّلت (+أسبوع لـ '+esc(uName(b))+')':' — ما تقبّلتش')+'</div>').join('')+v.map(x=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid #f0ebe8"><span><b>'+esc(uName(x.id))+'</b> <small style="color:var(--m)">'+esc(uTel(x.id))+'</small></span><button class="btn '+(x.bl?'g':'s')+'" style="width:auto;padding:6px 12px" data-dvbl="'+x.id+'" data-on="'+(x.bl?0:1)+'">'+(x.bl?'✔ رفع الإيقاف':'⛔ إيقاف')+'</button><button class="btn s" style="width:auto;padding:6px 10px" data-dvwk="'+x.id+'">➖ أسبوع</button></div>').join('')+'<button class="btn s" style="width:100%;margin-top:6px" data-dvig="'+esc(k)+'">✔ عاديين (خاوة…) — ما تورّيهمش</button></div>').join(''):'<div style="color:#1e7a46;font-weight:700">✔ ما كاين حتى إحالة من نفس الهاتف.</div>');}catch(er){o.innerHTML='⚠️ '+esc(er.code||er.message);}};
+ $('dvsl').addEventListener('click',async e=>{const wk=e.target.closest('[data-dvwk]');if(wk){const u=(users||[]).find(z=>z.id===wk.dataset.dvwk);if(!u||!u.exp||!u.exp.toDate){say('dvsm',0,'ما عندوش تاريخ اشتراك.');return;}
+  const ne=new Date(u.exp.toDate().getTime()-7*864e5);if(!(await uiConfirm('نقص أسبوع من '+(u.name||'')+'؟\nالاشتراك يولّي ينتهي في '+dmy(ne))))return;wk.disabled=true;
   try{const T=firebase.firestore.Timestamp.fromDate(ne);await db.collection('users').doc(u.id).update({exp:T});u.exp=T;wk.textContent='✔ −أسبوع ('+dmy(ne)+')';say('dvrm',1,'✔ نقصت أسبوع من '+(u.name||''));}catch(er){wk.disabled=false;say('dvrm',0,'خطأ: '+(er.code||er.message));}return;}const b=e.target.closest('[data-dvbl]');if(b){b.disabled=true;const on=b.dataset.on==='1';try{await db.collection('sessions').doc(b.dataset.dvbl).set({blocked:on,tries:0},{merge:true});b.dataset.on=on?'0':'1';b.className='btn '+(on?'g':'s');b.textContent=on?'✔ رفع الإيقاف':'⛔ إيقاف';}catch(er){say('dvrm',0,'خطأ: '+(er.code||er.message));}b.disabled=false;return;}
   const g=e.target.closest('[data-dvig]');if(g){DIG.add(g.dataset.dvig);try{localStorage.setItem('adm_dvig',JSON.stringify([...DIG]));}catch(_){}g.closest('.thr').remove();}});
 }
@@ -855,9 +859,10 @@ setInterval(()=>{try{if(document.activeElement!==$('gmon'))gmSt();}catch(_){}},3
 
 
 /* 📅 «حتى بكالوريا المحاسبة» = تاريخ العد التنازلي + 🎁 «مجانية حتى» في قائمة المدة كي تكون الفترة المجانية مفتوحة */
-{const duFill=()=>{try{const o=$('syo');if(o)o.textContent=syL();const sel=$('du');if(!sel)return;const og=sel.querySelector('optgroup');if(!og)return;const op=regOk(),key=op?'f'+dmy(regEnd()):'t';if(og.dataset.k===key)return;og.dataset.k=key;
+{const duFill=()=>{try{const o=$('syo');if(o)o.textContent=syL();const sel=$('du');if(!sel)return;const og=sel.querySelector('optgroup');if(!og)return;const op=regOk(),key=op?'f'+dmy(regEnd()):'t';if(og.dataset.fk===key)return;og.dataset.fk=key;
   if(op){og.innerHTML='<option value="tf">🎁 مجانية حتى '+dmy(regEnd())+'</option>';if(sel.dataset.touched!=='1')sel.value='tf';}
-  else{og.innerHTML='<option value="t1">تجربة يوم واحد</option><option value="t3">تجربة 3 أيام</option><option value="t7">تجربة أسبوع</option>';if(sel.value==='tf'||!sel.value)sel.value='sy';}}catch(_){}};
+  else{og.innerHTML='<option value="t1">تجربة يوم واحد</option><option value="t3">تجربة 3 أيام</option><option value="t7">تجربة أسبوع</option>';if(sel.value==='tf'||!sel.value)sel.value='sy';}
+  const bd=$('bdu');if(bd){bd.innerHTML=sel.innerHTML.replace(/ selected(="")?/g,'').replace(/<option value="dt"[^>]*>[^<]*<\/option>/,'');bd.value=op?'tf':'t3';}}catch(_){}};
  $('du').addEventListener('change',()=>{$('du').dataset.touched='1';});setTimeout(duFill,1500);setInterval(duFill,4000);}
 
 // ⏳ BAC countdown (settings/global.bacOn / bacAt)
@@ -888,9 +893,9 @@ const ago=d=>{const m=Math.floor((Date.now()-d)/6e4);return m<60?'منذ '+Math.
 const fref=()=>db.collection('public').doc('ref');let RFC={on:false,max:4};
 const rfSt=()=>{$('rfon').checked=!!RFC.on;$('rfmx').value=RFC.max||4;{const p=RFC.ps==null?10:+RFC.ps;$('rfps0').checked=!p;$('rfps').disabled=!p;if(p)$('rfps').value=p;}$('rfst').textContent=RFC.on?'— ✅ مشغّلة (حتى '+(RFC.max||4)+' أسابيع)':'— مطفأة';$('rfst').style.color=RFC.on?'#1e7a3c':'#7a6f6a';};
 fref().get().then(d=>{if(d.exists)RFC=Object.assign({on:false,max:4},d.data());delete RFC.used;rfSt();refList();return db.collection('srv').doc('refu').get();}).then(d=>{if(d&&d.exists){RFC.used=(d.data().used||[]).map(String);refList();}}).catch(()=>rfSt());
-$('rfon').onchange=async()=>{const on=$('rfon').checked;try{await fref().set({on,max:+RFC.max||4},{merge:true});await gref().set({refOn:on},{merge:true});RFC.on=on;rfSt();say('rfm',1,on?'✔ شُغّلت الإحالة':'✔ أُطفئت الإحالة');}catch(e){$('rfon').checked=!on;say('rfm',0,'خطأ: '+(e.code||e.message));}};
+$('rfon').onchange=async()=>{const on=$('rfon').checked;try{await fref().set({on,max:+RFC.max||4},{merge:true});await gref().set({refOn:on},{merge:true});RFC.on=on;rfSt();say('rfm2',1,on?'✔ شُغّلت الإحالة':'✔ أُطفئت الإحالة');}catch(e){$('rfon').checked=!on;say('rfm2',0,'خطأ: '+(e.code||e.message));}};
 $('rfps0').onchange=()=>{$('rfps').disabled=$('rfps0').checked;};
-$('rfsv').onclick=async()=>{const m=Math.max(1,Math.min(52,Math.round(+$('rfmx').value||4))),ps=$('rfps0').checked?0:Math.max(3,Math.min(600,Math.round(+$('rfps').value||10)));try{await fref().set({on:!!RFC.on,max:m,ps},{merge:true});RFC.max=m;RFC.ps=ps;rfSt();refList();say('rfm',1,'✔ الحد: '+m+' أسابيع · التهنئة: '+(ps?ps+' ثانية':'حتى يغلقها التلميذ'));}catch(e){say('rfm',0,'خطأ: '+(e.code||e.message));}};
+$('rfsv').onclick=async()=>{const m=Math.max(1,Math.min(52,Math.round(+$('rfmx').value||4))),ps=$('rfps0').checked?0:Math.max(3,Math.min(600,Math.round(+$('rfps').value||10)));try{await fref().set({on:!!RFC.on,max:m,ps},{merge:true});RFC.max=m;RFC.ps=ps;rfSt();refList();say('rfm2',1,'✔ الحد: '+m+' أسابيع · التهنئة: '+(ps?ps+' ثانية':'حتى يغلقها التلميذ'));}catch(e){say('rfm2',0,'خطأ: '+(e.code||e.message));}};
 const wtel=t=>{t=ntel(t);return t.startsWith('0')?'213'+t.slice(1):t;};const ntel=t=>{t=String(t||'').replace(/[^0-9]/g,'');if(t.startsWith('213'))t='0'+t.slice(3);return t;};
 
 /* ---------- 📊 الإحصائيات: وثيقة واحدة لكل يوم (stats/YYYY-MM-DD)؛ الأيام الماضية تُحفظ في الهاتف فلا تُقرأ مرتين ---------- */
@@ -1029,6 +1034,81 @@ const upP=async(p,lab,needSrv)=>{const m=$('pm');m.className='msg';
     m.className='msg ok';m.textContent='✔ تم رفع '+lab+' لكل التلاميذ';info();
   }catch(e){m.className='msg err';m.textContent='خطأ: '+(e.code||e.message);}};
 $('up1').onclick=()=>upP(window.APP_PAYLOAD,'(الخادم)',1);$('up2').onclick=()=>upP(window.APP_PAYLOAD_OLD,'(القديمة)',0);
+/* ⚙️ الإعدادات: نجمع الإعدادات الزايدة في قسم واحد منظّم (الأزرار نفس الحجم) */
+{const GL=document.createElement('div');GL.id='gsl';const TR=$('tR');const old=[...TR.children];TR.prepend(GL);const grp=(id,t,sm)=>{const d=document.createElement('details');d.className='gs4';d.id=id;d.innerHTML='<summary><span>'+t+'</span><small id="'+id+'s">'+(sm||'')+'</small></summary><div class="gb"></div>';GL.appendChild(d);return d.querySelector('.gb');};
+ const card=el=>el?el.closest('.card'):null;const mv=(b,el)=>{if(el)b.appendChild(el);};
+ {const gR=grp('gsV','🗓 البرنامج والمعدل والعد التنازلي');old.forEach(x=>gR.appendChild(x));}
+ // 1) الإحالة
+ const g1=grp('gsR','🤝 الإحالة');const od=$('rfon')?$('rfon').closest('details'):null;
+ const c1=document.createElement('div');c1.className='card';c1.innerHTML='<h2 style="margin-top:0">⚙️ إعدادات الإحالة <small id="rfst2" style="font-weight:400;font-size:13px"></small></h2>';g1.appendChild(c1);
+ if(od){[...od.children].filter(x=>x.tagName!=='SUMMARY').forEach(x=>c1.appendChild(x));const st=od.querySelector('#rfst');if(st)$('rfst2').appendChild(st);od.remove();}
+ const c2=document.createElement('div');c2.className='card';c2.innerHTML='<h2 style="margin-top:0">⚡ القبول التلقائي للإحالة</h2>'+
+  '<div style="color:var(--m);font-size:13px">تتقبل الإحالة وحدها (يتزاد أسبوع للزميل) كي يتوفّرو الشروط. إذا ناقص شرط تبقى عندك في «الطلبات» تأكدها أنت. الآيفون دايماً يدوي. القبول يصير كي تكون الإدارة مفتوحة.</div>'+
+  '<div class="rg4" style="margin-top:10px"><div class="rgh"><div><b>تشغيل القبول التلقائي</b><small id="rfaus">—</small></div><label class="sw4"><input type="checkbox" id="rfau"><span></span></label></div></div>'+
+  '<label style="margin-top:10px">📅 أيام استعمال التطبيق المطلوبة عند التلميذ الجديد</label><input id="rfad" type="number" min="1" max="14" value="2">'+
+  '<label class="ck4"><input type="checkbox" id="rfdv" checked> 📱 لازم هاتف أندرويد مختلف على هاتف الزميل (Android ID)</label>'+'<label class="ck4"><input type="checkbox" id="rfdm" checked> 📩 رسالة «نفس الهاتف» تروح وحدها للتلميذ اللي سجّل من هاتف زميلو</label>'+
+  '<div class="bts"><button class="btn g" id="rfasv">حفظ</button></div>';g1.appendChild(c2);
+ const m2=document.createElement('div');m2.className='msg';m2.id='rfm2';g1.appendChild(m2);
+ // 2) الاشتراك والدفع  3) التواصل  4) تحفيظ  5) اختبر معلوماتك
+ mv(grp('gsP','💳 الاشتراك والدفع'),card($('pyw')));
+ mv(grp('gsC','📞 التواصل في شاشة الدخول'),card($('cph')));
+ mv(grp('gsT','🎮 قسم «تحفيظ»'),card($('gmon')));
+ mv(grp('gsE','✍️ اختبر معلوماتك — الانتظار'),card($('tcsv')));
+ const auSt=()=>{$('rfau').checked=!!RFC.auto;$('rfad').value=+RFC.ad||2;$('rfdv').checked=RFC.dv!==false;$('rfdm').checked=RFC.dvm!==false;$('rfaus').textContent=RFC.auto?'✅ مشغّل — '+(+RFC.ad||2)+' أيام استعمال':'مطفأ';
+  $('gsRs').textContent=(RFC.on?'مشغّلة':'مطفأة')+(RFC.on&&RFC.auto?' · ⚡ تلقائي':'');};
+ setTimeout(auSt,2500);setInterval(()=>{try{if(document.activeElement!==$('rfad'))auSt();}catch(_){}},6000);
+ const auSave=async()=>{const au=$('rfau').checked,ad=Math.max(1,Math.min(14,Math.round(+$('rfad').value||2))),dv=$('rfdv').checked,dvm=$('rfdm').checked;
+  try{await fref().set({auto:au,ad,dv,dvm},{merge:true});Object.assign(RFC,{auto:au,ad,dv,dvm});if(dvm)setTimeout(refDvNotify,800);auSt();say('rfm2',1,au?'✔ القبول التلقائي مشغّل ('+ad+' أيام استعمال)':'✔ القبول التلقائي مطفأ');if(au)setTimeout(refAuto,500);}catch(e){say('rfm2',0,'خطأ: '+(e.code||e.message));}};
+ $('rfau').onchange=auSave;$('rfdm').onchange=auSave;$('rfasv').onclick=auSave;}
+
+/* ⚡ القبول التلقائي للإحالة — يخدم في الإدارة (التلميذ ما يقدرش يزيد أيام لغيرو) */
+let RAW={},RAR=false;
+const sDid=id=>{const x=SS[id]||{};return {did:String(x.did||''),dev:String(x.dev||'')};};
+async function refApprove(u,R){const base=Math.max(R.exp&&R.exp.toMillis?R.exp.toMillis():0,Date.now()),ex=TS.fromMillis(base+7*864e5),n=(+R.refN||0)+1,at=Date.now();
+ const b=db.batch();b.update(db.collection('users').doc(R.id),{exp:ex,refN:n,mt:SV()});b.update(db.collection('users').doc(u.id),{refOk:true,refBy:R.id,refAuto:at,mt:SV()});await b.commit();
+ try{const t=ntel(u.tel);if(t){await db.collection('srv').doc('refu').set({used:firebase.firestore.FieldValue.arrayUnion(t)},{merge:true});RFC.used=[...(RFC.used||[]),t];}}catch(_){}
+ Object.assign(R,{exp:ex,refN:n});Object.assign(u,{refOk:true,refBy:R.id,refAuto:at});saveCache();render();
+ try{await db.collection('threads').doc(R.id).set({pop:{id:Date.now(),nm:u.name||u.u||'',ex:dmy(ex.toDate()),n:n,d:RFC.ps==null?10:+RFC.ps}},{merge:true});}catch(_){}}
+async function refAuto(){if(RAR||!RFC.on||!RFC.auto||!users||!users.length)return;RAR=true;let did1=0;try{
+ const mx=+RFC.max||4,need=Math.max(1,+RFC.ad||2);const L=users.filter(u=>u.ref&&!u.refOk&&!u.refNo&&!u.refReq);RAW={};if(!L.length)return;let D=null;
+ for(const u of L){const R=users.find(x=>x.id!==u.id&&ntel(x.tel)===ntel(u.ref));const dup=users.filter(x=>ntel(x.tel)&&ntel(x.tel)===ntel(u.tel)).length>1;
+  if(!R||dup||(RFC.used||[]).includes(ntel(u.tel))||state(u)!=='a'||(+R.refN||0)>=mx)continue;
+  const A=sDid(u.id);if(A.did.length<6||/iPhone|iPad|متصفح|حاسوب/.test(A.dev)){RAW[u.id]=A.dev?'📱 آيفون/متصفح — أكّدها أنت':'⏳ ما دخلش من هاتفو بعد';continue;}
+  if(RFC.dv!==false){const B=sDid(R.id);if(B.did&&B.did===A.did){RAW[u.id]='⛔ نفس هاتف الزميل (🆔 '+A.did+') — ما تتقبلش وحدها';continue;}
+   const sh=Object.keys(SS).filter(k=>k!==u.id&&SS[k]&&String(SS[k].did||'')===A.did);if(sh.length){RAW[u.id]='⛔ هاتفو عليه حساب آخر ('+sh.map(k=>{const z=users.find(x=>x.id===k);return z?(z.name||z.u):k;}).join('، ')+') — أكّدها أنت';continue;}}
+  if(!D)D=(await stLoad(14)).D;const cnt=D.filter(([d,x])=>x&&((x.o&&x.o[u.id])||(x.u&&x.u[u.id]))).length;
+  if(cnt<need){RAW[u.id]='⏳ استعمل التطبيق '+cnt+'/'+need+' أيام — تتقبل وحدها كي يكمّل';continue;}
+  try{await refApprove(u,R);did1++;}catch(e){RAW[u.id]='خطأ: '+(e.code||e.message);}}
+ }catch(e){console.warn('refAuto',e&&e.message);}finally{RAR=false;try{refList();}catch(_){}if(did1)say('rfm',1,'⚡ تقبّلت '+did1+' إحالة وحدها');}}
+setTimeout(()=>{try{refAuto();}catch(_){}},9000);setInterval(()=>{try{refAuto();}catch(_){}},10*60000);
+async function refUndo(u){const R=users.find(x=>x.id===u.refBy);const F=firebase.firestore.FieldValue;const b=db.batch();let ex=null;
+ if(R){ex=TS.fromMillis((R.exp&&R.exp.toMillis?R.exp.toMillis():Date.now())-7*864e5);b.update(db.collection('users').doc(R.id),{exp:ex,refN:Math.max(0,(+R.refN||0)-1),mt:SV()});}
+ b.update(db.collection('users').doc(u.id),{refOk:F.delete(),refBy:F.delete(),refAuto:F.delete(),refNo:true,mt:SV()});await b.commit();
+ if(R)Object.assign(R,{exp:ex,refN:Math.max(0,(+R.refN||0)-1)});delete u.refOk;delete u.refBy;delete u.refAuto;u.refNo=true;saveCache();render();}
+{const _rl=refList;refList=function(){_rl.apply(this,arguments);try{
+ Object.keys(RAW).forEach(id=>{if(!RAW[id])return;const b=document.querySelector('[data-rfok="'+id+'"]');if(!b)return;const c=b.closest('.thr');if(!c||c.querySelector('.rfaw'))return;const d=document.createElement('div');d.className='rfaw';d.style.cssText='font-size:13px;font-weight:700;color:#8a5a00;background:#fff6e0;border-radius:8px;padding:4px 8px;margin-top:6px';d.textContent='⚡ '+RAW[id];b.closest('.bts').before(d);});
+ document.querySelectorAll('[data-rfok]').forEach(b=>{const c=b.closest('.thr');if(!c||c.querySelector('.rfdid'))return;const u=users.find(x=>x.id===b.dataset.rfok);if(!u)return;const R=users.find(x=>x.id!==u.id&&ntel(x.tel)===ntel(u.ref));const A=sDid(u.id),B=R?sDid(R.id):{did:''};
+  const d=document.createElement('div');d.className='rfdid';d.style.cssText='font-size:12px;color:var(--m);margin-top:4px';d.innerHTML='🆔 الجديد: '+(A.did?'<span class="dvid">'+esc(A.did)+'</span>':'—')+' · الزميل: '+(B.did?'<span class="dvid">'+esc(B.did)+'</span>':'—')+(A.did&&A.did===B.did?' <b style="color:#b83a3a">⛔ نفس الهاتف</b>':'');b.closest('.bts').before(d);});
+ let w=$('rfal');if(!w){w=document.createElement('details');w.id='rfal';w.style.cssText='margin-top:10px;border-top:1px solid #eee;padding-top:10px';$('rfl').after(w);}
+ const T=users.filter(u=>u.refAuto&&u.refOk&&Date.now()-u.refAuto<30*864e5).sort((a,b)=>b.refAuto-a.refAuto);const op=w.open;
+ w.innerHTML='<summary style="cursor:pointer;font-weight:700">⚡ تقبّلت وحدها <span class="wc4" style="font-size:12px">'+T.length+'</span></summary>'+(T.length?T.map(u=>{const R=users.find(x=>x.id===u.refBy)||{};return '<div class="st4u" style="display:block"><b>'+esc(u.name||u.u)+'</b> ← جابو <b>'+esc(R.name||R.u||'?')+'</b><div style="font-size:12px;color:var(--m)">'+dmyhm(new Date(u.refAuto))+' · 🆔 '+esc(sDid(u.id).did||'—')+'</div><button class="btn s" style="width:auto;padding:6px 12px;margin-top:4px" data-rfun="'+u.id+'">↩ إلغاء (نقص الأسبوع ورفض)</button></div>';}).join(''):'<div style="color:var(--m);font-size:13px;margin-top:6px">ما كاين حتى وحدة.</div>');w.open=op;
+ }catch(_){}};}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-rfun]');if(!b)return;const u=users.find(x=>x.id===b.dataset.rfun);if(!u)return;const R=users.find(x=>x.id===u.refBy)||{};
+ if(!await uiConfirm('إلغاء إحالة '+(u.name||u.u)+'؟\nينقص أسبوع من '+(R.name||R.u||'الزميل')+' وتتسجّل الإحالة مرفوضة.'))return;b.disabled=true;
+ try{await refUndo(u);refList();say('rfm',1,'✔ أُلغيت — نقص أسبوع من '+(R.name||R.u||''));}catch(er){b.disabled=false;say('rfm',0,'خطأ: '+(er.code||er.message));}});
+
+/* 📩 إحالة من نفس هاتف الزميل: رسالة للتلميذ الجديد (مرة وحدة) */
+let RDN=false;
+async function refDvNotify(){if(RDN||!RFC.on||RFC.dvm===false||!users||!users.length)return;RDN=true;try{
+ const L=users.filter(u=>u.ref&&!u.refOk&&!u.refNo&&!u.refDvN);
+ for(const u of L){const R=users.find(x=>x.id!==u.id&&ntel(x.tel)===ntel(u.ref));if(!R)continue;const A=sDid(u.id),B=sDid(R.id);if(A.did.length<6||A.did!==B.did)continue;
+  const t='السلام عليكم '+(u.name||'')+' 👋\n⛔ الإحالة اللي كتبتها (رقم '+(R.name||'زميلك')+') ما تتحسبش، لأنك سجّلت من نفس هاتف زميلك.\nالإحالة تتحسب غير كي يسجّل زميل جديد من هاتفو هو.';
+  try{const r=db.collection('threads').doc(u.id);await r.collection('m').add({from:'t',text:t,at:SV()});await r.set({name:u.name||u.u||'',last:'الأستاذ: '+t.slice(0,100),at:SV(),unS:true,unT:false},{merge:true});
+   await db.collection('users').doc(u.id).update({refDvN:Date.now(),mt:SV()});u.refDvN=Date.now();}catch(e){console.warn('refDvNotify',e&&e.message);}}
+ }finally{RDN=false;try{refList();}catch(_){}}}
+setTimeout(()=>{try{refDvNotify();}catch(_){}},11000);setInterval(()=>{try{refDvNotify();}catch(_){}},10*60000);
+{const _rl2=refList;refList=function(){_rl2.apply(this,arguments);try{document.querySelectorAll('[data-rfok]').forEach(b=>{const u=users.find(x=>x.id===b.dataset.rfok);if(!u||!u.refDvN)return;const c=b.closest('.thr');if(!c||c.querySelector('.rfdn'))return;const d=document.createElement('div');d.className='rfdn';d.style.cssText='font-size:12.5px;font-weight:700;color:#1f6fd1;margin-top:4px';d.textContent='📩 وصلتو رسالة «نفس الهاتف» ('+dmyhm(new Date(u.refDvN))+')';b.closest('.bts').before(d);});}catch(_){}};}
+
 })();
 });
 </script>
@@ -1176,5 +1256,5 @@ $('mds4').onclick=async()=>{const t=$('mdx4').value.trim();if(!t){say('mdm4',0,'
 <div id="mdl4" class="hide" style="position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center"><div style="background:#fff;width:100%;max-width:600px;border-radius:20px 20px 0 0;padding:16px">
 <h2 style="margin:0 0 6px">✉️ رسالة إلى <span id="mdt4"></span></h2><textarea id="mdx4" rows="5" placeholder="اكتب رسالتك هنا" style="width:100%;box-sizing:border-box"></textarea>
 <div class="bts"><button class="btn g" id="mds4">إرسال</button><button class="btn s" id="mdc4">إلغاء</button></div><div class="msg" id="mdm4"></div></div></div>
-<div style="position:fixed;bottom:2px;left:4px;font-size:9px;opacity:.4">v3.69</div></body>
+<div style="position:fixed;bottom:2px;left:4px;font-size:9px;opacity:.4">v3.74</div></body>
 </html>
