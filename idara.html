@@ -1067,6 +1067,7 @@ $('up1').onclick=()=>upP(window.APP_PAYLOAD,'(الخادم)',1);$('up2').onclick
  mv(grp('gsC','📞 التواصل في شاشة الدخول'),card($('cph')));
  mv(grp('gsT','🎮 قسم «تحفيظ»'),card($('gmon')));
  mv(grp('gsE','✍️ اختبر معلوماتك — الانتظار'),card($('tcsv')));
+ mv(grp('gsN','🔔 الإشعارات في هواتف التلاميذ'),card($('ntS')));
  const auSt=()=>{$('rfau').checked=!!RFC.auto;$('rfad').value=+RFC.ad||2;$('rfdv').checked=RFC.dv!==false;$('rfdm').checked=RFC.dvm!==false;$('rfaus').textContent=RFC.auto?'✅ مشغّل — '+(+RFC.ad||2)+' أيام استعمال':'مطفأ';
   $('gsRs').textContent=(RFC.on?'مشغّلة':'مطفأة')+(RFC.on&&RFC.auto?' · ⚡ تلقائي':'');};
  setTimeout(auSt,2500);setInterval(()=>{try{if(document.activeElement!==$('rfad'))auSt();}catch(_){}},6000);
@@ -1269,5 +1270,5 @@ $('mds4').onclick=async()=>{const t=$('mdx4').value.trim();if(!t){say('mdm4',0,'
 <div id="mdl4" class="hide" style="position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center"><div style="background:#fff;width:100%;max-width:600px;border-radius:20px 20px 0 0;padding:16px">
 <h2 style="margin:0 0 6px">✉️ رسالة إلى <span id="mdt4"></span></h2><textarea id="mdx4" rows="5" placeholder="اكتب رسالتك هنا" style="width:100%;box-sizing:border-box"></textarea>
 <div class="bts"><button class="btn g" id="mds4">إرسال</button><button class="btn s" id="mdc4">إلغاء</button></div><div class="msg" id="mdm4"></div></div></div>
-<div style="position:fixed;bottom:2px;left:4px;font-size:9px;opacity:.4">v3.75</div></body>
+<div style="position:fixed;bottom:2px;left:4px;font-size:9px;opacity:.4">v3.76</div></body>
 </html>
