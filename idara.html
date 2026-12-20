@@ -175,7 +175,7 @@ window.uiPrompt=function(m,d){return ask(m,d,'p');};window.uiConfirm=function(m)
     <select id="du">
       <optgroup label="🎁 فترة تجريبية"><option value="t1">تجربة يوم واحد</option><option value="t3">تجربة 3 أيام</option><option value="t7">تجربة أسبوع</option></optgroup><optgroup label="اشتراك"><option value="d7">أسبوع واحد</option><option value="d14">أسبوعان</option>
       <option value="m1">شهر واحد</option><option value="m3">3 أشهر</option><option value="m6">6 أشهر</option>
-      <option value="sy" selected id="syo">حتى البكالوريا (10-06)</option><option value="m12">سنة كاملة</option>
+      <option value="sy" selected id="syo">حتى بكالوريا المحاسبة</option><option value="m12">سنة كاملة</option>
       <option value="dt">تاريخ أختاره بنفسي</option></optgroup>
     </select>
     <div id="duw" class="hide"><label>تاريخ انتهاء الاشتراك</label><input id="dud" type="date"></div>
@@ -317,12 +317,6 @@ window.uiPrompt=function(m,d){return ask(m,d,'p');};window.uiConfirm=function(m)
       <div class="bts"><button class="btn s" id="fallb">🎁 تطبيق على التلاميذ</button></div>
       <div class="msg" id="fallm"></div>
       <div id="fall4"></div>
-      <hr style="border:0;border-top:1px solid #eee;margin:14px 0">
-      <h2>📅 اشتراك «حتى البكالوريا»</h2>
-      <div style="color:var(--m);font-size:13.5px">التاريخ اللي ينتهي فيه اشتراك «حتى البكالوريا» (بلاصة 10-06 الثابت).</div>
-      <label>ينتهي في</label><input type="date" id="syd">
-      <div class="bts"><button class="btn g" id="sysv">حفظ التاريخ</button></div>
-      <div class="msg" id="sym"></div>
     </div>
   </div>
 
@@ -550,8 +544,8 @@ $('q').oninput=render;$('fl').onchange=render;$('so').onchange=render;
 function credText(u){return 'دليل التسوية — الأستاذ مسلم بلعالم\nالاسم: '+(u.name||'')+'\nاسم المستخدم: '+u.u+'\nكلمة المرور: '+(u.pw||'')+'\nصالح حتى: '+(u.exp?dmy(u.exp.toDate()):'—');}
 function copy(t,el){try{if(window.Android&&Android.copy){Android.copy(t);}else navigator.clipboard.writeText(t);el.textContent='✔ تم النسخ';setTimeout(()=>el.textContent='📋 نسخ المعلومات',1500);}catch(e){el.textContent='تعذر النسخ';}}
 function share(t){try{if(window.Android&&Android.share)Android.share(t);else if(navigator.share)navigator.share({text:t});}catch(e){}}
-function syL(){try{const d=syEnd();return 'حتى البكالوريا ('+String(d.getDate()).padStart(2,'0')+'-'+String(d.getMonth()+1).padStart(2,'0')+')';}catch(_){return 'حتى البكالوريا';}}
-function syEnd(){if(G&&+G.syEnd&&+G.syEnd>Date.now())return new Date(+G.syEnd);const n=now();let y=n.getFullYear();if(n.getMonth()>5||(n.getMonth()===5&&n.getDate()>10))y++;return new Date(y,5,10,23,59);}
+function syL(){try{const d=syEnd();return 'حتى بكالوريا المحاسبة ('+String(d.getDate()).padStart(2,'0')+'-'+String(d.getMonth()+1).padStart(2,'0')+')';}catch(_){return 'حتى بكالوريا المحاسبة';}}
+function syEnd(){if(G&&+G.bacAt&&+G.bacAt>Date.now()){const b=new Date(+G.bacAt);b.setHours(23,59,0,0);return b;}const n=now();let y=n.getFullYear();if(n.getMonth()>5||(n.getMonth()===5&&n.getDate()>10))y++;return new Date(y,5,10,23,59);}
 function addDur(base,k){const d=new Date(base);if(k[0]==='d'||k[0]==='t')d.setDate(d.getDate()+(+k.slice(1)));else if(k[0]==='m')d.setMonth(d.getMonth()+(+k.slice(1)));d.setHours(23,59,0,0);return d;}
 async function upd(u,data,msg){data.mt=SV();await db.collection('users').doc(u.id).update(data);data.mt=TS.fromDate(now());Object.assign(u,data);saveCache();render();openU(u.id,msg);}
 
@@ -695,7 +689,7 @@ function baseUser(nm){let ws=nm.trim().replace(/[^\u0600-\u06FFa-zA-Z0-9 ]/g,' '
   const u=(out.length>1?out[0]+'.'+out[out.length-1]:out[0]).replace(/[^a-z0-9.]/g,'');return u.length>=3?u:(u+'123').slice(0,4);}
 function uniqUser(nm,taken){const b=baseUser(nm)||'student';let u=b,i=2;while(users.some(x=>x.u===u)||(taken&&taken.has(u))){u=b+i;i++;}return u;}
 function mkPw(){const c='abcdefghjkmnpqrstuvwxyz23456789';let s='';for(let i=0;i<6;i++)s+=c[Math.floor(Math.random()*c.length)];return /\d/.test(s)?s:s.slice(0,5)+'7';}
-function expOf(k,dateV){if(k==='sy')return syEnd();if(k==='dt'){const p=(dateV||'').split('-');return p.length===3?new Date(+p[0],+p[1]-1,+p[2],23,59):null;}return addDur(now(),k);}
+function expOf(k,dateV){if(k==='sy')return syEnd();if(k==='tf')return regEnd();if(k==='dt'){const p=(dateV||'').split('-');return p.length===3?new Date(+p[0],+p[1]-1,+p[2],23,59):null;}return addDur(now(),k);}
 /* phone registry: remembers who already had a trial, even after deleting the account */
 let PH=null;
 function normTel(t){t=String(t||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^\d+]/g,'');if(t.startsWith('+213'))t='0'+t.slice(4);else if(t.startsWith('00213'))t='0'+t.slice(5);else if(t.startsWith('213')&&t.length===12)t='0'+t.slice(3);if(/^[567]\d{8}$/.test(t))t='0'+t;return t.replace(/\+/g,'');}
@@ -744,7 +738,7 @@ $('add').onclick=async()=>{
   if(!nm||!/^[a-z0-9._-]{3,}$/.test(un)){m.className='msg err';m.textContent='اكتب الاسم، واسم مستخدم بحروف لاتينية وأرقام (3 على الأقل).';return;}
   if(pw.length<6){m.className='msg err';m.textContent='كلمة المرور 6 أحرف على الأقل.';return;}
   const tel=normTel($('ntel').value);if(tel){await phLoad();const H=telHist(tel);if(k[0]==='t'&&H.some(o=>o.tr)&&!await uiConfirm('⚠️ هذا الرقم أخذ فترة تجريبية من قبل:\n'+H.filter(o=>o.tr).map(o=>o.n+' — '+(o.d?dmy(o.d):'')).join('\n')+'\n\nهل تريد إعطاءه تجربة أخرى؟'))return;}
-  let exp;if(k==='sy')exp=syEnd();else if(k==='dt'){const v=$('dud').value;if(!v){m.className='msg err';m.textContent='اختر تاريخ الانتهاء.';return;}const p=v.split('-');exp=new Date(+p[0],+p[1]-1,+p[2],23,59);}else exp=addDur(now(),k);
+  let exp;if(k==='sy')exp=syEnd();else if(k==='tf')exp=regEnd();else if(k==='dt'){const v=$('dud').value;if(!v){m.className='msg err';m.textContent='اختر تاريخ الانتهاء.';return;}const p=v.split('-');exp=new Date(+p[0],+p[1]-1,+p[2],23,59);}else exp=addDur(now(),k);
   m.textContent='جاري الإنشاء...';
   try{
     const cr=await sec.auth().createUserWithEmailAndPassword(un+'@'+USER_DOMAIN,pw);const uid=cr.user.uid;await sec.auth().signOut();
@@ -830,6 +824,42 @@ setInterval(()=>{try{if(document.activeElement!==$('gmon'))gmSt();}catch(_){}},3
   $('rvon1').onchange=()=>rvSave({rvP:$('rvon1').checked},$('rvon1').checked?'✔ برنامج المراجعة ظاهر للتلاميذ':'✔ أُخفي برنامج المراجعة');
   $('rvon2').onchange=()=>rvSave({rvC:$('rvon2').checked},$('rvon2').checked?'✔ معدل البكالوريا ظاهر للتلاميذ':'✔ أُخفي معدل البكالوريا');
   
+/* 📱 الهاتف المكرر: طلبات الموافقة (devreq) + فحص الحسابات على نفس الهاتف (sessions.did) */
+{const uName=id=>{const u=(users||[]).find(x=>x.id===id);return u?(u.name||u.u||id):'(حساب محذوف)';};
+ const uTel=id=>{const u=(users||[]).find(x=>x.id===id);return u&&u.tel?u.tel:'';};
+ let DRQ=[];
+ const drDraw=()=>{const L=$('dvrl');$('dvrc').textContent=DRQ.length;if(!L)return;
+  L.innerHTML=DRQ.length?DRQ.map(r=>'<div class="thr rfc" style="display:block"><b>'+esc(r.name||uName(r.id))+'</b> <small style="color:var(--m)">'+esc(uTel(r.id))+'</small><div style="font-size:13px;color:var(--m);margin:4px 0 8px">📱 نفس هاتف: <b>'+esc(uName(r.owner))+'</b> '+esc(uTel(r.owner))+'</div><div class="bts" style="margin:0"><button class="btn g" data-dvok="'+r.id+'">✔ نوافق</button><button class="btn s" data-dvno="'+r.id+'">✖ نرفض</button></div></div>').join(''):'<div style="color:var(--m);font-size:13.5px">لا توجد طلبات.</div>';
+  const b=document.querySelector('[data-t="tW"]');if(b)b.classList.toggle('alert',DRQ.length>0);};
+ let DRU=null;firebase.auth().onAuthStateChanged(u=>{if(DRU){DRU();DRU=null;}if(!u)return;setTimeout(()=>{DRU=db.collection('devreq').onSnapshot(q=>{DRQ=q.docs.map(d=>Object.assign({id:d.id},d.data()));drDraw();},()=>{});},1500);});
+ setInterval(drDraw,5000);
+ $('dvrl').addEventListener('click',async e=>{const a=e.target.closest('[data-dvok],[data-dvno]');if(!a)return;const id=a.dataset.dvok||a.dataset.dvno,r=DRQ.find(x=>x.id===id);if(!r)return;a.disabled=true;
+  try{const F=firebase.firestore.FieldValue;await db.collection('devs').doc(r.did).set(a.dataset.dvok?{ok:F.arrayUnion(id)}:{no:F.arrayUnion(id)},{merge:true});await db.collection('devreq').doc(id).delete();say('dvrm',1,a.dataset.dvok?'✔ وافقت — يتفتحلو التطبيق وحدو':'✔ رفضت — يبقى مبلوكي');}catch(er){a.disabled=false;say('dvrm',0,'خطأ: '+(er.code||er.message));}});
+ let DIG=null;try{DIG=new Set(JSON.parse(localStorage.getItem('adm_dvig')||'[]'));}catch(_){DIG=new Set();}
+ $('dvscan').onclick=async()=>{const o=$('dvsl');o.innerHTML='⏳ جاري الفحص…';try{const q=await db.collection('sessions').get();const M={};
+  q.docs.forEach(d=>{const x=d.data();const k=String(x.did||'');if(k.length<6||/iPhone|iPad|متصفح|حاسوب/.test(x.dev||''))return;(M[k]=M[k]||[]).push({id:d.id,dev:x.dev||'',bl:!!x.blocked});});
+  const G2=Object.entries(M).filter(([k,v])=>v.length>1&&!DIG.has(k));
+  o.innerHTML='<div style="color:var(--m);font-size:12.5px;margin:6px 0">فحصت '+q.size+' حساب ('+q.size+' قراية) — '+G2.length+' هاتف عليه أكثر من حساب.</div>'+(G2.length?G2.map(([k,v])=>'<div class="thr rfc" style="display:block"><div style="font-size:12.5px;color:var(--m)">📱 '+esc(v[0].dev)+'</div>'+v.map(x=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid #f0ebe8"><span><b>'+esc(uName(x.id))+'</b> <small style="color:var(--m)">'+esc(uTel(x.id))+'</small></span><button class="btn '+(x.bl?'g':'s')+'" style="width:auto;padding:6px 12px" data-dvbl="'+x.id+'" data-on="'+(x.bl?0:1)+'">'+(x.bl?'✔ رفع الإيقاف':'⛔ إيقاف')+'</button><button class="btn s" style="width:auto;padding:6px 10px" data-dvwk="'+x.id+'">➖ أسبوع</button></div>').join('')+'<button class="btn s" style="width:100%;margin-top:6px" data-dvig="'+esc(k)+'">✔ عاديين (خاوة…) — ما تورّيهمش</button></div>').join(''):'<div style="color:#1e7a46;font-weight:700">✔ ما كاين حتى هاتف مكرر.</div>');}catch(er){o.innerHTML='⚠️ '+esc(er.code||er.message);}};
+ $('dvsl').addEventListener('click',async e=>{const wk=e.target.closest('[data-dvwk]');if(wk){const u=(users||[]).find(z=>z.id===wk.dataset.dvwk);if(!u||!u.exp||!u.exp.toDate){say('dvrm',0,'ما عندوش تاريخ اشتراك.');return;}
+  const ne=new Date(u.exp.toDate().getTime()-7*864e5);if(!confirm('نقص أسبوع من '+(u.name||'')+'؟\nالاشتراك يولّي ينتهي في '+dmy(ne)))return;wk.disabled=true;
+  try{const T=firebase.firestore.Timestamp.fromDate(ne);await db.collection('users').doc(u.id).update({exp:T});u.exp=T;wk.textContent='✔ −أسبوع ('+dmy(ne)+')';say('dvrm',1,'✔ نقصت أسبوع من '+(u.name||''));}catch(er){wk.disabled=false;say('dvrm',0,'خطأ: '+(er.code||er.message));}return;}const b=e.target.closest('[data-dvbl]');if(b){b.disabled=true;const on=b.dataset.on==='1';try{await db.collection('sessions').doc(b.dataset.dvbl).set({blocked:on,tries:0},{merge:true});b.dataset.on=on?'0':'1';b.className='btn '+(on?'g':'s');b.textContent=on?'✔ رفع الإيقاف':'⛔ إيقاف';}catch(er){say('dvrm',0,'خطأ: '+(er.code||er.message));}b.disabled=false;return;}
+  const g=e.target.closest('[data-dvig]');if(g){DIG.add(g.dataset.dvig);try{localStorage.setItem('adm_dvig',JSON.stringify([...DIG]));}catch(_){}g.closest('.thr').remove();}});
+}
+
+
+/* 🔔 إشعار في هواتف التلاميذ (public/notify — يقراه تطبيق 23 كل ساعتين) */
+{const nref=()=>db.collection('public').doc('notify');
+ nref().get().then(d=>{if(d.exists){const x=d.data();$('ntL').textContent='آخر إشعار: «'+(x.title||'')+'» — '+(x.at&&x.at.toDate?dmyhm(x.at.toDate()):'');}}).catch(()=>{});
+ $('ntS').onclick=async()=>{const t=$('ntT').value.trim(),b=$('ntB').value.trim();if(!t){say('ntM',0,'اكتب العنوان.');return;}
+  try{await nref().set({id:String(Date.now()),title:t,body:b,exp:String(Date.now()+48*36e5),at:firebase.firestore.FieldValue.serverTimestamp()});say('ntM',1,'✔ أُرسل — يوصل للتلاميذ في أقل من ساعتين');$('ntL').textContent='آخر إشعار: «'+t+'» — '+dmyhm(new Date());$('ntT').value='';$('ntB').value='';}catch(e){say('ntM',0,'خطأ: '+(e.code||e.message));}};}
+
+
+/* 📅 «حتى بكالوريا المحاسبة» = تاريخ العد التنازلي + 🎁 «مجانية حتى» في قائمة المدة كي تكون الفترة المجانية مفتوحة */
+{const duFill=()=>{try{const o=$('syo');if(o)o.textContent=syL();const sel=$('du');if(!sel)return;const og=sel.querySelector('optgroup');if(!og)return;const op=regOk(),key=op?'f'+dmy(regEnd()):'t';if(og.dataset.k===key)return;og.dataset.k=key;
+  if(op){og.innerHTML='<option value="tf">🎁 مجانية حتى '+dmy(regEnd())+'</option>';if(sel.dataset.touched!=='1')sel.value='tf';}
+  else{og.innerHTML='<option value="t1">تجربة يوم واحد</option><option value="t3">تجربة 3 أيام</option><option value="t7">تجربة أسبوع</option>';if(sel.value==='tf'||!sel.value)sel.value='sy';}}catch(_){}};
+ $('du').addEventListener('change',()=>{$('du').dataset.touched='1';});setTimeout(duFill,1500);setInterval(duFill,4000);}
+
 // ⏳ BAC countdown (settings/global.bacOn / bacAt)
   const bcP=n=>String(n).padStart(2,'0'),bcLoc=ms=>{const d=new Date(ms);return d.getFullYear()+'-'+bcP(d.getMonth()+1)+'-'+bcP(d.getDate())+'T'+bcP(d.getHours())+':'+bcP(d.getMinutes());};
   const bcSt=()=>{const on=!!(G&&G.bacOn),at=+(G&&G.bacAt)||0;$('bcon').checked=on;if(at&&document.activeElement!==$('bcat'))$('bcat').value=bcLoc(at);const d=at?new Date(at):null;$('bcst').textContent=on?(at?'ظاهر للتلاميذ — '+bcP(d.getDate())+'-'+bcP(d.getMonth()+1)+'-'+d.getFullYear()+' '+bcP(d.getHours())+':'+bcP(d.getMinutes()):'شغّال — أدخل التاريخ'):'مطفأ — لا يظهر للتلاميذ';$('bcst').style.color=on?'#1e7a3c':'#b83a3a';};
@@ -1034,42 +1064,6 @@ $('ch4n').onclick=()=>{SEED=1+Math.floor(Math.random()*233279);preview(false);};
 $('ch4s').onclick=async()=>{const e=$('ch4e').value;if(!e||new Date(e)<=new Date()){say('ch4m',0,'اختر تاريخ نهاية في المستقبل.');return;}const u=$('ch4u').value;
  if(!await uiConfirm('نشر هذا التحدي لكل التلاميذ؟'))return;try{const now=Date.now(),H=(CFG.hist||[]).map(h=>Object.assign({},h,{e:Math.min(+h.e||now,now)}));H.push({g:'t'+SEED+u,s:now,e:new Date(e).getTime()});await ref.set({cur:{unit:u,seed:SEED,title:$('ch4t').value.trim()||('تحدي الأستاذ: '+(UN.find(x=>x[0]===u)||['',''])[1].slice(3)),end:e},hist:H.slice(-30),at:SV()},{merge:true});say('ch4m',1,'✔ نُشر التحدي.');load();}catch(er){say('ch4m',0,'خطأ: '+(er.code||er.message));}};
 $('ch4c').onclick=async()=>{if(!await uiConfirm('إلغاء تحدي الأستاذ والرجوع للتحدي التلقائي؟'))return;try{const now=Date.now(),H=(CFG.hist||[]).map(h=>Object.assign({},h,{e:Math.min(+h.e||now,now)}));await ref.set({cur:firebase.firestore.FieldValue.delete(),hist:H.slice(-30)},{merge:true});say('ch4m',1,'✔ رجع التحدي التلقائي.');load();}catch(er){say('ch4m',0,'خطأ: '+(er.code||er.message));}};
-
-/* 📱 الهاتف المكرر: طلبات الموافقة (devreq) + فحص الحسابات على نفس الهاتف (sessions.did) */
-{const uName=id=>{const u=(users||[]).find(x=>x.id===id);return u?(u.name||u.u||id):'(حساب محذوف)';};
- const uTel=id=>{const u=(users||[]).find(x=>x.id===id);return u&&u.tel?u.tel:'';};
- let DRQ=[];
- const drDraw=()=>{const L=$('dvrl');$('dvrc').textContent=DRQ.length;if(!L)return;
-  L.innerHTML=DRQ.length?DRQ.map(r=>'<div class="thr rfc" style="display:block"><b>'+esc(r.name||uName(r.id))+'</b> <small style="color:var(--m)">'+esc(uTel(r.id))+'</small><div style="font-size:13px;color:var(--m);margin:4px 0 8px">📱 نفس هاتف: <b>'+esc(uName(r.owner))+'</b> '+esc(uTel(r.owner))+'</div><div class="bts" style="margin:0"><button class="btn g" data-dvok="'+r.id+'">✔ نوافق</button><button class="btn s" data-dvno="'+r.id+'">✖ نرفض</button></div></div>').join(''):'<div style="color:var(--m);font-size:13.5px">لا توجد طلبات.</div>';
-  const b=document.querySelector('[data-t="tW"]');if(b)b.classList.toggle('alert',DRQ.length>0);};
- db.collection('devreq').onSnapshot(q=>{DRQ=q.docs.map(d=>Object.assign({id:d.id},d.data()));drDraw();},()=>{});
- setInterval(drDraw,5000);
- $('dvrl').addEventListener('click',async e=>{const a=e.target.closest('[data-dvok],[data-dvno]');if(!a)return;const id=a.dataset.dvok||a.dataset.dvno,r=DRQ.find(x=>x.id===id);if(!r)return;a.disabled=true;
-  try{const F=firebase.firestore.FieldValue;await db.collection('devs').doc(r.did).set(a.dataset.dvok?{ok:F.arrayUnion(id)}:{no:F.arrayUnion(id)},{merge:true});await db.collection('devreq').doc(id).delete();say('dvrm',1,a.dataset.dvok?'✔ وافقت — يتفتحلو التطبيق وحدو':'✔ رفضت — يبقى مبلوكي');}catch(er){a.disabled=false;say('dvrm',0,'خطأ: '+(er.code||er.message));}});
- let DIG=null;try{DIG=new Set(JSON.parse(localStorage.getItem('adm_dvig')||'[]'));}catch(_){DIG=new Set();}
- $('dvscan').onclick=async()=>{const o=$('dvsl');o.innerHTML='⏳ جاري الفحص…';try{const q=await db.collection('sessions').get();const M={};
-  q.docs.forEach(d=>{const x=d.data();const k=String(x.did||'');if(k.length<6||/iPhone|iPad|متصفح|حاسوب/.test(x.dev||''))return;(M[k]=M[k]||[]).push({id:d.id,dev:x.dev||'',bl:!!x.blocked});});
-  const G2=Object.entries(M).filter(([k,v])=>v.length>1&&!DIG.has(k));
-  o.innerHTML='<div style="color:var(--m);font-size:12.5px;margin:6px 0">فحصت '+q.size+' حساب ('+q.size+' قراية) — '+G2.length+' هاتف عليه أكثر من حساب.</div>'+(G2.length?G2.map(([k,v])=>'<div class="thr rfc" style="display:block"><div style="font-size:12.5px;color:var(--m)">📱 '+esc(v[0].dev)+'</div>'+v.map(x=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid #f0ebe8"><span><b>'+esc(uName(x.id))+'</b> <small style="color:var(--m)">'+esc(uTel(x.id))+'</small></span><button class="btn '+(x.bl?'g':'s')+'" style="width:auto;padding:6px 12px" data-dvbl="'+x.id+'" data-on="'+(x.bl?0:1)+'">'+(x.bl?'✔ رفع الإيقاف':'⛔ إيقاف')+'</button><button class="btn s" style="width:auto;padding:6px 10px" data-dvwk="'+x.id+'">➖ أسبوع</button></div>').join('')+'<button class="btn s" style="width:100%;margin-top:6px" data-dvig="'+esc(k)+'">✔ عاديين (خاوة…) — ما تورّيهمش</button></div>').join(''):'<div style="color:#1e7a46;font-weight:700">✔ ما كاين حتى هاتف مكرر.</div>');}catch(er){o.innerHTML='⚠️ '+esc(er.code||er.message);}};
- $('dvsl').addEventListener('click',async e=>{const wk=e.target.closest('[data-dvwk]');if(wk){const u=(users||[]).find(z=>z.id===wk.dataset.dvwk);if(!u||!u.exp||!u.exp.toDate){say('dvrm',0,'ما عندوش تاريخ اشتراك.');return;}
-  const ne=new Date(u.exp.toDate().getTime()-7*864e5);if(!confirm('نقص أسبوع من '+(u.name||'')+'؟\nالاشتراك يولّي ينتهي في '+dmy(ne)))return;wk.disabled=true;
-  try{const T=firebase.firestore.Timestamp.fromDate(ne);await db.collection('users').doc(u.id).update({exp:T});u.exp=T;wk.textContent='✔ −أسبوع ('+dmy(ne)+')';say('dvrm',1,'✔ نقصت أسبوع من '+(u.name||''));}catch(er){wk.disabled=false;say('dvrm',0,'خطأ: '+(er.code||er.message));}return;}const b=e.target.closest('[data-dvbl]');if(b){b.disabled=true;const on=b.dataset.on==='1';try{await db.collection('sessions').doc(b.dataset.dvbl).set({blocked:on,tries:0},{merge:true});b.dataset.on=on?'0':'1';b.className='btn '+(on?'g':'s');b.textContent=on?'✔ رفع الإيقاف':'⛔ إيقاف';}catch(er){say('dvrm',0,'خطأ: '+(er.code||er.message));}b.disabled=false;return;}
-  const g=e.target.closest('[data-dvig]');if(g){DIG.add(g.dataset.dvig);try{localStorage.setItem('adm_dvig',JSON.stringify([...DIG]));}catch(_){}g.closest('.thr').remove();}});
-}
-
-
-/* 🔔 إشعار في هواتف التلاميذ (public/notify — يقراه تطبيق 23 كل ساعتين) */
-{const nref=()=>db.collection('public').doc('notify');
- nref().get().then(d=>{if(d.exists){const x=d.data();$('ntL').textContent='آخر إشعار: «'+(x.title||'')+'» — '+(x.at&&x.at.toDate?dmyhm(x.at.toDate()):'');}}).catch(()=>{});
- $('ntS').onclick=async()=>{const t=$('ntT').value.trim(),b=$('ntB').value.trim();if(!t){say('ntM',0,'اكتب العنوان.');return;}
-  try{await nref().set({id:String(Date.now()),title:t,body:b,exp:String(Date.now()+48*36e5),at:firebase.firestore.FieldValue.serverTimestamp()});say('ntM',1,'✔ أُرسل — يوصل للتلاميذ في أقل من ساعتين');$('ntL').textContent='آخر إشعار: «'+t+'» — '+dmyhm(new Date());$('ntT').value='';$('ntB').value='';}catch(e){say('ntM',0,'خطأ: '+(e.code||e.message));}};}
-
-
-/* 📅 تاريخ نهاية اشتراك «حتى البكالوريا» (settings/global.syEnd) */
-{const syShow=()=>{try{const d=syEnd();$('syd').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');const o=$('syo');if(o)o.textContent=syL();}catch(_){}};
- setTimeout(syShow,2500);setTimeout(syShow,6000);
- $('sysv').onclick=async()=>{const v=$('syd').value;if(!v){say('sym',0,'اختر التاريخ.');return;}const p=v.split('-'),d=new Date(+p[0],+p[1]-1,+p[2],23,59);if(d<=new Date()){say('sym',0,'التاريخ لازم يكون في المستقبل.');return;}
-  try{await gref().set({syEnd:d.getTime()},{merge:true});G.syEnd=d.getTime();syShow();say('sym',1,'✔ اشتراك «حتى البكالوريا» ينتهي في '+dmy(d));try{render();}catch(_){}}catch(e){say('sym',0,'خطأ: '+(e.code||e.message));}};}
 
 /* 📄 التمرين الحالي وإجابات التلاميذ */
 function curCh(){const c=CFG.cur;if(c&&c.end&&new Date(c.end)>new Date())return{unit:c.unit,seed:+c.seed||1,key:'t'+(c.seed||1)+c.unit};const U=(CFG.units&&CFG.units.length?CFG.units:UN.map(u=>u[0]));const P=chPer();const u=U[chIdx(U,P,CFG.rot)];return{unit:u,seed:(P*7919+101)%233280,key:'a'+P+u};}
