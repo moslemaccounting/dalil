@@ -35,6 +35,7 @@ input.u{direction:ltr;text-align:left}
 .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
 .tabs button{border:1px solid var(--l);background:#fff;border-radius:12px;padding:9px 2px;font:inherit;font-weight:700;font-size:13px;cursor:pointer;line-height:1.4}
 .gs4{background:#fff;border:1px solid var(--l);border-radius:14px;margin-bottom:10px;overflow:hidden}.gs4>summary{list-style:none;cursor:pointer;padding:14px 16px;font-weight:800;font-size:15.5px;display:flex;justify-content:space-between;align-items:center;gap:8px}.gs4>summary::-webkit-details-marker{display:none}.gs4>summary:after{content:"◀";font-size:12px;color:var(--m);transition:transform .2s}.gs4[open]>summary:after{transform:rotate(-90deg)}.gs4>summary small{font-weight:600;font-size:12px;color:var(--m)}.gs4>.gb{padding:0 10px 10px}.gs4 .card{margin-bottom:8px;box-shadow:none;border:1px solid #f0ebe8}.dvid{font-family:monospace;font-size:12px;background:#f3eeec;border-radius:6px;padding:1px 6px;direction:ltr;display:inline-block}
+.shint{font-size:12.5px;color:#6b5a52;background:#fbf6ee;border-radius:10px;padding:6px 10px;margin:0 0 8px;line-height:1.7}.slk{background:#e9f7ef;border:1.5px solid #2f8f5b;border-radius:12px;padding:10px 12px;margin:8px 0;font-weight:700;color:#1e6b41}.slk .bts{margin-top:8px}#sh button.lkd{opacity:.35;pointer-events:none}
 .tabs button.on{background:var(--d);color:#fff;border-color:var(--d)}
 .hide{display:none!important}
 .msg{margin-top:10px;font-weight:700;font-size:14px}
@@ -550,6 +551,7 @@ function share(t){try{if(window.Android&&Android.share)Android.share(t);else if(
 function syL(){try{const d=syEnd();return 'حتى بكالوريا المحاسبة ('+String(d.getDate()).padStart(2,'0')+'-'+String(d.getMonth()+1).padStart(2,'0')+')';}catch(_){return 'حتى بكالوريا المحاسبة';}}
 function syEnd(){if(G&&+G.bacAt&&+G.bacAt>Date.now()){const b=new Date(+G.bacAt);b.setHours(23,59,0,0);return b;}const n=now();let y=n.getFullYear();if(n.getMonth()>5||(n.getMonth()===5&&n.getDate()>10))y++;return new Date(y,5,10,23,59);}
 function addDur(base,k){const d=new Date(base);if(k[0]==='d'||k[0]==='t')d.setDate(d.getDate()+(+k.slice(1)));else if(k[0]==='m')d.setMonth(d.getMonth()+(+k.slice(1)));d.setHours(23,59,0,0);return d;}
+const SLK={};
 async function upd(u,data,msg){data.mt=SV();await db.collection('users').doc(u.id).update(data);data.mt=TS.fromDate(now());Object.assign(u,data);saveCache();render();openU(u.id,msg);}
 
 
@@ -617,12 +619,12 @@ function subHtml(u){const t=now(),e=u.exp?u.exp.toDate():null,dl=e?Math.max(0,Ma
   const B=(k,ic,l,c)=>'<button class="sb '+c+'" data-k="'+k+'">'+ic+' '+l+'<small>يصير حتى <span dir="ltr">'+dmy(subDate(u,k))+'</span></small></button>';
   const sub1=isSub(u),tr1=u.trial&&u.active&&e&&e>t;
   return '<div class="sst '+cls+'">'+tt+'<small>'+sub+'</small></div>'+
-    '<div class="sg" style="margin-bottom:8px"><button class="sb big" data-open="spe"'+(sub1||tr1?'':' style="grid-column:1/-1"')+'>✏️ '+(sub1?'تعديل الاشتراك':'تفعيل / تجربة')+'</button>'+(sub1?'<button class="sb big bl" data-open="spr">🔁 تجديد</button>':tr1?'<button class="sb big bl" data-open="spr">🔁 تجديد</button>':'')+'</div>'+
-    '<div id="spe" class="hide"><div class="sg">'+
+    '<div class="sg" style="margin-bottom:8px"><button class="sb big" data-open="spe"'+(sub1||tr1?'':' style="grid-column:1/-1"')+'>✏️ '+(sub1?'تصحيح الاشتراك':'تفعيل / تجربة')+'</button>'+(sub1?'<button class="sb big bl" data-open="spr">🔁 تجديد</button>':tr1?'<button class="sb big bl" data-open="spr">🔁 تجديد</button>':'')+'</div>'+
+    '<div id="spe" class="hide"><div class="shint">'+(sub1?'✏️ للتصحيح فقط: المدة تُحسب من <b>بداية</b> الاشتراك ('+dmy(startOf(u))+'). باش تزيدلو مدة استعمل «🔁 تجديد».':tr1?'✅ الاشتراك يبدا بعد نهاية التجربة ('+dmy(e)+').':'اختر وش تعطيه.')+'</div><div class="sg">'+
     (regOk()?B('tf','🎁','مجانية حتى '+dmy(regEnd()),'y'):B('t3','🎁','تجربة 3 أيام','y')+B('t7','🎁','تجربة أسبوع','y'))+B('m1','✅','شهر','gr')+B('m3','✅','3 أشهر','gr')+B('m6','✅','6 أشهر','gr')+B('sy','✅',syL(),'gr')+
     '<button class="sb d" id="dk">📅 تاريخ آخر<small>اختر بنفسك</small></button></div>'+
     '<div id="dkw" class="hide"><div class="row"><input type="date" id="ed"><button class="btn g" id="eds" style="margin-top:0">✅ حفظ كاشتراك</button><button class="btn" id="edt" style="margin-top:0;background:#d9a400">🎁 حفظ كتجربة</button></div></div></div>'+
-    (tr1?'<div id="spr" class="hide"><div class="sg">'+B('x3','🎁','تجربة 3 أيام','y')+B('x7','🎁','تجربة أسبوع','y')+'</div></div>':'')+(sub1?'<div id="spr" class="hide"><div class="sg">'+B('rm1','🔁','تجديد شهر','bl')+B('rm3','🔁','تجديد 3 أشهر','bl')+B('rm6','🔁','تجديد 6 أشهر','bl')+B('sy','🔁',syL(),'bl')+'</div></div>':'');}
+    (tr1?'<div id="spr" class="hide"><div class="shint">🎁 تمديد التجربة: يتزاد بعد نهايتها ('+dmy(e)+').</div><div class="sg">'+B('x3','🎁','تجربة 3 أيام','y')+B('x7','🎁','تجربة أسبوع','y')+'</div></div>':'')+(sub1?'<div id="spr" class="hide"><div class="shint">🔁 التجديد يتزاد بعد نهاية الاشتراك الحالي ('+(e?dmy(e):'—')+').</div><div class="sg">'+B('rm1','🔁','تجديد شهر','bl')+B('rm3','🔁','تجديد 3 أشهر','bl')+B('rm6','🔁','تجديد 6 أشهر','bl')+B('sy','🔁',syL(),'bl')+'</div></div>':'');}
 
 /* 🤝 صاحب الإحالة ومن جاء عن طريقه — من قائمة التلاميذ المحمّلة (بلا قراءات إضافية) */
 function refHtml(u){const st=x=>x.refOk?'<span class="tag a">✔ مؤكدة</span>':x.refNo?'<span class="tag x">✘ مرفوضة</span>':'<span class="tag e">⏳ تنتظر</span>';
@@ -656,15 +658,26 @@ function openU(id,msg){
   $('etel').onclick=async()=>{const v=await uiPrompt('رقم هاتف التلميذ:',u.tel||'');if(v===null)return;const t=normTel(v);await phLoad();const H=telHist(t).filter(o=>o.id!==u.id);
     try{await upd(u,{tel:t},t?'✔ حُفظ الرقم':'✔ حُذف الرقم');if(t)await phSave(t,{n:u.name||u.u,u:u.u,t:!!(u.trial||u.tst),d:u.created&&u.created.toDate?u.created.toDate().getTime():Date.now()});if(H.length){const b=document.createElement('div');b.innerHTML=telHtml(t,u.id);$('sh').insertBefore(b,$('sh').children[2]);telBind(b);}}catch(e){$('shm').textContent='خطأ: '+(e.code||e.message);}};
   $('sh2').onclick=()=>share(credText(u));
+  {const L=SLK[u.id];if(L&&Date.now()-L.at<15*60000){$('sh').querySelectorAll('[data-k],#eds,#edt,#acc,#dk,[data-open="spe"],[data-open="spr"]').forEach(x=>{x.classList.add('lkd');x.disabled=true;});
+    const bx=document.createElement('div');bx.className='slk';bx.innerHTML='✔ تم: '+esc(L.lab)+' — صار حتى '+L.d+'<br><small style="font-weight:600;color:#3d6b52">الأزرار مقفولة باش ما تتعاودش بالغلط.</small><div class="bts"><button class="btn s" id="slu">↩ تراجع</button><button class="btn k" id="slo">🔓 عملية أخرى</button></div>';
+    const a=$('sh').querySelector('.sst');if(a)a.after(bx);
+    $('slo').onclick=()=>{delete SLK[u.id];openU(u.id);};
+    $('slu').onclick=async()=>{if(!await uiConfirm('ترجع الاشتراك كيما كان؟ (حتى '+(L.prev.exp?dmy(L.prev.exp.toDate()):'—')+')'))return;const F=firebase.firestore.FieldValue,ch={};['exp','active','trial','start','tst'].forEach(k2=>{ch[k2]=L.prev[k2]===undefined?F.delete():L.prev[k2];});
+      try{delete SLK[u.id];ch.mt=SV();await db.collection('users').doc(u.id).update(ch);['exp','active','trial','start','tst'].forEach(k2=>{if(L.prev[k2]===undefined)delete u[k2];else u[k2]=L.prev[k2];});u.mt=TS.fromDate(now());saveCache();render();openU(u.id,'↩ رجع كيما كان');}catch(e){SLK[u.id]=L;$('shm').textContent='خطأ: '+(e.code||e.message);}};}}
+  const subGo=async(b,lab,d,ch,msg)=>{if(SLK[u.id])return;const cE=u.exp&&u.exp.toDate?dmy(u.exp.toDate()):'—';
+    if(!await uiConfirm(lab+'\n\nالآن: حتى '+cE+'\nيصير: حتى '+dmy(d)))return;
+    $('sh').querySelectorAll('[data-k],#eds,#edt,#acc').forEach(x=>x.disabled=true);
+    const prev={};['exp','active','trial','start','tst'].forEach(k2=>{prev[k2]=u[k2];});SLK[u.id]={at:Date.now(),lab,d:dmy(d),prev};
+    try{await upd(u,ch,msg);}catch(e){delete SLK[u.id];$('sh').querySelectorAll('[data-k],#eds,#edt,#acc').forEach(x=>x.disabled=false);$('shm').textContent='خطأ: '+(e.code||e.message);}};
   $('sh').querySelectorAll('[data-k]').forEach(b=>b.onclick=async()=>{const k=b.dataset.k,d=subDate(u,k),tr=k[0]==='t'||k[0]==='x',was=isSub(u);
     const ch={exp:TS.fromDate(d),active:true,trial:tr};if(k[0]==='t'){const t=k==='tf'?{b:now()}:trialDate(u,k);ch.tst=TS.fromDate(t.b);}
     if(!tr&&(!was||(k[0]==='m'&&addDur(startOf(u),k)<=now())))ch.start=TS.fromDate(u.trial?trEnd(u):now());
-    await upd(u,ch,k[0]==='x'?'✔ جُدّدت التجربة حتى '+dmy(d):tr?'✔ صار تجريبياً حتى '+dmy(d):k[0]==='r'?'✔ جُدّد حتى '+dmy(d):'✔ صار مشتركاً حتى '+dmy(d));});
+    await subGo(b,b.childNodes[0].textContent.trim(),d,ch,k[0]==='x'?'✔ جُدّدت التجربة حتى '+dmy(d):tr?'✔ صار تجريبياً حتى '+dmy(d):k[0]==='r'?'✔ جُدّد حتى '+dmy(d):'✔ صار مشتركاً حتى '+dmy(d));});
   $('dk').onclick=()=>$('dkw').classList.toggle('hide');
   $('edt').onclick=async()=>{const v=$('ed').value;if(!v){$('shm').textContent='اختر تاريخاً.';return;}const p=v.split('-');const d=new Date(+p[0],+p[1]-1,+p[2],23,59);
-    const ch={exp:TS.fromDate(d),active:true,trial:true};if(!u.tst&&!u.trial)ch.tst=TS.fromDate(now());await upd(u,ch,'✔ صار تجريبياً حتى '+dmy(d));};
+    const ch={exp:TS.fromDate(d),active:true,trial:true};if(!u.tst&&!u.trial)ch.tst=TS.fromDate(now());await subGo($('edt'),'🎁 تجربة حتى تاريخ تختارو',d,ch,'✔ صار تجريبياً حتى '+dmy(d));};
   $('eds').onclick=async()=>{const v=$('ed').value;if(!v){$('shm').textContent='اختر تاريخاً.';return;}const p=v.split('-');const d=new Date(+p[0],+p[1]-1,+p[2],23,59);
-    const ch={exp:TS.fromDate(d),active:true,trial:false};if(!isSub(u))ch.start=TS.fromDate(now());await upd(u,ch,'✔ صار مشتركاً حتى '+dmy(d));};
+    const ch={exp:TS.fromDate(d),active:true,trial:false};if(!isSub(u))ch.start=TS.fromDate(now());await subGo($('eds'),'✅ اشتراك حتى تاريخ تختارو',d,ch,'✔ صار مشتركاً حتى '+dmy(d));};
   $('tg').onclick=async()=>upd(u,{active:!u.active},u.active?'⏸ أُوقف الحساب (يُطرد التلميذ فوراً)':'▶ فُعّل الحساب');
   let dc=0;$('del').onclick=async e=>{if(!dc){dc=1;e.target.textContent='اضغط مرة أخرى للتأكيد';return;}
     e.target.disabled=true;e.target.textContent='جاري الحذف...';
@@ -1256,5 +1269,5 @@ $('mds4').onclick=async()=>{const t=$('mdx4').value.trim();if(!t){say('mdm4',0,'
 <div id="mdl4" class="hide" style="position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center"><div style="background:#fff;width:100%;max-width:600px;border-radius:20px 20px 0 0;padding:16px">
 <h2 style="margin:0 0 6px">✉️ رسالة إلى <span id="mdt4"></span></h2><textarea id="mdx4" rows="5" placeholder="اكتب رسالتك هنا" style="width:100%;box-sizing:border-box"></textarea>
 <div class="bts"><button class="btn g" id="mds4">إرسال</button><button class="btn s" id="mdc4">إلغاء</button></div><div class="msg" id="mdm4"></div></div></div>
-<div style="position:fixed;bottom:2px;left:4px;font-size:9px;opacity:.4">v3.74</div></body>
+<div style="position:fixed;bottom:2px;left:4px;font-size:9px;opacity:.4">v3.75</div></body>
 </html>
