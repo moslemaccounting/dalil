@@ -1424,7 +1424,7 @@ $('mds4').onclick=async()=>{const t=$('mdx4').value.trim();if(!t){say('mdm4',0,'
 <div id="mdl4" class="hide" style="position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center"><div style="background:#fff;width:100%;max-width:600px;border-radius:20px 20px 0 0;padding:16px">
 <h2 style="margin:0 0 6px">✉️ رسالة إلى <span id="mdt4"></span></h2><textarea id="mdx4" rows="5" placeholder="اكتب رسالتك هنا" style="width:100%;box-sizing:border-box"></textarea>
 <div class="bts"><button class="btn g" id="mds4">إرسال</button><button class="btn s" id="mdc4">إلغاء</button></div><div class="msg" id="mdm4"></div></div></div>
-<div style="position:fixed;bottom:2px;left:4px;font-size:9px;opacity:.4">v4.61</div><script>
+<div style="position:fixed;bottom:2px;left:4px;font-size:9px;opacity:.4">v4.65</div><script>
 /* ⚖️📊 القانون والاقتصاد: رفع المحتوى + التحكم في المفتوح للتجريبيين */
 (function(){const $=i=>document.getElementById(i);const fs=()=>firebase.firestore();
 const DEF={eco:{bac:['2026','2025'],sim:1,mock:1},law:{bac:['2026','2025'],sim:1,mock:1}},NM={eco:'📊 الاقتصاد والمناجمنت',law:'⚖️ القانون'};
@@ -1478,21 +1478,30 @@ const fsx=()=>firebase.firestore(),gr=()=>fsx().collection('settings').doc('glob
 const e4=t=>String(t==null?'':t).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
 let L={},GL={},IMG='';const SEL=new Map();
 const CSS='<style>.lv4 label{display:block;margin-top:10px;font-weight:700}.lv4 .r2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.lv4 textarea{width:100%;box-sizing:border-box}.lv4 .im{max-width:100%;border-radius:10px;margin-top:6px;display:block}.lv4 .vw{font-size:13.5px;margin-top:6px}.lv4 .vw div{border-bottom:1px dashed #e5dcd8;padding:4px 0;display:flex;justify-content:space-between}.lv4 .hp{color:var(--m);font-size:12.5px;margin-top:3px;line-height:1.7}.lv4 .pv{margin-top:10px;border:1px solid #ddd;border-radius:10px;overflow:hidden;height:120px;display:flex;background:#111}.lv4 .pv i{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px}.lv4 .pv .e{flex:0 0 33.3%;background:#fffdf7;color:#b83a3a}.lv4 .pv .v{flex:1;color:#fff}.lvr{max-height:260px;overflow:auto;margin-top:6px}.lvr div{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid #eee4df;border-radius:10px;padding:7px 9px;margin-bottom:5px;background:#fff}.lvr small{color:var(--m)}.lvr button,.lvch a{border:0;border-radius:9px;background:#e8f5ee;color:#2f8a57;font:inherit;font-weight:800;padding:5px 10px;white-space:nowrap}.lvr button.on{background:#f2eeeb;color:var(--m)}.lvt{border:1px solid #e6dcd6;border-radius:12px;overflow:hidden;margin-top:6px;background:#fff}.lvh,.lvrw{display:grid;grid-template-columns:28px 1fr 1fr 32px;align-items:center;gap:6px;padding:7px 9px}.lvh{background:#f5efec;font-size:12.5px;font-weight:800;color:var(--m)}.lvrw{border-top:1px solid #f0e8e4;font-size:14px}.lvrw:nth-child(odd){background:#fcfaf9}.lvrw .n{color:var(--m);font-size:12px;text-align:center}.lvrw small{color:var(--m);font-size:12px;text-align:left;line-height:1.4}.lvrw a{color:#b83a3a;text-decoration:none;font-weight:800;text-align:center;background:#fbeaea;border-radius:8px;padding:2px 0}.lvch{display:inline-flex;align-items:center;gap:6px;background:#e8f5ee;color:#1f5e3b;border-radius:16px;padding:4px 10px;margin:4px 3px 0 0;font-size:14px}.lvch a{background:none;color:#b83a3a;padding:0;text-decoration:none}</style>';
-const HTML=CSS+'<div class="card lv4" id="lvcard">'+
+const CSS2='<style>.lv4 .ls{border:1px solid #eadfda;border-radius:14px;padding:4px 12px 12px;margin-top:12px;background:#fff}.lv4 .ls>h4{margin:8px 0 2px;color:#b83a3a;font-size:15.5px;display:flex;align-items:center;gap:6px}.lv4 .ls>h4 small{color:var(--m);font-weight:400;font-size:12px}.lv4 .qk{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.lv4 .qk button{border:0;border-radius:12px;padding:11px 8px;font:inherit;font-weight:800;cursor:pointer}.lv4 .qk .nw{background:#fff1e0;color:#9a5a00}.lv4 .qk .bg{background:#e8f0fb;color:#1f4f8b}.lv4 .lsv{position:sticky;bottom:0;z-index:3;background:linear-gradient(transparent,#fff 30%);padding:14px 0 6px}.lv4 .lsv .btn{width:100%;font-size:16px;padding:12px}.lv4 .bts2{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.lv4 .bts2 .btn{flex:1;width:auto;padding:8px 10px}</style>';
+const HTML=CSS+CSS2+'<div class="card lv4" id="lvcard">'+
  '<div class="rg4"><div class="rgh"><div><b>إظهار زر اللايف</b><small id="lvons">—</small></div><label class="sw4"><input type="checkbox" id="lvon"><span></span></label></div></div>'+
- '<div class="hp">مشغّل: الزر الأحمر «🔴 لايف مباشر» يبان لكل التلاميذ، لكن يتفتح غير للي اخترتهم في «شكون يتفرج». الباقين يشوفوه بقفل 🔒 (المشتركين فقط ← يطلعلهم زر «اشترك»). مطفي: يختفي عند الجميع.</div>'+
+ '<label class="ck4" style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="lvnt" style="width:auto"> 📣 كي نشغّل الزر: إشعار لكل التلاميذ</label>'+
+ '<div class="qk"><button class="nw" id="lvnew">🆕 لايف جديد (تصفير كلش)</button><button class="bg" id="lvqb">🖥 عرض الأسئلة كبير</button></div>'+
+ '<div class="hp">«لايف جديد» يمسح: العنوان، الرابط، الوقت، التمرين، الأسئلة، اللي دخلو، الطلبات والمقبولين، ويخبي الزر. يبقاو: الاتجاه وشكون يتفرج وطريقة الدخول.</div>'+
+ '<div class="ls"><h4>① 📺 الحصة</h4>'+
  '<label>📌 عنوان الحصة</label><input id="lvt" placeholder="مثلاً: حل بكالوريا 2025 — التسويات">'+
- '<div class="r2"><div><label>📺 الحالة</label><select id="lvm2"><option value="live">🔴 مباشر</option><option value="rp">▶ إعادة الحصة</option></select></div><div><label>🕗 وقت البداية</label><input type="datetime-local" id="lvts"></div></div>'+'<div class="hp">وقت البداية اختياري: قبل الوقت يبان عند التلاميذ عدّاد «يبدا بعد…»، وكي يوصل الوقت يولّي «🔴 مباشر الآن». «إعادة الحصة» بعد ما يكمل اللايف للي فاتتهم.</div>'+'<label class="ck4" style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="lvnt" style="width:auto"> 📣 كي نشغّل الزر: إشعار لكل التلاميذ في الهواتف</label>'+
- '<label>🎥 رابط اليوتيوب</label><input id="lvu" dir="ltr" placeholder="https://youtube.com/live/...">'+
- '<div class="hp">دير اللايف في اليوتيوب «غير مدرج (Unlisted)» وبدّل الرابط في كل حصة.</div>'+
- '<label>👥 شكون يتفرج</label><select id="lva"><option value="sub">المشتركين فقط</option><option value="all">كل الحسابات المفعّلة (حتى التجريبية)</option><option value="list">قائمة تلاميذ أختارهم</option></select>'+
+ '<div class="r2"><div><label>الحالة</label><select id="lvm2"><option value="live">🔴 مباشر</option><option value="rp">▶ إعادة الحصة</option></select></div><div><label>🕗 وقت البداية</label><input type="datetime-local" id="lvts"></div></div>'+
+ '<div class="hp">الوقت اختياري: قبلو يبان «يبدا بعد…»، وكي يوصل يولّي «🔴 مباشر الآن».</div>'+
+ '<label>🎥 رابط اليوتيوب</label><input id="lvu" dir="ltr" placeholder="https://youtube.com/live/..."><div class="hp">دير اللايف «غير مدرج (Unlisted)» وبدّل الرابط في كل حصة.</div></div>'+
+ '<div class="ls" id="lvsecA"><h4>② 👥 شكون يدخل</h4>'+
+ '<label>يتفرج مباشرة</label><select id="lva"><option value="sub">المشتركين فقط</option><option value="all">كل الحسابات المفعّلة (حتى التجريبية)</option><option value="list">قائمة تلاميذ أختارهم</option></select>'+
  '<div id="lvlw" style="display:none"><label>🔎 ابحث عن تلميذ (الاسم، الرقم ولا اسم المستخدم)</label><input id="lvq" placeholder="اكتب حرفين ولا أكثر…"><div id="lvr" class="lvr"></div><label>✅ التلاميذ المختارين <small id="lvsc" style="font-weight:400"></small></label><div id="lvsel"></div><div class="hp" id="lvlh"></div></div>'+
+ '<div class="hp">الزر يبان للكل، ويتفتح مباشرة غير للي اخترتهم هنا. الباقين: قفل 🔒 ولا «اطلب الدخول» (تحت).</div></div>'+
+ '<div class="ls"><h4>③ 📝 التمرين</h4>'+
  '<div class="r2"><div><label>📐 اتجاه الصفحة</label><select id="lvo"><option value="land">بالعرض (أفقي)</option><option value="port">بالطول (عمودي)</option></select></div><div><label>📍 بلاصة التمرين</label><select id="lvs"></select></div></div>'+
  '<div class="pv" id="lvpv"></div>'+
- '<label>📝 نص التمرين</label><textarea id="lvx" rows="6" placeholder="اكتب أو الصق نص التمرين هنا…"></textarea>'+
- '<label>🖼 صورة التمرين (اختياري)</label><input type="file" id="lvf" accept="image/*"><img id="lvim" class="im" style="display:none"><button class="btn s" id="lvfr" style="display:none;margin-top:6px">✖ نحّي الصورة</button>'+
- '<div class="bts"><button class="btn g" id="lvsv">حفظ</button></div><div class="msg" id="lvm"></div>'+
- '<h3 style="margin:16px 0 4px">💬 أسئلة التلاميذ <small id="lvqc" style="font-weight:400"></small></h3>'+'<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="lvcq" style="width:auto"> التلاميذ يشوفو أسئلة بعضهم</label>'+'<div class="bts"><button class="btn g" id="lvqb">🖥 عرض كبير (وأنا نشرح)</button></div><div class="vw" id="lvq"></div>'+'<h3 style="margin:16px 0 4px">👀 شكون دخل للحصة <small id="lvvc" style="font-weight:400"></small></h3><div class="bts"><button class="btn k" id="lvvr">🔄 تحديث القائمة</button><button class="btn s" id="lvvx">🧹 مسح القائمة</button></div><div class="vw" id="lvv"></div>'+
+ '<label>نص التمرين</label><textarea id="lvx" rows="6" placeholder="اكتب أو الصق نص التمرين هنا…"></textarea>'+
+ '<label>🖼 صورة التمرين (اختياري)</label><input type="file" id="lvf" accept="image/*"><img id="lvim" class="im" style="display:none"><button class="btn s" id="lvfr" style="display:none;margin-top:6px">✖ نحّي الصورة</button></div>'+
+ '<div class="lsv"><button class="btn g" id="lvsv">💾 حفظ الحصة</button><div class="msg" id="lvm"></div></div>'+
+ '<div class="ls"><h4>④ 💬 أسئلة التلاميذ <small id="lvqc"></small></h4>'+
+ '<label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="lvcq" style="width:auto"> التلاميذ يشوفو أسئلة بعضهم</label><div class="vw" id="lvql"></div></div>'+
+ '<div class="ls"><h4>⑤ 👀 شكون دخل <small id="lvvc"></small></h4><div class="bts2"><button class="btn k" id="lvvr">🔄 تحديث</button><button class="btn s" id="lvvx">🧹 مسح</button></div><div class="vw" id="lvv"></div></div>'+
  '</div>';
 function sideOpts(){const o=$('lvo').value,cur=$('lvs').value;$('lvs').innerHTML=o==='land'?'<option value="r">يمين</option><option value="l">يسار</option>':'<option value="t">فوق</option><option value="b">تحت</option>';
  if([...$('lvs').options].some(x=>x.value===cur))$('lvs').value=cur;prev();}
@@ -1525,7 +1534,7 @@ function qRow(x,big){return '<div style="display:block;'+(big?'font-size:20px;pa
 const QK=['❓ ما فهمتش','🔁 عاود من فضلك','🐢 بشوية','✅ فهمت'];
 function qPulse(){const t0=Date.now()-120000,R=QK.map(k=>[k,new Set(QL.filter(x=>x.t===k&&(x.at||0)>t0).map(x=>x.uid)).size]);return '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0 10px">'+R.map(([k,n])=>'<div style="background:'+(n?'#fff3e6':'#f7f3f1')+';border-radius:12px;padding:6px 4px;text-align:center"><b style="display:block;font-size:22px;color:'+(n?'#c0392b':'#aaa')+'">'+n+'</b><small>'+k+'</small></div>').join('')+'</div><div style="font-size:12px;color:#999;text-align:center;margin-top:-6px">آخر دقيقتين</div>';}
 function qDraw(){const a=QL.filter(x=>QK.indexOf(x.t)<0).sort((x,y)=>(y.at||0)-(x.at||0));const pl='';const n=a.filter(x=>!x.a).length;$('lvqc').textContent='('+a.length+(n?' · '+n+' بلا جواب':'')+')';
- $('lvq').innerHTML=pl+(a.slice(0,80).map(x=>qRow(x)).join('')||'<span style="color:var(--m)">حتى سؤال مازال.</span>');const B=$('lvqbig');if(B)B.querySelector('.ql').innerHTML=pl+a.filter(x=>!x.a).map(x=>qRow(x,1)).join('')||'<div style="color:#999;font-size:20px;text-align:center;margin-top:30px">حتى سؤال جديد</div>';}
+ $('lvql').innerHTML=pl+(a.slice(0,80).map(x=>qRow(x)).join('')||'<span style="color:var(--m)">حتى سؤال مازال.</span>');const B=$('lvqbig');if(B)B.querySelector('.ql').innerHTML=pl+a.filter(x=>!x.a).map(x=>qRow(x,1)).join('')||'<div style="color:#999;font-size:20px;text-align:center;margin-top:30px">حتى سؤال جديد</div>';}
 function qSub(){if(QU)return;const k=L.k||0;QU=lr().collection('c').where('k','==',k).onSnapshot(sn=>{QL=sn.docs.map(d=>Object.assign({id:d.id},d.data()));qDraw();},()=>{});if(!qSub.t)qSub.t=setInterval(()=>{if(QL.length)qDraw();},15000);}
 function setup(){const Lst=$('gsl');if(!Lst){setTimeout(setup,500);return;}if($('gsL'))return;
  const d=document.createElement('details');d.className='gs4';d.id='gsL';d.innerHTML='<summary><span>🔴 اللايف المباشر</span><small id="gsLs">—</small></summary><div class="gb">'+HTML+'</div>';
@@ -1536,7 +1545,7 @@ function setup(){const Lst=$('gsl');if(!Lst){setTimeout(setup,500);return;}if($(
  d.addEventListener('toggle',()=>{if(d.open){viewers();qSub();}});
  $('lvcq').onchange=async()=>{try{await gr().set({liveCq:$('lvcq').checked},{merge:true});GL.liveCq=$('lvcq').checked;}catch(_){}};
  const qAct=async e=>{const a=e.target.closest('[data-qa]'),dl=e.target.closest('[data-qd]');try{if(a){const x=QL.find(q=>q.id===a.dataset.qa);await lr().collection('c').doc(a.dataset.qa).set({a:!(x&&x.a)},{merge:true});}if(dl){await lr().collection('c').doc(dl.dataset.qd).delete();}}catch(_){}};
- $('lvq').addEventListener('click',qAct);
+ $('lvql').addEventListener('click',qAct);
  $('lvqb').onclick=()=>{qSub();let B=$('lvqbig');if(B)B.remove();B=document.createElement('div');B.id='lvqbig';B.style.cssText='position:fixed;inset:0;z-index:300;background:#fff;display:flex;flex-direction:column;direction:rtl';B.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;background:#b83a3a;color:#fff;padding:12px 14px;font-size:20px;font-weight:800"><span>💬 أسئلة التلاميذ (اللي بلا جواب)</span><button id="lvqx" style="border:0;border-radius:10px;background:rgba(255,255,255,.25);color:#fff;font:inherit;padding:4px 14px">✕</button></div><div class="ql" style="flex:1;overflow:auto;padding:10px 16px"></div>';document.body.appendChild(B);B.addEventListener('click',qAct);$('lvqx').onclick=()=>B.remove();qDraw();};
  $('lvf').onchange=async()=>{const f=$('lvf').files[0];if(!f)return;sy('lvm',1,'⏳ تجهيز الصورة…');try{IMG=await shrink(f);shImg();sy('lvm',1,'✔ الصورة جاهزة، اضغط «حفظ»');}catch(_){sy('lvm',0,'تعذّر قراءة الصورة');}};
  $('lvfr').onclick=()=>{IMG='';$('lvf').value='';shImg();};
@@ -1549,6 +1558,14 @@ function setup(){const Lst=$('gsl');if(!Lst){setTimeout(setup,500);return;}if($(
   try{await lr().set(v);const ts=$('lvts').value?new Date($('lvts').value).getTime():0,gm={liveT:v.t,liveAt:firebase.firestore.FieldValue.delete(),liveM:$('lvm2').value,liveTs:ts,liveAud:aud,liveU:uids};await gr().set(gm,{merge:true});if(QU&&k!==(L.k||0)){try{QU();}catch(_){}QU=null;}L=v;Object.assign(GL,gm,{liveAt:''});qSub();sy('lvm',1,'✔ حُفظ'+(GL.liveOn?'':' — الزر مازال مخفي، شغّلو فوق'));viewers();}
   catch(e){sy('lvm',0,'خطأ: '+(e.code||e.message));}};
  $('lvvr').onclick=viewers;
+ $('lvnew').onclick=async()=>{if(!confirm('🆕 لايف جديد: نمسحو العنوان، الرابط، التمرين، الأسئلة، اللي دخلو، الطلبات والمقبولين؟'))return;
+  const b0=$('lvnew');b0.disabled=true;b0.textContent='⏳ جاري التصفير…';
+  try{for(const sc of ['c','v','r']){const q=await lr().collection(sc).get();for(let i=0;i<q.docs.length;i+=400){const b=fsx().batch();q.docs.slice(i,i+400).forEach(d=>b.delete(d.ref));await b.commit();}}
+   const FV=firebase.firestore.FieldValue,k=Date.now();const v={url:'',t:'',ex:'',img:'',o:L.o||'land',s:L.s||'r',aud:L.aud||'sub',uids:L.uids||[],un:L.un||[],nn:L.nn||[],k};
+   await lr().set(v);const gm={liveOn:false,liveT:'',liveTs:0,liveM:'live',liveOk:FV.delete(),liveAt:FV.delete()};await gr().set(gm,{merge:true});
+   if(QU){try{QU();}catch(_){}QU=null;}QL=[];L=v;Object.assign(GL,{liveOn:false,liveT:'',liveTs:0,liveM:'live',liveOk:[]});IMG='';$('lvf').value='';fill();qSub();qDraw();viewers();
+   try{window.dispatchEvent(new Event('lv5reset'));}catch(_){}sy('lvm',1,'✔ تصفّر كلش. عمّر الحصة الجديدة واضغط «حفظ»، ومن بعد شغّل الزر.');}
+  catch(e){sy('lvm',0,'خطأ: '+(e.code||e.message));}b0.disabled=false;b0.textContent='🆕 لايف جديد (تصفير كلش)';};
  $('lvvx').onclick=async()=>{if(typeof uiConfirm==='function'&&!await uiConfirm('مسح قائمة اللي دخلو؟'))return;try{const q=await lr().collection('v').get();const b=fsx().batch();q.docs.forEach(d=>b.delete(d.ref));await b.commit();viewers();}catch(e){sy('lvm',0,'خطأ: '+(e.code||e.message));}};
 }
 (function w(){try{if(window.firebase&&firebase.apps&&firebase.apps.length&&firebase.auth().currentUser){setup();return;}}catch(_){}setTimeout(w,700);})();
@@ -1571,6 +1588,7 @@ function run(){const L=document.getElementById('gsl');if(!L)return false;
  return true;}
 let n=0;const t=setInterval(()=>{n++;const L=document.getElementById('gsl');const cnt=L?L.querySelectorAll('.gs4').length:0;if(L&&cnt!==run.c){run.c=cnt;run();}if(n>20)clearInterval(t);},800);
 })();
+
 </script>
 <script>
 /* 🔓 بكالوريات المحاسبة المفتوحة في الفترة التجريبية */
@@ -1642,9 +1660,9 @@ function list(onlyPay){let A=R.filter(x=>!onlyPay||x.m==='pay');const c={w:0,ok:
 function badge(btn,id,n){const b=btn&&document.querySelector(btn);if(!b)return;let s=$(id);if(!s){s=document.createElement('span');s.id=id;s.className='rdot';b.appendChild(s);}s.textContent=n;s.style.display=n?'':'none';}
 function draw(){const w=R.filter(x=>x.st==='w').length,wp=R.filter(x=>x.st==='w'&&x.m==='pay').length;
  const t=$('lrqT');if(t)t.innerHTML='<h2>🔴 طلبات الدخول للايف'+(w?' <span class="rdot">'+w+'</span>':'')+'</h2><div style="color:var(--m);font-size:12.5px;margin-bottom:4px">اضغط على أي تلميذ باش تشوف الوصل وتأكد ولا ترفض.</div>'+list(false);
- const p=$('lrq4');if(p)p.innerHTML='<h2>🔴 وصولات الدروس المباشرة'+(wp?' <span class="rdot">'+wp+'</span>':'')+'</h2>'+list(true)+'<hr style="border:0;border-top:1px dashed #ddd;margin:14px 0">';
+ const p=$('lrq4');if(p)p.innerHTML='<h2>🔴 وصولات وطلبات اللايف'+(w?' <span class="rdot">'+w+'</span>':'')+'</h2><div style="color:var(--m);font-size:12.5px;margin-bottom:4px">اضغط على التلميذ: تشوف الوصل وتأكد الدخول ولا ترفض.</div>'+list(false);
  const c=$('lvrqc');if(c)c.innerHTML=(w?'<span class="rdot">'+w+' ينتظر</span> ':'')+((GL.liveOk||[]).length)+' مقبول — القائمة في «⏳ الطلبات»';
- badge('[data-t="tW"]','rdW',w);badge('[data-t="tM"]','rdM',wp);badge('#sgP','rdP',wp);badge('#gsL summary span','rdL',w);
+ badge('[data-t="tW"]','rdW',w);badge('[data-t="tM"]','rdM',w);badge('#sgL','rdP',w);badge('#gsL summary span','rdL',w);
  const sh=$('lrqs');if(sh&&sh.dataset.id){const x=R.find(y=>y.id===sh.dataset.id);if(x)sheet(x.id,true);}}
 function sheet(id,re){const x=R.find(y=>y.id===id);if(!x)return;let m=$('lrqs');if(!m){m=document.createElement('div');m.id='lrqs';document.body.appendChild(m);m.onclick=onSheet;}m.dataset.id=id;
  const u=usr(x.uid)||{};
@@ -1665,18 +1683,25 @@ async function onSheet(e){const m=$('lrqs');if(!m)return;if(e.target===m){closeS
 function onList(e){const f=e.target.closest('[data-rf]');if(f){FLT=f.dataset.rf;draw();return;}const o=e.target.closest('[data-ro]');if(o)sheet(o.dataset.ro);}
 function setup(){const card=$('lvcard'),mp=$('mt4p'),tw=$('tW');if(!card||!mp||!tw){setTimeout(setup,700);return;}if($('lvrq'))return;
  document.head.insertAdjacentHTML('beforeend',CSS);
- const box=document.createElement('div');box.className='lrq';box.innerHTML='<label>🙋 اللي ماشي مسموحلهم (كي يضغطو على الزر)</label><select id="lvrq"><option value="lock">🔒 مقفول — يشوفو رسالة الاشتراك</option><option value="req">🙋 طلب الدخول — أنا نقبل ويدخل مباشرة</option><option value="pay">💳 دفع — يصوّر الوصل ويبعثو وأنا نقبل</option></select>'+
-  '<div id="lvpw"><label>💰 ثمن الحصة (يبان للتلميذ)</label><input id="lvpr" placeholder="مثلاً: 300 دج للحصة"><div class="hp">بيانات الدفع (CCP / RIP / الاسم) ياخذهم من صفحة الاشتراك.</div></div><div class="msg" id="lvrm"></div>'+
-  '<div style="margin-top:8px;font-size:13.5px">🙋 الطلبات: <span id="lvrqc"></span></div><button class="btn s" id="lvrx" style="margin-top:6px">🗑 تصفير المقبولين (حصة جديدة)</button>';
- const lw=$('lvlw');(lw||card.lastChild).after(box);
+ const box=document.createElement('div');box.className='lrq';box.innerHTML='<div class="rg4" style="margin-top:10px"><div class="rgh"><div><b>🙋 زر «اطلب الدخول»</b><small>للي ماشي مسموحلهم</small></div><label class="sw4"><input type="checkbox" id="lvrqon"><span></span></label></div></div>'+
+  '<div id="lvrqw"><label>طريقة الدخول</label><select id="lvrq"><option value="req">🙋 طلب — أنا نقبل ويدخل مباشرة</option><option value="pay">💳 دفع — يصوّر الوصل ويبعثو وأنا نقبل</option></select>'+
+  '<div id="lvpw"><label>💰 ثمن الحصة (يبان للتلميذ)</label><input id="lvpr" placeholder="مثلاً: 300 دج للحصة"><div class="hp">بيانات الدفع (CCP / RIP / الاسم) ياخذهم من صفحة الاشتراك.</div></div></div>'+
+  '<div class="hp" id="lvrqoff">مطفي: الباقين يشوفو قفل 🔒 ورسالة الاشتراك.</div><div class="msg" id="lvrm"></div>'+
+  '<div style="margin-top:8px;font-size:13.5px">الطلبات: <span id="lvrqc"></span></div><button class="btn s" id="lvrx" style="margin-top:6px;width:100%">🗑 تصفير المقبولين فقط</button>';
+ ($('lvsecA')||card).appendChild(box);
  const tb=document.createElement('div');tb.className='card lrq';tb.id='lrqT';tw.appendChild(tb);
- const pb=document.createElement('div');pb.id='lrq4';pb.className='lrq';mp.insertBefore(pb,mp.firstChild);
+ const pb=document.createElement('div');pb.id='lrq4';pb.className='card lrq hide';mp.parentNode.insertBefore(pb,mp);
+ const sg=$('sg4'),sf=$('sgF');if(sg&&sf&&!$('sgL')){sf.style.gridColumn='auto';const bL=document.createElement('button');bL.id='sgL';bL.innerHTML='🔴 وصولات اللايف';sf.after(bL);
+  const showL=()=>{pb.classList.remove('hide');['mt4l','mt4n','mt4b','mt4p'].forEach(i=>{const e=$(i);if(e)e.classList.add('hide');});['sgF','sgG','sgP'].forEach(i=>{const e=$(i);if(e)e.classList.remove('on');});bL.classList.add('on');draw();};
+  bL.onclick=()=>{const v=$('mt4v');if(v&&!v.classList.contains('hide')&&$('mb4'))$('mb4').click();if(typeof window.setMode==='function')window.__sm0('p');showL();};
+  if(typeof window.setMode==='function'&&!window.__sm0){window.__sm0=window.setMode;window.setMode=function(m){pb.classList.add('hide');bL.classList.remove('on');return window.__sm0.apply(this,arguments);};}}
  tb.addEventListener('click',onList);pb.addEventListener('click',onList);
- const pw=()=>{$('lvpw').style.display=$('lvrq').value==='pay'?'':'none';};
- const sv=async()=>{const m=$('lvrm');try{await gr().set({liveReq:$('lvrq').value,liveP:$('lvpr').value.trim()},{merge:true});GL.liveReq=$('lvrq').value;m.className='msg ok';m.textContent='✔ حُفظ';}catch(e){m.className='msg err';m.textContent='خطأ: '+(e.code||e.message);}};
- $('lvrq').onchange=()=>{pw();sv();};$('lvpr').onchange=sv;
+ const pw=()=>{const on=$('lvrqon').checked;$('lvrqw').style.display=on?'':'none';$('lvrqoff').style.display=on?'none':'';$('lvpw').style.display=$('lvrq').value==='pay'?'':'none';};
+ const sv=async()=>{const m=$('lvrm'),on=$('lvrqon').checked,md=$('lvrq').value;try{await gr().set({liveReq:on?md:'lock',liveReqM:md,liveP:$('lvpr').value.trim()},{merge:true});GL.liveReq=on?md:'lock';m.className='msg ok';m.textContent=on?'✔ الزر ظاهر للي ماشي مسموحلهم':'✔ الزر مخفي';}catch(e){m.className='msg err';m.textContent='خطأ: '+(e.code||e.message);}};
+ $('lvrqon').onchange=()=>{pw();sv();};$('lvrq').onchange=()=>{pw();sv();};$('lvpr').onchange=sv;
+ window.addEventListener('lv5reset',()=>{GL.liveOk=[];R=[];draw();});
  $('lvrx').onclick=async()=>{if(!confirm('نصفّرو قائمة اللي دخلو بالطلب/الدفع؟ (لازم يعاودو يطلبو)'))return;try{const q=await rc().get(),b=fsx().batch();q.docs.forEach(d=>b.delete(d.ref));b.set(gr(),{liveOk:firebase.firestore.FieldValue.delete()},{merge:true});await b.commit();GL.liveOk=[];R=[];draw();}catch(e){alert('خطأ: '+(e.code||e.message));}};
- gr().get().then(g=>{GL=g.exists?g.data():{};$('lvrq').value=GL.liveReq||'lock';$('lvpr').value=GL.liveP||'';pw();draw();}).catch(()=>{});
+ gr().get().then(g=>{GL=g.exists?g.data():{};const q0=GL.liveReq||'lock';$('lvrqon').checked=q0==='req'||q0==='pay';$('lvrq').value=(q0==='req'||q0==='pay')?q0:(GL.liveReqM||'req');$('lvpr').value=GL.liveP||'';pw();draw();}).catch(()=>{});
  rc().onSnapshot(sn=>{R=sn.docs.map(d=>Object.assign({id:d.id},d.data()));draw();},()=>{});
  setInterval(()=>{const w=R.filter(x=>x.st==='w').length;if(w&&!$('rdW'))draw();},3000);}
 (function w(){try{if(window.firebase&&firebase.apps&&firebase.apps.length&&firebase.auth().currentUser){setup();return;}}catch(_){}setTimeout(w,700);})();
