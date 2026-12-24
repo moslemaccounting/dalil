@@ -1424,7 +1424,7 @@ $('mds4').onclick=async()=>{const t=$('mdx4').value.trim();if(!t){say('mdm4',0,'
 <div id="mdl4" class="hide" style="position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center"><div style="background:#fff;width:100%;max-width:600px;border-radius:20px 20px 0 0;padding:16px">
 <h2 style="margin:0 0 6px">✉️ رسالة إلى <span id="mdt4"></span></h2><textarea id="mdx4" rows="5" placeholder="اكتب رسالتك هنا" style="width:100%;box-sizing:border-box"></textarea>
 <div class="bts"><button class="btn g" id="mds4">إرسال</button><button class="btn s" id="mdc4">إلغاء</button></div><div class="msg" id="mdm4"></div></div></div>
-<div style="position:fixed;bottom:2px;left:4px;font-size:9px;opacity:.4">v4.41</div><script>
+<div style="position:fixed;bottom:2px;left:4px;font-size:9px;opacity:.4">v4.42</div><script>
 /* ⚖️📊 القانون والاقتصاد: رفع المحتوى + التحكم في المفتوح للتجريبيين */
 (function(){const $=i=>document.getElementById(i);const fs=()=>firebase.firestore();
 const DEF={eco:{bac:['2026','2025'],sim:1,mock:1},law:{bac:['2026','2025'],sim:1,mock:1}},NM={eco:'📊 الاقتصاد والمناجمنت',law:'⚖️ القانون'};
@@ -1476,8 +1476,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 function sy(id,ok,t){const e=$(id);if(!e)return;e.className='msg '+(ok?'ok':'err');e.textContent=t;}
 const fsx=()=>firebase.firestore(),gr=()=>fsx().collection('settings').doc('global'),lr=()=>fsx().collection('live').doc('cur');
 const e4=t=>String(t==null?'':t).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
-let L={},GL={},IMG='';
-const CSS='<style>.lv4 label{display:block;margin-top:10px;font-weight:700}.lv4 .r2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.lv4 textarea{width:100%;box-sizing:border-box}.lv4 .im{max-width:100%;border-radius:10px;margin-top:6px;display:block}.lv4 .vw{font-size:13.5px;margin-top:6px}.lv4 .vw div{border-bottom:1px dashed #e5dcd8;padding:4px 0;display:flex;justify-content:space-between}.lv4 .hp{color:var(--m);font-size:12.5px;margin-top:3px;line-height:1.7}.lv4 .pv{margin-top:10px;border:1px solid #ddd;border-radius:10px;overflow:hidden;height:120px;display:flex;background:#111}.lv4 .pv i{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px}.lv4 .pv .e{flex:0 0 33.3%;background:#fffdf7;color:#b83a3a}.lv4 .pv .v{flex:1;color:#fff}</style>';
+let L={},GL={},IMG='';const SEL=new Map();
+const CSS='<style>.lv4 label{display:block;margin-top:10px;font-weight:700}.lv4 .r2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.lv4 textarea{width:100%;box-sizing:border-box}.lv4 .im{max-width:100%;border-radius:10px;margin-top:6px;display:block}.lv4 .vw{font-size:13.5px;margin-top:6px}.lv4 .vw div{border-bottom:1px dashed #e5dcd8;padding:4px 0;display:flex;justify-content:space-between}.lv4 .hp{color:var(--m);font-size:12.5px;margin-top:3px;line-height:1.7}.lv4 .pv{margin-top:10px;border:1px solid #ddd;border-radius:10px;overflow:hidden;height:120px;display:flex;background:#111}.lv4 .pv i{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px}.lv4 .pv .e{flex:0 0 33.3%;background:#fffdf7;color:#b83a3a}.lv4 .pv .v{flex:1;color:#fff}.lvr{max-height:260px;overflow:auto;margin-top:6px}.lvr div{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid #eee4df;border-radius:10px;padding:7px 9px;margin-bottom:5px;background:#fff}.lvr small{color:var(--m)}.lvr button,.lvch a{border:0;border-radius:9px;background:#e8f5ee;color:#2f8a57;font:inherit;font-weight:800;padding:5px 10px;white-space:nowrap}.lvr button.on{background:#f2eeeb;color:var(--m)}.lvch{display:inline-flex;align-items:center;gap:6px;background:#e8f5ee;color:#1f5e3b;border-radius:16px;padding:4px 10px;margin:4px 3px 0 0;font-size:14px}.lvch a{background:none;color:#b83a3a;padding:0;text-decoration:none}</style>';
 const HTML=CSS+'<div class="card lv4" id="lvcard">'+
  '<div class="rg4"><div class="rgh"><div><b>إظهار زر اللايف</b><small id="lvons">—</small></div><label class="sw4"><input type="checkbox" id="lvon"><span></span></label></div></div>'+
  '<div class="hp">مشغّل: الزر الأحمر «🔴 لايف مباشر» يبان تحت «الإحالة» و«راسل الأستاذ» للتلاميذ اللي اخترتهم. مطفي: يختفي عند الجميع.</div>'+
@@ -1486,7 +1486,7 @@ const HTML=CSS+'<div class="card lv4" id="lvcard">'+
  '<label>🎥 رابط اليوتيوب</label><input id="lvu" dir="ltr" placeholder="https://youtube.com/live/...">'+
  '<div class="hp">دير اللايف في اليوتيوب «غير مدرج (Unlisted)» وبدّل الرابط في كل حصة.</div>'+
  '<label>👥 شكون يتفرج</label><select id="lva"><option value="sub">المشتركين فقط</option><option value="all">كل الحسابات المفعّلة (حتى التجريبية)</option><option value="list">قائمة تلاميذ أختارهم</option></select>'+
- '<div id="lvlw" style="display:none"><label>أسماء المستخدمين (كل اسم في سطر)</label><textarea id="lvl" rows="4" dir="ltr"></textarea><div class="hp" id="lvlh"></div></div>'+
+ '<div id="lvlw" style="display:none"><label>🔎 ابحث عن تلميذ (الاسم، الرقم ولا اسم المستخدم)</label><input id="lvq" placeholder="اكتب حرفين ولا أكثر…"><div id="lvr" class="lvr"></div><label>✅ التلاميذ المختارين <small id="lvsc" style="font-weight:400"></small></label><div id="lvsel"></div><div class="hp" id="lvlh"></div></div>'+
  '<div class="r2"><div><label>📐 اتجاه الصفحة</label><select id="lvo"><option value="land">بالعرض (أفقي)</option><option value="port">بالطول (عمودي)</option></select></div><div><label>📍 بلاصة التمرين</label><select id="lvs"></select></div></div>'+
  '<div class="pv" id="lvpv"></div>'+
  '<label>📝 نص التمرين</label><textarea id="lvx" rows="6" placeholder="اكتب أو الصق نص التمرين هنا…"></textarea>'+
@@ -1499,10 +1499,17 @@ function sideOpts(){const o=$('lvo').value,cur=$('lvs').value;$('lvs').innerHTML
 function prev(){const o=$('lvo').value,s=$('lvs').value,first=(o==='land'&&s==='r')||(o==='port'&&s==='t');const pv=$('lvpv');pv.style.flexDirection=o==='land'?'row':'column';pv.style.height=o==='land'?'110px':'190px';pv.style.width=o==='land'?'100%':'110px';pv.style.margin=o==='land'?'10px 0 0':'10px auto 0';
  const e='<i class="e">📝 التمرين</i>',v='<i class="v">🎥 البث</i>';pv.innerHTML=first?e+v:v+e;}
 function getU(){try{return (typeof users!=='undefined'&&Array.isArray(users))?users:[];}catch(_){return [];}}
-function lvl(){$('lvlw').style.display=$('lva').value==='list'?'block':'none';}
+function lvl(){$('lvlw').style.display=$('lva').value==='list'?'block':'none';if($('lva').value==='list')srch();}
+function selDraw(){$('lvsc').textContent='('+SEL.size+')';$('lvsel').innerHTML=[...SEL.entries()].map(([id,x])=>'<span class="lvch">'+e4(x.n||x.u)+' <small dir="ltr">'+e4(x.u)+'</small><a href="#" data-lvx="'+e4(id)+'">✖</a></span>').join('')||'<span style="color:var(--m);font-size:13px">ما اخترت حتى تلميذ</span>';}
+function srch(){const U=getU(),q=$('lvq').value.trim().toLowerCase(),d=q.replace(/[^0-9]/g,'');
+ if(!U.length){$('lvr').innerHTML='<div style="display:block;color:var(--m)">افتح «👥 قائمة التلاميذ» مرة باش تتحمّل، ومن بعد ارجع هنا.</div>';return;}
+ if(q.length<2){$('lvr').innerHTML='';return;}
+ const L2=U.filter(u=>String(u.name||'').toLowerCase().includes(q)||String(u.u||'').toLowerCase().includes(q)||(d.length>=3&&String(u.tel||'').replace(/[^0-9]/g,'').includes(d))).slice(0,25);
+ $('lvr').innerHTML=L2.map(u=>{const on=SEL.has(u.id);return '<div><span><b>'+e4(u.name||u.u)+'</b><br><small dir="ltr">'+e4(u.u)+' · '+e4(u.tel||'')+'</small></span><button data-lva="'+e4(u.id)+'"'+(on?' class="on"':'')+'>'+(on?'✔ مضاف':'+ زيد')+'</button></div>';}).join('')||'<div style="display:block;color:var(--m)">حتى تلميذ ما يطابق البحث.</div>';}
+
 function fill(){$('lvon').checked=!!GL.liveOn;$('lvons').textContent=GL.liveOn?'✅ ظاهر':'مخفي';const s=$('gsLs');if(s)s.textContent=GL.liveOn?'🔴 ظاهر':'مخفي';
  $('lvt').value=GL.liveT||L.t||'';$('lvat').value=GL.liveAt||'';$('lvu').value=L.url||'';$('lva').value=L.aud||GL.liveAud||'sub';$('lvo').value=L.o||'land';sideOpts();if(L.s)$('lvs').value=L.s;prev();
- $('lvx').value=L.ex||'';IMG=L.img||'';shImg();$('lvl').value=(L.un||[]).join('\n');lvl();}
+ $('lvx').value=L.ex||'';IMG=L.img||'';shImg();SEL.clear();const U=getU();(L.uids||[]).forEach((id,i)=>{const u=U.find(x=>x.id===id);SEL.set(id,u?{u:u.u,n:u.name,t:u.tel}:{u:(L.un||[])[i]||id,n:(L.nn||[])[i]||''});});selDraw();lvl();}
 function shImg(){$('lvim').style.display=IMG?'block':'none';if(IMG)$('lvim').src=IMG;$('lvfr').style.display=IMG?'block':'none';}
 function shrink(file){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const mx=1400,k=Math.min(1,mx/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);let q=.75,d=c.toDataURL('image/jpeg',q);while(d.length>650000&&q>.3){q-=.1;d=c.toDataURL('image/jpeg',q);}ok(d);};im.onerror=no;im.src=r.result;};r.onerror=no;r.readAsDataURL(file);});}
 async function viewers(){try{const q=await lr().collection('v').get();const k=L.k||0;const a=q.docs.map(d=>d.data()).filter(x=>(x.k||0)===k).sort((a,b)=>b.at-a.at);
@@ -1511,18 +1518,17 @@ async function viewers(){try{const q=await lr().collection('v').get();const k=L.
 function setup(){const Lst=$('gsl');if(!Lst){setTimeout(setup,500);return;}if($('gsL'))return;
  const d=document.createElement('details');d.className='gs4';d.id='gsL';d.innerHTML='<summary><span>🔴 اللايف المباشر</span><small id="gsLs">—</small></summary><div class="gb">'+HTML+'</div>';
  const af=$('gsS')||$('gsE');if(af&&af.parentNode===Lst)af.after(d);else Lst.appendChild(d);
- $('lvo').onchange=sideOpts;$('lvs').onchange=prev;$('lva').onchange=lvl;
+ $('lvo').onchange=sideOpts;$('lvs').onchange=prev;$('lva').onchange=lvl;$('lvq').oninput=srch;
+ $('lvlw').addEventListener('click',e=>{const a=e.target.closest('[data-lva]');if(a){const id=a.dataset.lva;if(SEL.has(id))SEL.delete(id);else{const u=getU().find(x=>x.id===id);if(u)SEL.set(id,{u:u.u,n:u.name,t:u.tel});}selDraw();srch();return;}const x=e.target.closest('[data-lvx]');if(x){e.preventDefault();SEL.delete(x.dataset.lvx);selDraw();srch();}});
  Promise.all([gr().get(),lr().get()]).then(([g,l])=>{GL=g.exists?g.data():{};L=l.exists?l.data():{};fill();}).catch(()=>{fill();});
  d.addEventListener('toggle',()=>{if(d.open)viewers();});
  $('lvf').onchange=async()=>{const f=$('lvf').files[0];if(!f)return;sy('lvm',1,'⏳ تجهيز الصورة…');try{IMG=await shrink(f);shImg();sy('lvm',1,'✔ الصورة جاهزة، اضغط «حفظ»');}catch(_){sy('lvm',0,'تعذّر قراءة الصورة');}};
  $('lvfr').onclick=()=>{IMG='';$('lvf').value='';shImg();};
  $('lvon').onchange=async()=>{const on=$('lvon').checked;try{await gr().set({liveOn:on},{merge:true});GL.liveOn=on;fill();sy('lvm',1,on?'✔ الزر ظاهر للتلاميذ':'✔ الزر مخفي');}catch(e){$('lvon').checked=!on;sy('lvm',0,'خطأ: '+(e.code||e.message));}};
  $('lvsv').onclick=async()=>{const url=$('lvu').value.trim(),aud=$('lva').value;let uids=[],un=[];
-  if(aud==='list'){un=$('lvl').value.split(/[\s,،]+/).map(x=>x.trim().toLowerCase()).filter(Boolean);const U=getU();if(!U.length){sy('lvm',0,'افتح «قائمة التلاميذ» مرة باش تتحمّل، ومن بعد عاود «حفظ».');return;}
-   const miss=[];un.forEach(n=>{const u=U.find(x=>String(x.u||'').toLowerCase()===n);if(u)uids.push(u.id);else miss.push(n);});
-   $('lvlh').textContent=miss.length?'⚠️ ما لقيتش: '+miss.join('، '):'✔ '+uids.length+' تلميذ';if(!uids.length){sy('lvm',0,'ما لقيت حتى اسم من القائمة.');return;}}
+  let nn=[];if(aud==='list'){if(!SEL.size){sy('lvm',0,'اختار تلميذ واحد على الأقل.');return;}uids=[...SEL.keys()];un=uids.map(id=>SEL.get(id).u||'');nn=uids.map(id=>SEL.get(id).n||'');$('lvlh').textContent='✔ '+uids.length+' تلميذ';}
   const k=url!==(L.url||'')?Date.now():(L.k||Date.now());
-  const v={url,t:$('lvt').value.trim(),ex:$('lvx').value,img:IMG,o:$('lvo').value,s:$('lvs').value,aud,uids,un,k};
+  const v={url,t:$('lvt').value.trim(),ex:$('lvx').value,img:IMG,o:$('lvo').value,s:$('lvs').value,aud,uids,un,nn,k};
   if(JSON.stringify(v).length>900000){sy('lvm',0,'الصورة كبيرة بزاف، اختار صورة أصغر.');return;}
   try{await lr().set(v);await gr().set({liveT:v.t,liveAt:$('lvat').value.trim(),liveAud:aud,liveU:uids},{merge:true});L=v;Object.assign(GL,{liveT:v.t,liveAt:$('lvat').value.trim(),liveAud:aud,liveU:uids});sy('lvm',1,'✔ حُفظ'+(GL.liveOn?'':' — الزر مازال مخفي، شغّلو فوق'));viewers();}
   catch(e){sy('lvm',0,'خطأ: '+(e.code||e.message));}};
