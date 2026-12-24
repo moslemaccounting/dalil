@@ -1424,7 +1424,7 @@ $('mds4').onclick=async()=>{const t=$('mdx4').value.trim();if(!t){say('mdm4',0,'
 <div id="mdl4" class="hide" style="position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center"><div style="background:#fff;width:100%;max-width:600px;border-radius:20px 20px 0 0;padding:16px">
 <h2 style="margin:0 0 6px">✉️ رسالة إلى <span id="mdt4"></span></h2><textarea id="mdx4" rows="5" placeholder="اكتب رسالتك هنا" style="width:100%;box-sizing:border-box"></textarea>
 <div class="bts"><button class="btn g" id="mds4">إرسال</button><button class="btn s" id="mdc4">إلغاء</button></div><div class="msg" id="mdm4"></div></div></div>
-<div style="position:fixed;bottom:2px;left:4px;font-size:9px;opacity:.4">v4.70</div><script>
+<div style="position:fixed;bottom:2px;left:4px;font-size:9px;opacity:.4">v4.72</div><script>
 /* ⚖️📊 القانون والاقتصاد: رفع المحتوى + التحكم في المفتوح للتجريبيين */
 (function(){const $=i=>document.getElementById(i);const fs=()=>firebase.firestore();
 const DEF={eco:{bac:['2026','2025'],sim:1,mock:1},law:{bac:['2026','2025'],sim:1,mock:1}},NM={eco:'📊 الاقتصاد والمناجمنت',law:'⚖️ القانون'};
@@ -1488,7 +1488,7 @@ const HTML=CSS+CSS2+'<div class="card lv4" id="lvcard">'+
  '<label>📌 عنوان الحصة</label><input id="lvt" placeholder="مثلاً: حل بكالوريا 2025 — التسويات">'+
  '<div class="r2"><div><label>الحالة</label><select id="lvm2"><option value="live">🔴 مباشر</option><option value="rp">▶ إعادة الحصة</option></select></div><div><label>🕗 وقت البداية</label><input type="datetime-local" id="lvts"></div></div>'+
  '<div class="hp">الوقت اختياري: قبلو يبان «يبدا بعد…»، وكي يوصل يولّي «🔴 مباشر الآن».</div>'+
- '<label>🎥 رابط اليوتيوب</label><input id="lvu" dir="ltr" placeholder="https://youtube.com/live/..."><div class="hp">دير اللايف «غير مدرج (Unlisted)» وبدّل الرابط في كل حصة.</div></div>'+
+ '<label>🎥 رابط اليوتيوب</label><input id="lvu" dir="ltr" placeholder="https://youtube.com/live/...">'+'<label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" id="lvny" style="width:auto" checked> 🔒 إخفاء أزرار يوتيوب (المشاركة، الرابط، الشعار)</label><div class="hp">مشغّل: كل الفيديو مغطّى إلا الوسط: التلميذ يقدر غير يشغّل ويوقف. ما يوصلش لزر المشاركة ولا الرابط ولا شعار يوتيوب.</div>'+'<div class="hp">دير اللايف «غير مدرج (Unlisted)» وبدّل الرابط في كل حصة.</div></div>'+
  '<div class="ls" id="lvsecA"><h4>② 👥 شكون يدخل</h4>'+
  '<label>يتفرج مباشرة</label><select id="lva"><option value="sub">المشتركين فقط</option><option value="all">كل الحسابات المفعّلة (حتى التجريبية)</option><option value="list">قائمة تلاميذ أختارهم</option></select>'+
  '<div id="lvlw" style="display:none"><label>🔎 ابحث عن تلميذ (الاسم، الرقم ولا اسم المستخدم)</label><input id="lvq" placeholder="اكتب حرفين ولا أكثر…"><div id="lvr" class="lvr"></div><label>✅ التلاميذ المختارين <small id="lvsc" style="font-weight:400"></small></label><div id="lvsel"></div><div class="hp" id="lvlh"></div></div>'+
@@ -1522,7 +1522,7 @@ function srch(){const U=getU(),q=$('lvq').value.trim().toLowerCase(),d=q.replace
 
 function fill(){$('lvon').checked=!!GL.liveOn;$('lvons').textContent=GL.liveOn?'✅ ظاهر':'مخفي';const s=$('gsLs');if(s)s.textContent=GL.liveOn?'🔴 ظاهر':'مخفي';
  $('lvt').value=GL.liveT||L.t||'';$('lvm2').value=GL.liveM||'live';$('lvts').value=GL.liveTs?(()=>{const d=new Date(+GL.liveTs),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes());})():'';$('lvu').value=L.url||'';$('lva').value=L.aud||GL.liveAud||'sub';$('lvo').value=L.o||'land';sideOpts();if(L.s)$('lvs').value=L.s;prev();
- $('lvcq').checked=GL.liveCq!==false;$('lvx').value=L.ex||'';IMG=L.img||'';shImg();SEL.clear();const U=getU();(L.uids||[]).forEach((id,i)=>{const u=U.find(x=>x.id===id);SEL.set(id,u?{u:u.u,n:u.name,t:u.tel}:{u:(L.un||[])[i]||id,n:(L.nn||[])[i]||''});});selDraw();lvl();}
+ $('lvcq').checked=GL.liveCq!==false;$('lvny').checked=L.ny!==false;$('lvx').value=L.ex||'';IMG=L.img||'';shImg();SEL.clear();const U=getU();(L.uids||[]).forEach((id,i)=>{const u=U.find(x=>x.id===id);SEL.set(id,u?{u:u.u,n:u.name,t:u.tel}:{u:(L.un||[])[i]||id,n:(L.nn||[])[i]||''});});selDraw();lvl();}
 function shImg(){$('lvim').style.display=IMG?'block':'none';if(IMG)$('lvim').src=IMG;$('lvfr').style.display=IMG?'block':'none';}
 function shrink(file){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const mx=1400,k=Math.min(1,mx/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);let q=.75,d=c.toDataURL('image/jpeg',q);while(d.length>650000&&q>.3){q-=.1;d=c.toDataURL('image/jpeg',q);}ok(d);};im.onerror=no;im.src=r.result;};r.onerror=no;r.readAsDataURL(file);});}
 async function viewers(){try{const q=await lr().collection('v').get();const k=L.k||0;const a=q.docs.map(d=>d.data()).filter(x=>(x.k||0)===k).sort((a,b)=>b.at-a.at);
@@ -1553,7 +1553,7 @@ function setup(){const Lst=$('gsl');if(!Lst){setTimeout(setup,500);return;}if($(
  $('lvsv').onclick=async()=>{const url=$('lvu').value.trim(),aud=$('lva').value;let uids=[],un=[];
   let nn=[];if(aud==='list'){if(!SEL.size){sy('lvm',0,'اختار تلميذ واحد على الأقل.');return;}uids=[...SEL.keys()];un=uids.map(id=>SEL.get(id).u||'');nn=uids.map(id=>SEL.get(id).n||'');$('lvlh').textContent='✔ '+uids.length+' تلميذ';}
   const k=url!==(L.url||'')?Date.now():(L.k||Date.now());
-  const v={url,t:$('lvt').value.trim(),ex:$('lvx').value,img:IMG,o:$('lvo').value,s:$('lvs').value,aud,uids,un,nn,k};
+  const v={url,t:$('lvt').value.trim(),ex:$('lvx').value,img:IMG,o:$('lvo').value,s:$('lvs').value,aud,uids,un,nn,k,ny:$('lvny').checked};
   if(JSON.stringify(v).length>900000){sy('lvm',0,'الصورة كبيرة بزاف، اختار صورة أصغر.');return;}
   try{await lr().set(v);const ts=$('lvts').value?new Date($('lvts').value).getTime():0,gm={liveT:v.t,liveAt:firebase.firestore.FieldValue.delete(),liveM:$('lvm2').value,liveTs:ts,liveAud:aud,liveU:uids};await gr().set(gm,{merge:true});if(QU&&k!==(L.k||0)){try{QU();}catch(_){}QU=null;}L=v;Object.assign(GL,gm,{liveAt:''});qSub();sy('lvm',1,'✔ حُفظ'+(GL.liveOn?'':' — الزر مازال مخفي، شغّلو فوق'));viewers();}
   catch(e){sy('lvm',0,'خطأ: '+(e.code||e.message));}};
@@ -1565,7 +1565,7 @@ function setup(){const Lst=$('gsl');if(!Lst){setTimeout(setup,500);return;}if($(
     for(let i=0;i<ops.length;i+=400){const b=fsx().batch();ops.slice(i,i+400).forEach(o=>o[0]==='u'?b.set(o[1],o[2],{merge:true}):b.delete(o[1]));await b.commit();}
     window.__lvKeep=keep;}
    for(const sc of ['c','v']){const q=await lr().collection(sc).get();for(let i=0;i<q.docs.length;i+=400){const b=fsx().batch();q.docs.slice(i,i+400).forEach(d=>b.delete(d.ref));await b.commit();}}
-   const FV=firebase.firestore.FieldValue,k=Date.now();const v={url:'',t:'',ex:'',img:'',o:L.o||'land',s:L.s||'r',aud:L.aud||'sub',uids:L.uids||[],un:L.un||[],nn:L.nn||[],k};
+   const FV=firebase.firestore.FieldValue,k=Date.now();const v={url:'',t:'',ex:'',img:'',ny:L.ny!==false,o:L.o||'land',s:L.s||'r',aud:L.aud||'sub',uids:L.uids||[],un:L.un||[],nn:L.nn||[],k};
    await lr().set(v);const gm={liveOn:false,liveT:'',liveTs:0,liveM:'live',liveOk:keep.length?keep:FV.delete(),liveAt:FV.delete()};await gr().set(gm,{merge:true});
    if(QU){try{QU();}catch(_){}QU=null;}QL=[];L=v;Object.assign(GL,{liveOn:false,liveT:'',liveTs:0,liveM:'live',liveOk:keep});IMG='';$('lvf').value='';fill();qSub();qDraw();viewers();
    try{window.dispatchEvent(new Event('lv5reset'));}catch(_){}sy('lvm',1,'✔ تصفّر كلش. '+(keep.length?keep.length+' تلميذ مازال عندهم حصص وبقاو مقبولين. ':'')+'عمّر الحصة الجديدة واضغط «حفظ»، ومن بعد شغّل الزر.');}
@@ -1692,7 +1692,7 @@ function setup(){const card=$('lvcard'),mp=$('mt4p'),tw=$('tW');if(!card||!mp||!
  document.head.insertAdjacentHTML('beforeend',CSS);
  const box=document.createElement('div');box.className='lrq';box.innerHTML='<div class="rg4" style="margin-top:10px"><div class="rgh"><div><b>🙋 زر «اطلب الدخول»</b><small>للي ماشي مسموحلهم</small></div><label class="sw4"><input type="checkbox" id="lvrqon"><span></span></label></div></div>'+
   '<div id="lvrqw"><label>طريقة الدخول</label><select id="lvrq"><option value="req">🙋 طلب — أنا نقبل ويدخل مباشرة</option><option value="pay">💳 دفع — يصوّر الوصل ويبعثو وأنا نقبل</option></select>'+
-  '<div id="lvpw"><label>💰 المبلغ (يبان للتلميذ فوق الزر وفي نافذة الدفع)</label><input id="lvpr" placeholder="مثلاً: 300 دج للحصة — 1000 دج لـ 4 حصص"><div class="hp" id="lvprv"></div><div class="hp">CCP / RIP / الاسم ياخذهم من صفحة الاشتراك.</div></div></div>'+
+  '<div id="lvpw"><label>💰 المبلغ (يبان للتلميذ فوق الزر وفي نافذة الدفع)</label><input id="lvpr" placeholder="مثلاً: 300 دج للحصة — 1000 دج لـ 4 حصص"><div class="hp" id="lvprv"></div><div class="hp" id="lvpay">⏳</div><button class="btn k" id="lvpgo" style="width:100%;margin-top:4px">✏️ تبديل CCP / RIP (الاشتراك والدفع)</button></div></div>'+
   '<div class="hp" id="lvrqoff">مطفي: الباقين يشوفو قفل 🔒 ورسالة الاشتراك.</div><div class="msg" id="lvrm"></div>'+
   '<div style="margin-top:8px;font-size:13.5px">الطلبات: <span id="lvrqc"></span></div><button class="btn s" id="lvrx" style="margin-top:6px;width:100%">➖ نهاية الحصة: نقص حصة للمقبولين</button>';
  {const sp=document.createElement('div');sp.className='ls';sp.id='lvsecP';sp.innerHTML='<h4>💳 الدفع وطلب الدخول</h4>';sp.appendChild(box);($('lvsecA')||card).after(sp);}
@@ -1715,6 +1715,9 @@ function setup(){const card=$('lvcard'),mp=$('mt4p'),tw=$('tW');if(!card||!mp||!
  const prv=()=>{const v=$('lvpr').value.trim(),e=$('lvprv');if(e)e.innerHTML=v?'التلميذ يشوف: <b>💰 '+e4(v)+'</b>':'<b style="color:#b83a3a">⚠️ اكتب المبلغ باش يعرف التلميذ شحال يدفع.</b>';};$('lvpr').addEventListener('input',prv);
  const pw=()=>{prv();const on=$('lvrqon').checked;$('lvrqw').style.display=on?'':'none';$('lvrqoff').style.display=on?'none':'';$('lvpw').style.display=$('lvrq').value==='pay'?'':'none';};
  const sv=async()=>{const m=$('lvrm'),on=$('lvrqon').checked,md=$('lvrq').value;try{await gr().set({liveReq:on?md:'lock',liveReqM:md,liveP:$('lvpr').value.trim()},{merge:true});GL.liveReq=on?md:'lock';m.className='msg ok';m.textContent=on?'✔ الزر ظاهر للي ماشي مسموحلهم':'✔ الزر مخفي';}catch(e){m.className='msg err';m.textContent='خطأ: '+(e.code||e.message);}};
+ const payI=()=>fsx().collection('public').doc('pay').get().then(d=>{const P=d.exists?d.data():{};$('lvpay').innerHTML='التلميذ ينسخ من النافذة: '+(P.ccp?'<br>CCP: <b dir="ltr">'+e4(P.ccp)+'</b>':'<br><b style="color:#b83a3a">⚠️ CCP فارغ</b>')+(P.rip?'<br>RIP: <b dir="ltr">'+e4(P.rip)+'</b>':'<br><b style="color:#b83a3a">⚠️ RIP فارغ</b>')+(P.name?'<br>باسم: <b>'+e4(P.name)+'</b>':'');}).catch(()=>{$('lvpay').textContent='';});payI();
+ $('lvpgo').onclick=()=>{const g=$('gsP');if(!g)return;const l=$('gsL');if(l)l.open=false;g.open=true;setTimeout(()=>{g.scrollIntoView({behavior:'smooth',block:'start'});const c=$('pyc');if(c)c.focus();},150);};
+ {const g=$('gsP');if(g)g.addEventListener('toggle',()=>{if(!g.open)payI();});}
  $('lvrqon').onchange=()=>{pw();sv();};$('lvrq').onchange=()=>{pw();sv();};$('lvpr').onchange=sv;
  window.addEventListener('lv5reset',()=>{GL.liveOk=(window.__lvKeep||[]).slice();draw();});
  $('lvrx').onclick=async()=>{if(!confirm('➖ نهاية الحصة: ننقصو حصة وحدة لكل المقبولين؟ (اللي يكمّل حصصو يخرج)'))return;
