@@ -1424,7 +1424,7 @@ $('mds4').onclick=async()=>{const t=$('mdx4').value.trim();if(!t){say('mdm4',0,'
 <div id="mdl4" class="hide" style="position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center"><div style="background:#fff;width:100%;max-width:600px;border-radius:20px 20px 0 0;padding:16px">
 <h2 style="margin:0 0 6px">✉️ رسالة إلى <span id="mdt4"></span></h2><textarea id="mdx4" rows="5" placeholder="اكتب رسالتك هنا" style="width:100%;box-sizing:border-box"></textarea>
 <div class="bts"><button class="btn g" id="mds4">إرسال</button><button class="btn s" id="mdc4">إلغاء</button></div><div class="msg" id="mdm4"></div></div></div>
-<div style="position:fixed;bottom:2px;left:4px;font-size:9px;opacity:.4">v4.56</div><script>
+<div style="position:fixed;bottom:2px;left:4px;font-size:9px;opacity:.4">v4.61</div><script>
 /* ⚖️📊 القانون والاقتصاد: رفع المحتوى + التحكم في المفتوح للتجريبيين */
 (function(){const $=i=>document.getElementById(i);const fs=()=>firebase.firestore();
 const DEF={eco:{bac:['2026','2025'],sim:1,mock:1},law:{bac:['2026','2025'],sim:1,mock:1}},NM={eco:'📊 الاقتصاد والمناجمنت',law:'⚖️ القانون'};
@@ -1513,7 +1513,7 @@ function srch(){const U=getU(),q=$('lvq').value.trim().toLowerCase(),d=q.replace
 
 function fill(){$('lvon').checked=!!GL.liveOn;$('lvons').textContent=GL.liveOn?'✅ ظاهر':'مخفي';const s=$('gsLs');if(s)s.textContent=GL.liveOn?'🔴 ظاهر':'مخفي';
  $('lvt').value=GL.liveT||L.t||'';$('lvm2').value=GL.liveM||'live';$('lvts').value=GL.liveTs?(()=>{const d=new Date(+GL.liveTs),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes());})():'';$('lvu').value=L.url||'';$('lva').value=L.aud||GL.liveAud||'sub';$('lvo').value=L.o||'land';sideOpts();if(L.s)$('lvs').value=L.s;prev();
- $('lvcq').checked=!!GL.liveCq;$('lvx').value=L.ex||'';IMG=L.img||'';shImg();SEL.clear();const U=getU();(L.uids||[]).forEach((id,i)=>{const u=U.find(x=>x.id===id);SEL.set(id,u?{u:u.u,n:u.name,t:u.tel}:{u:(L.un||[])[i]||id,n:(L.nn||[])[i]||''});});selDraw();lvl();}
+ $('lvcq').checked=GL.liveCq!==false;$('lvx').value=L.ex||'';IMG=L.img||'';shImg();SEL.clear();const U=getU();(L.uids||[]).forEach((id,i)=>{const u=U.find(x=>x.id===id);SEL.set(id,u?{u:u.u,n:u.name,t:u.tel}:{u:(L.un||[])[i]||id,n:(L.nn||[])[i]||''});});selDraw();lvl();}
 function shImg(){$('lvim').style.display=IMG?'block':'none';if(IMG)$('lvim').src=IMG;$('lvfr').style.display=IMG?'block':'none';}
 function shrink(file){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const mx=1400,k=Math.min(1,mx/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);let q=.75,d=c.toDataURL('image/jpeg',q);while(d.length>650000&&q>.3){q-=.1;d=c.toDataURL('image/jpeg',q);}ok(d);};im.onerror=no;im.src=r.result;};r.onerror=no;r.readAsDataURL(file);});}
 async function viewers(){try{const q=await lr().collection('v').get();const k=L.k||0;const a=q.docs.map(d=>d.data()).filter(x=>(x.k||0)===k).sort((a,b)=>b.at-a.at);
@@ -1610,6 +1610,77 @@ function setup(){const b=$('asave');if(!b){setTimeout(setup,600);return;}if($('a
  b.addEventListener('click',async()=>{const v=+$('av').value,u=$('au').value.trim();if(!v||!/^https?:\/\//.test(u))return;try{await gr().set({updMode:$('aum').value},{merge:true});}catch(_){}});
  const c=$('aclr');if(c)c.addEventListener('click',async()=>{try{await gr().set({updMode:'banner'},{merge:true});$('aum').value='banner';}catch(_){}});}
 ready(setup);})();
+</script>
+<script>
+/* 🙋 طلبات الدخول للايف + 💳 وصولات الدروس المباشرة
+   - القائمة المنظمة في أسفل تبويب «⏳ الطلبات» + فوق «🧾 رسائل الدفع»
+   - إشعار أحمر على «⏳ الطلبات» و«💬 الرسائل» و«🧾 رسائل الدفع»
+   - الضغط على أي طلب يفتح نافذة: ✔ تأكيد الدخول للايف / ✖ رفض (نفس فكرة الاشتراك) */
+(function(){const $=i=>document.getElementById(i);
+const fsx=()=>firebase.firestore(),gr=()=>fsx().collection('settings').doc('global'),rc=()=>fsx().collection('live').doc('cur').collection('r');
+const e4=t=>String(t==null?'':t).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+let R=[],GL={},FLT='w';
+const CSS='<style>'+
+'.lrq .lh{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 8px}.lrq .lh button{border:1px solid #ddd;background:#fff;border-radius:20px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}.lrq .lh button.on{background:#b83a3a;color:#fff;border-color:#b83a3a}'+
+'.lrq .tbl{border:1px solid #eee;border-radius:12px;overflow:hidden;background:#fff}.lrq .rw{display:grid;grid-template-columns:28px 1fr 74px 78px;gap:6px;align-items:center;padding:9px 8px;border-top:1px solid #f1f1f1;cursor:pointer;font-size:14px}.lrq .rw:first-child{border-top:0}'+
+'.lrq .rw.hd{background:#faf6f4;font-weight:700;font-size:12.5px;color:#7a5d55;cursor:default}.lrq .rw.w{background:#fff8f0}.lrq .rw b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lrq .rw small{color:#999;font-size:11.5px;display:block}'+
+'.lrq .bd{display:inline-block;border-radius:9px;padding:2px 7px;font-size:11.5px;font-weight:700;text-align:center}.lrq .bd.w{background:#fff0d6;color:#8a5a00}.lrq .bd.ok{background:#e5f5ea;color:#1f6b40}.lrq .bd.no{background:#fde8e8;color:#a12a2a}.lrq .em{padding:14px;color:#999;text-align:center}'+
+'.rdot{display:inline-block;background:#e53935;color:#fff;border-radius:9px;padding:0 6px;font-size:11px;margin-inline-start:4px}'+
+'#lrqs{position:fixed;inset:0;z-index:350;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}#lrqs>div{background:#fff;width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px;box-sizing:border-box;direction:rtl}'+
+'#lrqs h3{margin:0 0 4px}#lrqs .inf{color:#666;font-size:13.5px;line-height:1.8}#lrqs img{width:100%;border-radius:12px;margin:10px 0;cursor:zoom-in}#lrqs .bb{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;position:sticky;bottom:-16px;background:#fff;padding:10px 0 16px}#lrqs .bb button{border:0;border-radius:12px;padding:12px;font:inherit;font-weight:800;color:#fff;cursor:pointer}'+
+'#lrqs .ok{background:#2f8a57}#lrqs .no{background:#b83a3a}#lrqs .gr{background:#eee;color:#333!important;grid-column:1/-1}#lrqs .dl{background:#888;grid-column:1/-1}#lrqz{position:fixed;inset:0;z-index:400;background:rgba(0,0,0,.9);display:flex;align-items:center;justify-content:center}#lrqz img{max-width:96%;max-height:94%}'+
+'</style>';
+function tm(x){const d=new Date(x||0),p=n=>('0'+n).slice(-2);return p(d.getDate())+'-'+p(d.getMonth()+1)+' '+p(d.getHours())+':'+p(d.getMinutes());}
+function usr(id){let U=[];try{if(typeof users!=='undefined'&&Array.isArray(users))U=users;}catch(_){}if(!U.length&&window.__adm&&Array.isArray(window.__adm.users))U=window.__adm.users;return U.find(y=>y.id===id)||null;}
+function nm(x){const u=usr(x.uid);return u?(u.name||u.u||x.n):x.n;}
+const ST={w:['w','⏳ ينتظر'],ok:['ok','✔ دخل'],no:['no','✖ مرفوض']};
+function list(onlyPay){let A=R.filter(x=>!onlyPay||x.m==='pay');const c={w:0,ok:0,no:0};A.forEach(x=>c[x.st]=(c[x.st]||0)+1);
+ const B=(FLT==='all'?A:A.filter(x=>x.st===FLT)).sort((a,b)=>(b.at||0)-(a.at||0));
+ const ch=[['w','⏳ ينتظر ('+c.w+')'],['ok','✔ دخلو ('+c.ok+')'],['no','✖ مرفوضين ('+c.no+')'],['all','الكل ('+A.length+')']].map(([k,l])=>'<button data-rf="'+k+'" class="'+(FLT===k?'on':'')+'">'+l+'</button>').join('');
+ return '<div class="lh">'+ch+'</div><div class="tbl"><div class="rw hd"><span>#</span><span>التلميذ</span><span>النوع</span><span>الحالة</span></div>'+
+  (B.map((x,i)=>'<div class="rw '+(x.st==='w'?'w':'')+'" data-ro="'+x.id+'"><span>'+(i+1)+'</span><span><b>'+e4(nm(x))+'</b><small dir="ltr">'+tm(x.at)+'</small></span><span>'+(x.m==='pay'?'💳 وصل':'🙋 طلب')+'</span><span><i class="bd '+ST[x.st||'w'][0]+'">'+ST[x.st||'w'][1]+'</i></span></div>').join('')||'<div class="em">ما كاين والو هنا.</div>')+'</div>';}
+function badge(btn,id,n){const b=btn&&document.querySelector(btn);if(!b)return;let s=$(id);if(!s){s=document.createElement('span');s.id=id;s.className='rdot';b.appendChild(s);}s.textContent=n;s.style.display=n?'':'none';}
+function draw(){const w=R.filter(x=>x.st==='w').length,wp=R.filter(x=>x.st==='w'&&x.m==='pay').length;
+ const t=$('lrqT');if(t)t.innerHTML='<h2>🔴 طلبات الدخول للايف'+(w?' <span class="rdot">'+w+'</span>':'')+'</h2><div style="color:var(--m);font-size:12.5px;margin-bottom:4px">اضغط على أي تلميذ باش تشوف الوصل وتأكد ولا ترفض.</div>'+list(false);
+ const p=$('lrq4');if(p)p.innerHTML='<h2>🔴 وصولات الدروس المباشرة'+(wp?' <span class="rdot">'+wp+'</span>':'')+'</h2>'+list(true)+'<hr style="border:0;border-top:1px dashed #ddd;margin:14px 0">';
+ const c=$('lvrqc');if(c)c.innerHTML=(w?'<span class="rdot">'+w+' ينتظر</span> ':'')+((GL.liveOk||[]).length)+' مقبول — القائمة في «⏳ الطلبات»';
+ badge('[data-t="tW"]','rdW',w);badge('[data-t="tM"]','rdM',wp);badge('#sgP','rdP',wp);badge('#gsL summary span','rdL',w);
+ const sh=$('lrqs');if(sh&&sh.dataset.id){const x=R.find(y=>y.id===sh.dataset.id);if(x)sheet(x.id,true);}}
+function sheet(id,re){const x=R.find(y=>y.id===id);if(!x)return;let m=$('lrqs');if(!m){m=document.createElement('div');m.id='lrqs';document.body.appendChild(m);m.onclick=onSheet;}m.dataset.id=id;
+ const u=usr(x.uid)||{};
+ m.innerHTML='<div><h3>'+(x.m==='pay'?'💳 وصل دفع — الدرس المباشر':'🙋 طلب دخول للايف')+'</h3><div class="inf"><b>'+e4(nm(x))+'</b><br>اسم المستخدم: <span dir="ltr">'+e4(u.u||x.n)+'</span>'+(u.tel?'<br>الهاتف: <span dir="ltr">'+e4(u.tel)+'</span>':'')+'<br>الوقت: <span dir="ltr">'+tm(x.at)+'</span><br>الحالة: <i class="bd '+ST[x.st||'w'][0]+'" style="border-radius:9px;padding:2px 8px;font-style:normal">'+ST[x.st||'w'][1]+'</i></div>'+
+  (x.img?'<img src="'+x.img+'" data-rz="1">':'')+
+  '<div class="bb">'+(x.st!=='ok'?'<button class="ok" data-sa="1">✔ تأكيد الدخول للايف</button>':'')+(x.st==='w'?'<button class="no" data-sn="1">✖ رفض</button>':'')+(x.st==='ok'?'<button class="no" data-sx="1" style="grid-column:1/-1">🚫 إلغاء دخولو</button>':'')+(x.st!=='w'?'<button class="dl" data-sd="1">🗑 حذف الطلب</button>':'')+'<button class="gr" data-sc="1">رجوع</button></div></div>';}
+function closeSheet(){const m=$('lrqs');if(m)m.remove();}
+async function onSheet(e){const m=$('lrqs');if(!m)return;if(e.target===m){closeSheet();return;}const id=m.dataset.id;
+ const z=e.target.closest('[data-rz]');if(z){const o=document.createElement('div');o.id='lrqz';o.innerHTML='<img src="'+z.src+'">';o.onclick=()=>o.remove();document.body.appendChild(o);return;}
+ const k=e.target.closest('[data-sa],[data-sn],[data-sx],[data-sd],[data-sc]');if(!k)return;if(k.dataset.sc){closeSheet();return;}
+ k.disabled=true;const FV=firebase.firestore.FieldValue;
+ try{if(k.dataset.sa){const b=fsx().batch();b.set(rc().doc(id),{st:'ok',ot:Date.now()},{merge:true});b.set(gr(),{liveOk:FV.arrayUnion(id)},{merge:true});await b.commit();GL.liveOk=[...new Set((GL.liveOk||[]).concat([id]))];}
+  if(k.dataset.sn)await rc().doc(id).set({st:'no',ot:Date.now()},{merge:true});
+  if(k.dataset.sx){const b=fsx().batch();b.set(rc().doc(id),{st:'no',ot:Date.now()},{merge:true});b.set(gr(),{liveOk:FV.arrayRemove(id)},{merge:true});await b.commit();GL.liveOk=(GL.liveOk||[]).filter(y=>y!==id);}
+  if(k.dataset.sd){const b=fsx().batch();b.delete(rc().doc(id));b.set(gr(),{liveOk:FV.arrayRemove(id)},{merge:true});await b.commit();GL.liveOk=(GL.liveOk||[]).filter(y=>y!==id);}
+  closeSheet();const r=R.find(y=>y.id===id);if(r){if(k.dataset.sa)r.st='ok';if(k.dataset.sn||k.dataset.sx)r.st='no';}if(k.dataset.sd)R=R.filter(y=>y.id!==id);draw();}
+ catch(er){k.disabled=false;alert('خطأ: '+(er.code||er.message));}}
+function onList(e){const f=e.target.closest('[data-rf]');if(f){FLT=f.dataset.rf;draw();return;}const o=e.target.closest('[data-ro]');if(o)sheet(o.dataset.ro);}
+function setup(){const card=$('lvcard'),mp=$('mt4p'),tw=$('tW');if(!card||!mp||!tw){setTimeout(setup,700);return;}if($('lvrq'))return;
+ document.head.insertAdjacentHTML('beforeend',CSS);
+ const box=document.createElement('div');box.className='lrq';box.innerHTML='<label>🙋 اللي ماشي مسموحلهم (كي يضغطو على الزر)</label><select id="lvrq"><option value="lock">🔒 مقفول — يشوفو رسالة الاشتراك</option><option value="req">🙋 طلب الدخول — أنا نقبل ويدخل مباشرة</option><option value="pay">💳 دفع — يصوّر الوصل ويبعثو وأنا نقبل</option></select>'+
+  '<div id="lvpw"><label>💰 ثمن الحصة (يبان للتلميذ)</label><input id="lvpr" placeholder="مثلاً: 300 دج للحصة"><div class="hp">بيانات الدفع (CCP / RIP / الاسم) ياخذهم من صفحة الاشتراك.</div></div><div class="msg" id="lvrm"></div>'+
+  '<div style="margin-top:8px;font-size:13.5px">🙋 الطلبات: <span id="lvrqc"></span></div><button class="btn s" id="lvrx" style="margin-top:6px">🗑 تصفير المقبولين (حصة جديدة)</button>';
+ const lw=$('lvlw');(lw||card.lastChild).after(box);
+ const tb=document.createElement('div');tb.className='card lrq';tb.id='lrqT';tw.appendChild(tb);
+ const pb=document.createElement('div');pb.id='lrq4';pb.className='lrq';mp.insertBefore(pb,mp.firstChild);
+ tb.addEventListener('click',onList);pb.addEventListener('click',onList);
+ const pw=()=>{$('lvpw').style.display=$('lvrq').value==='pay'?'':'none';};
+ const sv=async()=>{const m=$('lvrm');try{await gr().set({liveReq:$('lvrq').value,liveP:$('lvpr').value.trim()},{merge:true});GL.liveReq=$('lvrq').value;m.className='msg ok';m.textContent='✔ حُفظ';}catch(e){m.className='msg err';m.textContent='خطأ: '+(e.code||e.message);}};
+ $('lvrq').onchange=()=>{pw();sv();};$('lvpr').onchange=sv;
+ $('lvrx').onclick=async()=>{if(!confirm('نصفّرو قائمة اللي دخلو بالطلب/الدفع؟ (لازم يعاودو يطلبو)'))return;try{const q=await rc().get(),b=fsx().batch();q.docs.forEach(d=>b.delete(d.ref));b.set(gr(),{liveOk:firebase.firestore.FieldValue.delete()},{merge:true});await b.commit();GL.liveOk=[];R=[];draw();}catch(e){alert('خطأ: '+(e.code||e.message));}};
+ gr().get().then(g=>{GL=g.exists?g.data():{};$('lvrq').value=GL.liveReq||'lock';$('lvpr').value=GL.liveP||'';pw();draw();}).catch(()=>{});
+ rc().onSnapshot(sn=>{R=sn.docs.map(d=>Object.assign({id:d.id},d.data()));draw();},()=>{});
+ setInterval(()=>{const w=R.filter(x=>x.st==='w').length;if(w&&!$('rdW'))draw();},3000);}
+(function w(){try{if(window.firebase&&firebase.apps&&firebase.apps.length&&firebase.auth().currentUser){setup();return;}}catch(_){}setTimeout(w,700);})();
+})();
 </script>
 </body>
 </html>
