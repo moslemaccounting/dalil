@@ -31,6 +31,7 @@ body{margin:0;font-family:Cairo,system-ui,sans-serif;background:#f7f3f1;color:#2
 .lc button:disabled{opacity:.6}
 #msg{min-height:22px;margin-top:12px;font-size:14px;color:#b83a3a;font-weight:600}
 .note{margin-top:10px;font-size:12.5px;color:#7a6f6a}
+.fg5{display:block;text-align:center;margin-top:12px;color:#b83a3a;font-weight:700;font-size:14.5px;text-decoration:none}.fg5:active{opacity:.6}
 .lc button.b2{background:#fff;color:#b83a3a;border:1.5px solid #b83a3a;margin-top:12px;font-size:15px}
 #rmsg{min-height:22px;margin-top:12px;font-size:14px;color:#b83a3a;font-weight:600;line-height:1.7}#rmsg.ok{color:#1e7a3c}
 .pend{background:#fff7e0;border:1px solid #f0c36d;color:#7a5200;border-radius:12px;padding:10px;margin-top:10px;font-size:14px;line-height:1.8;font-weight:600}
@@ -91,6 +92,7 @@ window.APP_HOSTS = [];
     <label>كلمة المرور</label><input id="pw" class="u" type="password" autocomplete="current-password" required>
     <button id="bt">دخول</button>
     <div id="msg"></div>
+    <a id="fgt" class="fg5" href="#" hidden>🔑 نسيت كلمة المرور أو اسم المستخدم؟</a>
     <div class="note" id="nt0">للحصول على حساب تواصل مع الأستاذ مسلم بلعالم</div>
     <button type="button" id="rgo" class="b2" hidden>🆕 إنشاء حساب جديد</button>
     <div id="ct" hidden></div>
@@ -146,21 +148,24 @@ const ERR={'auth/invalid-credential':'اسم المستخدم أو كلمة ال
 function showCt(c){const el=$('ct');if(!c||!c.phone){el.hidden=true;return;}const ph=c.phone.replace(/[^0-9+]/g,''),
   intl=ph.startsWith('+')?ph.slice(1):ph.startsWith('0')?'213'+ph.slice(1):ph;
   el.innerHTML=(c.msg?'<div class="ctm">'+c.msg.replace(/</g,'&lt;')+'</div>':'')+'<div class="ctn" dir="ltr">'+ph+'</div><div class="ctb"><a class="ca" href="tel:'+ph+'">📞 اتصال</a><a class="cw" href="https://wa.me/'+intl+'">💬 واتساب</a></div>';el.hidden=false;}
-try{showCt(JSON.parse(localStorage.getItem('dl_ct')||'null'));}catch(_){}
-db.collection('public').doc('contact').get().then(d=>{const c=d.exists?d.data():null;try{localStorage.setItem('dl_ct',JSON.stringify(c));}catch(_){}showCt(c);}).catch(()=>{});
+function fgt5(c){const a=$('fgt');if(!a)return;const n=c&&(c.bot||c.phone);if(!n){a.hidden=true;return;}const ph=String(n).replace(/[^0-9+]/g,''),intl=ph.startsWith('+')?ph.slice(1):ph.startsWith('0')?'213'+ph.slice(1):ph;a.href='https://wa.me/'+intl+'?text='+encodeURIComponent(c.bot?'نسيت كلمة المرور':'السلام عليكم أستاذ، نسيت كلمة المرور تاع حسابي في تطبيق دليل التسوية.');a.hidden=false;}
+try{const c0=JSON.parse(localStorage.getItem('dl_ct')||'null');showCt(c0);fgt5(c0);}catch(_){}
+db.collection('public').doc('contact').get().then(d=>{const c=d.exists?d.data():null;try{localStorage.setItem('dl_ct',JSON.stringify(c));}catch(_){}showCt(c);fgt5(c);}).catch(()=>{});
 // ===== waiting screen (v18) =====
 let WUNS=null;
 function showWait(uid,d){$('gate').hidden=false;$('app').hidden=true;$('lf').hidden=true;$('rf').hidden=true;$('wt').hidden=false;window.scrollTo(0,0);
   $('wtn').innerHTML=(d&&d.name?esc(d.name)+'<br>':'')+'اسم المستخدم: <b dir="ltr">'+esc(d&&d.u||'')+'</b>';
   let c=null;try{c=JSON.parse(localStorage.getItem('dl_ct')||'null');}catch(_){}
-  if(c&&c.phone){const ph=c.phone.replace(/[^0-9+]/g,''),intl=ph.startsWith('+')?ph.slice(1):ph.startsWith('0')?'213'+ph.slice(1):ph;
+  if(c&&c.phone){const ph=String((c.wb&&c.bot)||c.phone).replace(/[^0-9+]/g,''),intl=ph.startsWith('+')?ph.slice(1):ph.startsWith('0')?'213'+ph.slice(1):ph;
     const t='السلام عليكم أستاذ، أنا '+(d&&d.name||'')+'، سجّلت في تطبيق دليل التسوية باسم المستخدم: '+(d&&d.u||'')+' — أريد تفعيل حسابي.';
     $('wtw').href='https://wa.me/'+intl+'?text='+encodeURIComponent(t);$('wtw').hidden=false;}
   if(WUNS)WUNS();
-  WUNS=db.collection('users').doc(uid).onSnapshot(x=>{const u=x.exists?x.data():null;
+  const WCHK=x=>{if(WDONE)return;const u=x.exists?x.data():null;
     if(!u){WUNS&&WUNS();alertOut('لم يُقبل طلب التسجيل. تواصل مع الأستاذ.');return;}
-    if(u.active&&u.exp&&u.exp.toDate()>new Date()){WUNS&&WUNS();$('wti').textContent='🎉';$('wth').textContent='تم قبولك!';$('wtp').textContent='مرحباً بك في دليل التسوية… جاري فتح التطبيق';$('wtw').hidden=true;$('wto').hidden=true;setTimeout(()=>location.reload(),1800);}
-  },()=>{});}
+    if(u.active&&u.exp&&u.exp.toDate()>new Date()){WUNS&&WUNS();$('wti').textContent='🎉';$('wth').textContent='تم قبولك!';$('wtp').textContent='مرحباً بك في دليل التسوية… جاري فتح التطبيق';$('wtw').hidden=true;$('wto').hidden=true;WDONE=true;setTimeout(()=>location.reload(),700);}
+  };WDONE=false;const WREF=db.collection('users').doc(uid);WUNS=WREF.onSnapshot(WCHK,()=>{});
+  WPOLL=()=>{if(!$('wt').hidden&&!WDONE){try{db.enableNetwork&&db.enableNetwork();}catch(_){}WREF.get({source:'server'}).then(WCHK).catch(()=>{});}};}
+var WDONE=false,WPOLL=null;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&WPOLL){WPOLL();setTimeout(()=>WPOLL&&WPOLL(),2500);setTimeout(()=>WPOLL&&WPOLL(),6000);}});window.addEventListener('focus',()=>{WPOLL&&WPOLL();});
 $('wto').onclick=()=>{if(WUNS)WUNS();$('wt').hidden=true;$('lf').hidden=false;auth.signOut();};
 function esc(t){return String(t).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));}
 // ===== self registration (v16) =====
@@ -190,7 +195,7 @@ $('rf').onsubmit=async e=>{e.preventDefault();const M=$('rmsg');M.className='';
   }catch(er){REG=false;try{if(auth.currentUser)await auth.signOut();}catch(_){}
     M.textContent=er.code==='auth/email-already-in-use'?'اسم المستخدم هذا مأخوذ، اختر اسماً آخر.':er.code==='auth/network-request-failed'?'لا يوجد اتصال بالإنترنت.':er.code==='permission-denied'?'التسجيل مغلق حالياً. تواصل مع الأستاذ.':'تعذر التسجيل ('+(er.code||er.message)+')';}
   $('rb').disabled=false;};
-$('lf').onsubmit=e=>{e.preventDefault();let u=$('em').value.trim().toLowerCase();if(!u.includes('@'))u+='@'+USER_DOMAIN;
+$('lf').onsubmit=e=>{e.preventDefault();let u=$('em').value.trim().toLowerCase();if(/^[+0-9\s]{9,15}$/.test(u)&&!$('em').dataset.ph){$('msg').innerHTML='📱 اكتب <b>اسم المستخدم</b> ماشي رقم الهاتف.<br>نسيتو؟ اضغط «🔑 نسيت كلمة المرور أو اسم المستخدم؟» تحت، ويجيك في الواتساب.';return;}if(!u.includes('@'))u+='@'+USER_DOMAIN;
   $('bt').disabled=true;$('msg').textContent='';
   auth.signInWithEmailAndPassword(u,$('pw').value).catch(er=>{$('msg').textContent=ERR[er.code]||'تعذر الدخول ('+er.code+')';$('bt').disabled=false;});};
 
