@@ -1424,7 +1424,7 @@ $('mds4').onclick=async()=>{const t=$('mdx4').value.trim();if(!t){say('mdm4',0,'
 <div id="mdl4" class="hide" style="position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center"><div style="background:#fff;width:100%;max-width:600px;border-radius:20px 20px 0 0;padding:16px">
 <h2 style="margin:0 0 6px">✉️ رسالة إلى <span id="mdt4"></span></h2><textarea id="mdx4" rows="5" placeholder="اكتب رسالتك هنا" style="width:100%;box-sizing:border-box"></textarea>
 <div class="bts"><button class="btn g" id="mds4">إرسال</button><button class="btn s" id="mdc4">إلغاء</button></div><div class="msg" id="mdm4"></div></div></div>
-<div style="position:fixed;bottom:2px;left:4px;font-size:9px;opacity:.4">v4.78</div><script>
+<div style="position:fixed;bottom:2px;left:4px;font-size:9px;opacity:.4">v4.85</div><script>
 /* ⚖️📊 القانون والاقتصاد: رفع المحتوى + التحكم في المفتوح للتجريبيين */
 (function(){const $=i=>document.getElementById(i);const fs=()=>firebase.firestore();
 const DEF={eco:{bac:['2026','2025'],sim:1,mock:1},law:{bac:['2026','2025'],sim:1,mock:1}},NM={eco:'📊 الاقتصاد والمناجمنت',law:'⚖️ القانون'};
@@ -1470,7 +1470,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  const af=document.getElementById('gsE');if(af&&af.parentNode===L)af.after(d);else L.appendChild(d);
  d.querySelector('.gb').appendChild(c);})();
 </script>
-<script>setInterval(()=>{const e=document.getElementById('gmst');if(e&&e.textContent&&!/كل المواد/.test(e.textContent))e.textContent+=' · في كل المواد (المحاسبة، الاقتصاد، القانون)';},1000);</script>
+<script>(function w(){const e=document.getElementById('gmst');if(!e){setTimeout(w,800);return;}if(document.getElementById('gmall'))return;const n=document.createElement('div');n.id='gmall';n.style.cssText='font-size:12px;color:#7a6f6a;margin-top:2px';n.textContent='يطبّق على كل المواد: المحاسبة، الاقتصاد، القانون';e.after(n);})();</script>
 <script>
 /* 🔴 اللايف المباشر — في ⚙️ الإعدادات */
 (function(){const $=i=>document.getElementById(i);
@@ -1730,6 +1730,36 @@ function setup(){const card=$('lvcard'),mp=$('mt4p'),tw=$('tW');if(!card||!mp||!
  gr().get().then(g=>{GL=g.exists?g.data():{};const q0=GL.liveReq||'lock';$('lvrqon').checked=q0==='req'||q0==='pay';$('lvrq').value=(q0==='req'||q0==='pay')?q0:(GL.liveReqM||'req');$('lvpr').value=GL.liveP||'';pw();draw();}).catch(()=>{});
  rc().onSnapshot(sn=>{R=sn.docs.map(d=>Object.assign({id:d.id},d.data()));draw();},()=>{});
  setInterval(()=>{const w=R.filter(x=>x.st==='w').length;if(w&&!$('rdW'))draw();},3000);}
+(function w(){try{if(window.firebase&&firebase.apps&&firebase.apps.length&&firebase.auth().currentUser){setup();return;}}catch(_){}setTimeout(w,700);})();
+})();
+</script>
+<script>
+/* 📒 المحاسبة في بطاقة «المفتوح للتجريبيين»: البكالوريات + وحدات اختبر معلوماتك */
+(function(){const $=i=>document.getElementById(i);const fsx=()=>firebase.firestore();
+const UN=[['u2','02 الاهتلاكات ونقص قيمة التثبيتات'],['u3','03 تسوية المخزونات'],['u4','04 تسويات عناصر الأصول الأخرى'],['u5','05 مؤونات حسابات الخصوم غير الجارية'],['u6','06 تسوية الأعباء والمنتوجات'],['u8','08 تحليل النتائج حسب الطبيعة'],['u9','09 تحليل النتائج حسب الوظيفة'],['u10','10 إعداد وتحليل الميزانية الوظيفية'],['u12','12 القروض العادية'],['u13','13 اختيار المشاريع الاستثمارية'],['u15','المحاسبة التحليلية']];
+function setup(){const card=$('sjcard'),cfg=$('sjcfg');if(!card||!cfg){setTimeout(setup,700);return;}if($('acf5'))return;
+ const h=card.querySelector('h2');if(h)h.textContent='🔓 المواد: المحاسبة، الاقتصاد، القانون';
+ const d=document.createElement('div');d.id='acf5';d.style.cssText='border:1px solid #eee;border-radius:12px;padding:10px;margin-top:10px';
+ d.innerHTML='<b>📒 التسيير المحاسبي والمالي</b><div style="font-size:13px;color:var(--m);margin:6px 0">البكالوريات المفتوحة للتجريبيين:</div>'+
+  '<label style="display:flex;gap:8px;align-items:center;font-size:13.5px"><input type="checkbox" id="acfall" style="width:auto"> كل البكالوريات مفتوحة</label><div id="acfy" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">⏳</div>'+
+  '<div style="font-size:13px;color:var(--m);margin:10px 0 6px">«اختبر معلوماتك» — الوحدات المفتوحة للتجريبيين:</div>'+
+  '<label style="display:flex;gap:8px;align-items:center;font-size:13.5px"><input type="checkbox" id="acfta" style="width:auto"> كل الوحدات مفتوحة</label><div id="acft" style="display:grid;grid-template-columns:1fr;gap:4px;margin-top:6px"></div>'+
+  '<div class="bts"><button class="btn g" id="acfsv">💾 حفظ المحاسبة</button></div><div class="msg" id="acfm"></div>';
+ cfg.parentNode.insertBefore(d,cfg);
+ const chip=(attr,v,t,on)=>'<label style="border:1px solid #ddd;border-radius:10px;padding:4px 8px;font-size:13px;display:flex;gap:6px;align-items:center"><input type="checkbox" '+attr+'="'+v+'" style="width:auto"'+(on?' checked':'')+'> '+t+'</label>';
+ let YS=[],L=null;
+ const dim=()=>{$('acfy').style.opacity=$('acfall').checked?'.4':'1';$('acft').style.opacity=$('acfta').checked?'.4':'1';};
+ (async()=>{let g={};try{const x=await fsx().collection('settings').doc('global').get();g=x.exists?x.data():{};}catch(_){}
+  try{if(window.BAC_DATA)L=window.BAC_DATA.L;else{const x=await fsx().collection('bac').doc('_list').get();if(x.exists)L=JSON.parse(x.data().j||'[]');}}catch(_){}
+  YS=(L||[]).map(x=>String(x.y));const ab=Array.isArray(g.accBacFree)?g.accBacFree.map(String):null;$('acfall').checked=!ab;
+  $('acfy').innerHTML=YS.length?YS.map(y=>chip('data-acy',y,y,ab?ab.includes(y):false)).join(''):'<span style="color:var(--m)">ارفع البكالوريات أولاً.</span>';
+  const at=Array.isArray(g.accTestFree)?g.accTestFree:null;$('acfta').checked=!at;$('acft').innerHTML=UN.map(([k,t])=>chip('data-act',k,t,at?at.includes(k):false)).join('');dim();})();
+ d.addEventListener('change',dim);
+ $('acfsv').onclick=async()=>{const m=$('acfm'),F=firebase.firestore.FieldValue;const allY=$('acfall').checked,ys=[...d.querySelectorAll('[data-acy]:checked')].map(x=>x.dataset.acy);const allT=$('acfta').checked,ts=[...d.querySelectorAll('[data-act]:checked')].map(x=>x.dataset.act);
+  try{m.className='msg';m.textContent='⏳ جاري الحفظ…';await fsx().collection('settings').doc('global').set({accBacFree:allY?F.delete():ys,accTestFree:allT?F.delete():ts},{merge:true});
+   if(L&&L.length){const b=fsx().batch();L.forEach(x=>(x.s||[]).forEach(s=>{if(s.ok)b.set(fsx().collection('bac').doc(x.y+'_'+s.s),{free:allY||ys.includes(String(x.y))},{merge:true});}));b.set(fsx().collection('bac').doc('_list'),{free:true},{merge:true});await b.commit();}
+   m.className='msg ok';m.textContent='✔ حُفظ. البكالوريات: '+(allY?'كلها':ys.join('، ')||'حتى وحدة')+' · الوحدات: '+(allT?'كلها':ts.length+' وحدة');}
+  catch(e){m.className='msg err';m.textContent='خطأ: '+(e.code||e.message);}};}
 (function w(){try{if(window.firebase&&firebase.apps&&firebase.apps.length&&firebase.auth().currentUser){setup();return;}}catch(_){}setTimeout(w,700);})();
 })();
 </script>
