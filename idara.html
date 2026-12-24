@@ -1424,7 +1424,7 @@ $('mds4').onclick=async()=>{const t=$('mdx4').value.trim();if(!t){say('mdm4',0,'
 <div id="mdl4" class="hide" style="position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center"><div style="background:#fff;width:100%;max-width:600px;border-radius:20px 20px 0 0;padding:16px">
 <h2 style="margin:0 0 6px">✉️ رسالة إلى <span id="mdt4"></span></h2><textarea id="mdx4" rows="5" placeholder="اكتب رسالتك هنا" style="width:100%;box-sizing:border-box"></textarea>
 <div class="bts"><button class="btn g" id="mds4">إرسال</button><button class="btn s" id="mdc4">إلغاء</button></div><div class="msg" id="mdm4"></div></div></div>
-<div style="position:fixed;bottom:2px;left:4px;font-size:9px;opacity:.4">v4.72</div><script>
+<div style="position:fixed;bottom:2px;left:4px;font-size:9px;opacity:.4">v4.78</div><script>
 /* ⚖️📊 القانون والاقتصاد: رفع المحتوى + التحكم في المفتوح للتجريبيين */
 (function(){const $=i=>document.getElementById(i);const fs=()=>firebase.firestore();
 const DEF={eco:{bac:['2026','2025'],sim:1,mock:1},law:{bac:['2026','2025'],sim:1,mock:1}},NM={eco:'📊 الاقتصاد والمناجمنت',law:'⚖️ القانون'};
@@ -1470,6 +1470,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  const af=document.getElementById('gsE');if(af&&af.parentNode===L)af.after(d);else L.appendChild(d);
  d.querySelector('.gb').appendChild(c);})();
 </script>
+<script>setInterval(()=>{const e=document.getElementById('gmst');if(e&&e.textContent&&!/كل المواد/.test(e.textContent))e.textContent+=' · في كل المواد (المحاسبة، الاقتصاد، القانون)';},1000);</script>
 <script>
 /* 🔴 اللايف المباشر — في ⚙️ الإعدادات */
 (function(){const $=i=>document.getElementById(i);
