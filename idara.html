@@ -487,7 +487,7 @@ async function fbCount(where){const t=await auth.currentUser.getIdToken();const 
  const j=await r.json();return +(((j[0]||{}).result||{}).aggregateFields||{}).n?.integerValue;}
 let CKT=0,CKB=false,CKF='';async function cntCheck(force){if(CKB||!users||!LD||!auth.currentUser)return;if(!force&&Date.now()-CKT<300000)return;CKB=true;CKT=Date.now();
  try{const [n,a]=await Promise.all([fbCount(),fbCount(['active',true])]);if(isNaN(n)||isNaN(a))return;const la=users.filter(u=>u.active===true).length;
-  if((n!==users.length||a!==la)&&CKF!==n+'/'+a){CKF=n+'/'+a;if(AUNS){AUNS();AUNS=null;}if(SUNS){SUNS();SUNS=null;}await load(true);toast('✔ القائمة تطابقت مع Firebase');}}catch(_){}finally{CKB=false;}}
+  if((n!==users.length||a!==la)&&CKF!==n+'/'+a){CKF=n+'/'+a;if(AUNS){AUNS();AUNS=null;}if(SUNS){SUNS();SUNS=null;}await load(true);}}catch(_){}finally{CKB=false;}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>cntCheck(),1500);});setInterval(()=>{if(!document.hidden)cntCheck();},300000);
 async function load(full){
   const fd=new Date().toDateString();
@@ -1424,7 +1424,7 @@ $('mds4').onclick=async()=>{const t=$('mdx4').value.trim();if(!t){say('mdm4',0,'
 <div id="mdl4" class="hide" style="position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center"><div style="background:#fff;width:100%;max-width:600px;border-radius:20px 20px 0 0;padding:16px">
 <h2 style="margin:0 0 6px">✉️ رسالة إلى <span id="mdt4"></span></h2><textarea id="mdx4" rows="5" placeholder="اكتب رسالتك هنا" style="width:100%;box-sizing:border-box"></textarea>
 <div class="bts"><button class="btn g" id="mds4">إرسال</button><button class="btn s" id="mdc4">إلغاء</button></div><div class="msg" id="mdm4"></div></div></div>
-<div style="position:fixed;bottom:2px;left:4px;font-size:9px;opacity:.4">v4.94</div><script>
+<div style="position:fixed;bottom:2px;left:4px;font-size:9px;opacity:.4">v5.18</div><script>
 /* ⚖️📊 القانون والاقتصاد: رفع المحتوى + التحكم في المفتوح للتجريبيين */
 (function(){const $=i=>document.getElementById(i);const fs=()=>firebase.firestore();
 const DEF={eco:{bac:['2026','2025'],sim:1,mock:1},law:{bac:['2026','2025'],sim:1,mock:1}},NM={eco:'📊 الاقتصاد والمناجمنت',law:'⚖️ القانون'};
@@ -1579,10 +1579,11 @@ function setup(){const Lst=$('gsl');if(!Lst){setTimeout(setup,500);return;}if($(
 <script>
 /* ⚙️ ترتيب الإعدادات: العناصر المتشابهة تحت بعض */
 (function(){const ORD=[
- ['👥 الحسابات والتسجيل',['gsG','gsW','gsQ','gsD','gsR']],
- ['💳 الاشتراك والتواصل',['gsP','gsC','gsN']],
- ['📚 المحتوى والأقسام',['gsS','gsT','gsE','gsV','gsK']],
- ['🔴 الدروس المباشرة',['gsL']]];
+ ['👥 الحسابات والتفعيل',['gsG','gsW','gsQ','gsD']],
+ ['💳 الاشتراك والتجربة',['gsP','gsFR','gsR']],
+ ['📚 المواد والتحفيظ',['gsS','gsT','gsK']],
+ ['🏠 شاشة التلميذ',['gsV','gsBD','gsL']],
+ ['📣 التواصل والإشعارات',['gsC','gsN']]];
 const st=document.createElement('style');st.textContent='.gsh5{font-weight:800;color:#8f2a2a;font-size:14px;margin:16px 4px 6px;padding-bottom:4px;border-bottom:2px solid #f0dcd8}.gsh5:first-child{margin-top:2px}';document.head.appendChild(st);
 function run(){const L=document.getElementById('gsl');if(!L)return false;
  L.querySelectorAll('.gsh5').forEach(x=>x.remove());const used=new Set();
@@ -1591,7 +1592,7 @@ function run(){const L=document.getElementById('gsl');if(!L)return false;
  const rest=[...L.children].filter(e=>e.classList.contains('gs4')&&!used.has(e));
  if(rest.length){const h=document.createElement('div');h.className='gsh5';h.textContent='⚙️ أخرى';L.appendChild(h);rest.forEach(e=>L.appendChild(e));}
  return true;}
-let n=0;const t=setInterval(()=>{n++;const L=document.getElementById('gsl');const cnt=L?L.querySelectorAll('.gs4').length:0;if(L&&cnt!==run.c){run.c=cnt;run();}if(n>20)clearInterval(t);},800);
+let n=0;const t=setInterval(()=>{n++;const L=document.getElementById('gsl');const cnt=L?L.querySelectorAll('.gs4').length:0;if(L&&cnt!==run.c){run.c=cnt;run();}if(n>60)clearInterval(t);},800);
 })();
 
 </script>
@@ -1766,6 +1767,9 @@ function setup(){const card=$('sjcard'),cfg=$('sjcfg');if(!card||!cfg){setTimeou
 })();
 </script>
 <script>
+/* رسائل الحفظ تظهر غير بعد ما الأستاذ يضغط (ماشي كي يدخل) */
+['click','input','change'].forEach(ev=>document.addEventListener(ev,e=>{if(e.isTrusted)window.__act5=Date.now();},true));
+
 /* ✨ سلاسة الإدارة: نفس الترتيب، إحساس تطبيق */
 (function(){
 const st=document.createElement('style');st.textContent=`
@@ -1819,7 +1823,7 @@ const seen=new WeakMap();
 function chk(m){if(!m||!m.classList||!m.classList.contains('msg'))return;const t=(m.textContent||'').trim();
  if(!t||seen.get(m)===t)return;seen.set(m,t);
  if(/^(⏳|جار|\.\.\.)/.test(t))return;
- if(!vis(m))toast(t,m.classList.contains('err'));}
+ if(!vis(m)&&Date.now()-(window.__act5||0)<6000)toast(t,m.classList.contains('err'));}
 function boot(){addT();
  new MutationObserver(L=>{L.forEach(x=>{let n=x.target;if(n.nodeType===3)n=n.parentElement;const m=n&&n.closest&&n.closest('.msg');if(m)setTimeout(()=>chk(m),30);});})
   .observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class']});}
@@ -1894,6 +1898,54 @@ setup();
 })();
 </script>
 <script>
+/* 🎟 حد يومي لجولات التحفيظ للتجريبيين */
+(function(){const $=i=>document.getElementById(i);
+function setup(){const a=$('gcT');if(!a||!window.firebase||!firebase.apps||!firebase.apps.length){setTimeout(setup,900);return;}if($('trl5w'))return;
+ const box=a.closest('.card')||a.parentNode;const d=document.createElement('div');d.id='trl5w';d.style.cssText='margin-top:12px;padding-top:12px;border-top:1px dashed #e6dcd8';
+ d.innerHTML='<label>🎟 حد الجولات في اليوم للتجريبيين</label><div style="display:flex;gap:8px;align-items:center"><input id="trl5n" class="u" type="number" min="1" max="50" style="max-width:100px" placeholder="3"><label style="display:flex;gap:6px;align-items:center;white-space:nowrap;font-weight:700"><input type="checkbox" id="trl5x"> ♾ بلا حد</label><button class="btn g" id="trl5s" style="flex:1">💾 حفظ</button></div><div style="font-size:12px;color:var(--m);margin-top:4px">مجموع جولات التحفيظ في النهار (المحاسبة + الاقتصاد + القانون). المشتركين ما يتمسّوش.</div><div class="msg" id="trl5m"></div>';
+ box.appendChild(d);const ref=firebase.firestore().collection('settings').doc('global');
+ const sx=()=>{const x=$('trl5x').checked;$('trl5n').disabled=x;$('trl5n').style.opacity=x?.4:1;};$('trl5x').onchange=sx;
+ ref.get().then(s=>{const g=s.exists?s.data():{};const n=+g.gameDayT||0;$('trl5x').checked=!n;$('trl5n').value=n||3;sx();}).catch(()=>{});
+ $('trl5s').onclick=async()=>{const n=$('trl5x').checked?0:Math.max(1,Math.min(50,parseInt($('trl5n').value||'3',10)||3)),m=$('trl5m');
+  try{await ref.set({gameDayT:n},{merge:true});m.className='msg ok';m.textContent=n?'✔ التجريبي يلعب '+n+' جولات في النهار كحد أقصى':'✔ بلا حد للتجريبيين';}catch(e){m.className='msg err';m.textContent='خطأ: '+(e.code||e.message);}};}
+setup();})();
+</script>
+<script>
+/* 🗂 ترتيب الإعدادات حسب الوظيفة (نفس العناصر بلا ما ينقص حتى شيء — نقل فقط) */
+(function(){const $=i=>document.getElementById(i);
+function setT(sec,emo,title){if(!sec)return;const ic=sec.querySelector('summary .ic5'),tx=sec.querySelector('summary .tx5>span');if(tx){tx.textContent=title;if(ic)ic.textContent=emo;return;}const sp=sec.querySelector('summary>span:not(.ic5)');if(sp)sp.textContent=emo+' '+title;}
+function mk(id,title,small){const d=document.createElement('details');d.className='gs4';d.id=id;d.innerHTML='<summary><span>'+title+'</span><small id="'+id+'s">'+(small||'')+'</small></summary><div class="gb"><div class="card"></div></div>';return d;}
+function run(){const L=$('gsl');if(!L||!$('gsV')||!$('sjcard')||!$('gsT')||!$('gsE')||!$('acf5'))return false;if($('gsFR'))return true;
+ /* 1) تواريخ البكالوريا ← زر وحدو */
+ const bc=$('bcat')&&$('bcat').closest('.card');if(bc){const d=mk('gsBD','📅 تواريخ البكالوريا','');d.querySelector('.gb').innerHTML='';d.querySelector('.gb').appendChild(bc);L.appendChild(d);}
+ /* 2) المفتوح في التجربة (المحاسبة + الاقتصاد + القانون) */
+ const fr=mk('gsFR','🔓 المفتوح في التجربة','المحاسبة · الاقتصاد · القانون'),fc=fr.querySelector('.card');
+ fc.insertAdjacentHTML('beforeend','<div style="font-size:13px;color:var(--m);margin-bottom:6px">واش يقدر يفتح التلميذ التجريبي في كل مادة. الملخصات والتحفيظ مفتوحين للجميع.</div>');
+ ['acf5','sjcfg'].forEach(i=>{const e=$(i);if(e)fc.appendChild(e);});const sv=$('sjsave');if(sv){fc.appendChild(sv.closest('.bts'));}if($('sjm'))fc.appendChild($('sjm'));
+ L.appendChild(fr);
+ setT($('gsV'),'🗓','البرنامج والمعدل');
+ /* المواد: الإظهار والرفع — «إظهار مواد أخرى» يتحفظ وحدو */
+ const S=$('gsS');if(S){setT(S,'📚','المواد: الإظهار والرفع');const sm=S.querySelector('summary small');if(sm)sm.textContent='إظهار · رفع';
+  const on=$('sjon');if(on&&!on.dataset.as){on.dataset.as=1;on.addEventListener('change',()=>{const b=$('sjsave');if(b)b.click();});}}
+ /* 3) التحفيظ + اختبر معلوماتك = «⏳ التحفيظ والانتظار» بحفظ واحد */
+ const T=$('gsT'),E=$('gsE');if(T&&E){const tc=T.querySelector('.gb');const ec=E.querySelector('.gb>.card');if(ec)tc.appendChild(ec);E.remove();
+  setT(T,'⏳','التحفيظ والانتظار');
+  const ids=['gcsv','tcsv','trl5s'];ids.forEach(i=>{const b=$(i);if(b)b.style.display='none';});
+  const bar=document.createElement('div');bar.className='bts';bar.style.cssText='position:sticky;bottom:8px;z-index:3;margin-top:10px';bar.innerHTML='<button class="btn g" id="wt5s" style="width:100%">💾 حفظ الانتظار والحد</button>';tc.appendChild(bar);
+  $('wt5s').onclick=async()=>{for(const i of ids){const b=$(i);if(b){b.click();await new Promise(r=>setTimeout(r,500));}}};}
+ /* 4) الاشتراك: رابط للفترة المجانية */
+ const P=$('gsP');if(P&&!$('fr5go')){const c=P.querySelector('.gb .card')||P.querySelector('.gb');c.insertAdjacentHTML('afterbegin','<button class="btn s" id="fr5go" style="width:100%;margin-bottom:10px">🎁 الفترة المجانية (التاريخ والأيام) ←</button>');
+  $('fr5go').onclick=()=>{const b=document.querySelector('.tabs button[data-t="tF"]');if(b){b.click();window.scrollTo({top:0,behavior:'smooth'});}};}
+ /* 5) اللايف: قسم واحد مفتوح في المرة (كأنها أزرار) */
+ document.addEventListener('toggle',e=>{const d=e.target;if(!d||!d.classList||!d.classList.contains('lsd')||!d.open)return;const p=d.parentNode;if(!p)return;p.querySelectorAll(':scope>details.lsd[open]').forEach(x=>{if(x!==d)x.open=false;});},true);
+ return true;}
+/* حالة على الأزرار */
+function stat(){try{const bd=$('gsBDs'),bs=$('bcst');if(bd&&bs)bd.textContent=bs.textContent.split('—')[0].trim();
+ const ts=$('gsT')&&$('gsT').querySelector('summary small');if(ts){const g=$('gmst'),n=$('trl5n');ts.textContent=((g?g.textContent.split('—')[0].trim():'')+(n&&+n.value?' · حد '+n.value+' في اليوم':'')).trim();}}catch(_){}}
+let k=0;const iv=setInterval(()=>{k++;if(run()&&k>2){}if(k>60)clearInterval(iv);},700);setInterval(stat,2000);
+})();
+</script>
+<script>
 /* 🎨 قائمة الإعدادات: شكل احترافي (نفس الترتيب ونفس العناصر) */
 (function(){
 const css=`
@@ -1925,8 +1977,13 @@ const css=`
 .gs4 .rgh{padding:4px 0}
 .gs4 input.u,.gs4 select,.gs4 textarea{border-radius:12px}
 `;
-const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
-const COL=[['الحسابات','#b83a3a'],['الاشتراك','#2e6da4'],['المحتوى','#1e8449'],['المباشرة','#d35400']];
+const css2=`
+#gsl{display:flex!important;flex-direction:column;gap:10px}
+#gsl>.gs4{margin:0!important}
+#gsl>.gs4>summary{min-height:72px;padding:14px 16px!important}
+#gsl>.gs4:not([open]):active{transform:scale(.985)}
+`;const st=document.createElement('style');st.textContent=css+css2;document.head.appendChild(st);
+const COL=[['الحسابات','#b83a3a'],['الاشتراك','#2e6da4'],['المواد','#1e8449'],['شاشة','#d35400'],['التواصل','#7448b0']];
 const emo=/^(\p{Extended_Pictographic}(\uFE0F|\u200D\p{Extended_Pictographic})*\uFE0F?|[\u{1F1E6}-\u{1F1FF}]{2})\s*/u;
 function cls(sm){const t=(sm.textContent||'').trim();sm.classList.toggle('on5',/مشغ|مفتوح|✅|مفعّل|ظاهر/.test(t)&&!/مطف|مغلق/.test(t));
  sm.classList.toggle('off5',/مطف|مخفي/.test(t));sm.classList.toggle('no5',/مغلق|⛔|منته/.test(t));}
@@ -1939,7 +1996,8 @@ function run(){const hs=[...document.querySelectorAll('.gsh5')];
   sm.dataset.s5=1;const m=(sp.textContent||'').match(emo);const ic=document.createElement('span');ic.className='ic5';ic.textContent=m?m[1]:'⚙️';
   if(m){let r=sp.textContent.slice(m[0].length);const m2=r.match(emo);if(m2)r=r.slice(m2[0].length);sp.textContent=r;}const tx=document.createElement('div');tx.className='tx5';
   sm.insertBefore(ic,sp);sm.insertBefore(tx,sp);tx.appendChild(sp);if(sl){tx.appendChild(sl);cls(sl);new MutationObserver(()=>cls(sl)).observe(sl,{childList:true,characterData:true,subtree:true});}});}
-let n=0;const iv=setInterval(()=>{try{run();}catch(_){}if(++n>40)clearInterval(iv);},700);
+document.addEventListener('toggle',e=>{const d=e.target;if(!d||!d.classList||!d.classList.contains('gs4')||!d.open||!d.parentNode||d.parentNode.id!=='gsl')return;d.parentNode.querySelectorAll(':scope>.gs4[open]').forEach(x=>{if(x!==d)x.open=false;});setTimeout(()=>{try{d.scrollIntoView({behavior:'smooth',block:'start'});}catch(_){}},60);},true);
+let n=0;const iv=setInterval(()=>{try{run();}catch(_){}if(++n>80)clearInterval(iv);},700);
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-t="tR"]'))setTimeout(run,100);});
 })();
 </script>
