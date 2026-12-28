@@ -182,6 +182,7 @@ $('rf').onsubmit=async e=>{e.preventDefault();const M=$('rmsg');M.className='';
   if(pw!==$('rp2').value){M.textContent='كلمتا المرور غير متطابقتين.';return;}
   $('rb').disabled=true;M.textContent='⏳ جاري التسجيل…';REG=true;
   try{const cr=await auth.createUserWithEmailAndPassword(un+'@'+USER_DOMAIN,pw);
+    try{const tx=await db.collection('tels').doc(tel).get();if(tx.exists){try{await cr.user.delete();}catch(_){}throw {code:'tel-used'};}}catch(tz){if(tz&&tz.code==='tel-used')throw tz;}
     const FV=firebase.firestore.FieldValue;
     const base={name:nm,u:un,pw:pw,tel:tel,self:true,created:FV.serverTimestamp(),mt:FV.serverTimestamp()};let auto=false;
     try{const rd=await db.collection('public').doc('reg').get();if(rd.exists)REGD=rd.data();}catch(_){}
@@ -193,7 +194,7 @@ $('rf').onsubmit=async e=>{e.preventDefault();const M=$('rmsg');M.className='';
     REG=false;$('em').value=un;$('pw').value='';$('rf').reset();
     showWait(cr.user.uid,{name:nm,u:un});
   }catch(er){REG=false;try{if(auth.currentUser)await auth.signOut();}catch(_){}
-    M.textContent=er.code==='auth/email-already-in-use'?'اسم المستخدم هذا مأخوذ، اختر اسماً آخر.':er.code==='auth/network-request-failed'?'لا يوجد اتصال بالإنترنت.':er.code==='permission-denied'?'التسجيل مغلق حالياً. تواصل مع الأستاذ.':'تعذر التسجيل ('+(er.code||er.message)+')';}
+    M.textContent=er.code==='auth/email-already-in-use'?'اسم المستخدم هذا مأخوذ، اختر اسماً آخر.':er.code==='auth/network-request-failed'?'لا يوجد اتصال بالإنترنت.':er.code==='tel-used'?'📞 رقم الهاتف هذا مسجّل من قبل في حساب آخر. إذا عندك حساب ادخل بيه، ولا تواصل مع الأستاذ.':er.code==='permission-denied'?(REGD.open===false?'التسجيل مغلق حالياً. تواصل مع الأستاذ.':'ما تقدرش تسجّل بهذي المعلومات (ربما رقم الهاتف مسجّل من قبل). تواصل مع الأستاذ.'):'تعذر التسجيل ('+(er.code||er.message)+')';}
   $('rb').disabled=false;};
 $('lf').onsubmit=e=>{e.preventDefault();let u=$('em').value.trim().toLowerCase();if(/^[+0-9\s]{9,15}$/.test(u)&&!$('em').dataset.ph){$('msg').innerHTML='📱 اكتب <b>اسم المستخدم</b> ماشي رقم الهاتف.<br>نسيتو؟ اضغط «🔑 نسيت كلمة المرور أو اسم المستخدم؟» تحت، ويجيك في الواتساب.';return;}if(!u.includes('@'))u+='@'+USER_DOMAIN;
   $('bt').disabled=true;$('msg').textContent='';
