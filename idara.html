@@ -682,7 +682,7 @@ function openU(id,msg){
   $('enm').onclick=async()=>{const v=await uiPrompt('الاسم الكامل للتلميذ:',u.name||'');if(v===null)return;const n=v.trim().replace(/\s+/g,' ');if(!n||n===(u.name||''))return;
     try{await upd(u,{name:n},'✔ عُدّل الاسم');}catch(e){$('shm').textContent='خطأ: '+(e.code||e.message);}};
   $('etel').onclick=async()=>{const v=await uiPrompt('رقم هاتف التلميذ:',u.tel||'');if(v===null)return;const t=normTel(v);await phLoad();const H=telHist(t).filter(o=>o.id!==u.id);
-    try{await upd(u,{tel:t},t?'✔ حُفظ الرقم':'✔ حُذف الرقم');if(t)await phSave(t,{n:u.name||u.u,u:u.u,t:!!(u.trial||u.tst),d:u.created&&u.created.toDate?u.created.toDate().getTime():Date.now()});if(H.length){const b=document.createElement('div');b.innerHTML=telHtml(t,u.id);$('sh').insertBefore(b,$('sh').children[2]);telBind(b);}}catch(e){$('shm').textContent='خطأ: '+(e.code||e.message);}};
+    const old5=normTel(u.tel||''),own5=t?users.find(x=>x.id!==u.id&&normTel(x.tel||'')===t):null;if(own5&&!await uiConfirm('⚠️ الرقم '+t+' مسجّل في حساب '+(own5.name||own5.u)+'.\nتحب تكمل؟'))return;try{await upd(u,{tel:t},t?'✔ حُفظ الرقم':'✔ حُذف الرقم');try{const T5=db.collection('tels');if(old5&&old5!==t){const od=await T5.doc(old5).get();if(od.exists&&od.data().uid===u.id)await T5.doc(old5).delete();}if(t)await T5.doc(t).set({uid:u.id,at:SV()},{merge:true});}catch(_){}if(t)await phSave(t,{n:u.name||u.u,u:u.u,t:!!(u.trial||u.tst),d:u.created&&u.created.toDate?u.created.toDate().getTime():Date.now()});if(H.length){const b=document.createElement('div');b.innerHTML=telHtml(t,u.id);$('sh').insertBefore(b,$('sh').children[2]);telBind(b);}}catch(e){$('shm').textContent='خطأ: '+(e.code||e.message);}};
   $('sh2').onclick=()=>share(credText(u));
   {const L=SLK[u.id];if(L&&Date.now()-L.at<15*60000){$('sh').querySelectorAll('[data-k],#eds,#edt,#acc,#dk,[data-open="spe"],[data-open="spr"]').forEach(x=>{x.classList.add('lkd');x.disabled=true;});
     const bx=document.createElement('div');bx.className='slk';bx.innerHTML='✔ تم: '+esc(L.lab)+' — صار حتى '+L.d+'<br><small style="font-weight:600;color:#3d6b52">الأزرار مقفولة باش ما تتعاودش بالغلط.</small><div class="bts"><button class="btn s" id="slu">↩ تراجع</button><button class="btn k" id="slo">🔓 عملية أخرى</button></div>';
@@ -1426,7 +1426,7 @@ $('mds4').onclick=async()=>{const t=$('mdx4').value.trim();if(!t){say('mdm4',0,'
 <div id="mdl4" class="hide" style="position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center"><div style="background:#fff;width:100%;max-width:600px;border-radius:20px 20px 0 0;padding:16px">
 <h2 style="margin:0 0 6px">✉️ رسالة إلى <span id="mdt4"></span></h2><textarea id="mdx4" rows="5" placeholder="اكتب رسالتك هنا" style="width:100%;box-sizing:border-box"></textarea>
 <div class="bts"><button class="btn g" id="mds4">إرسال</button><button class="btn s" id="mdc4">إلغاء</button></div><div class="msg" id="mdm4"></div></div></div>
-<div style="position:fixed;bottom:2px;left:4px;font-size:9px;opacity:.4">v5.58</div><script>
+<div style="position:fixed;bottom:2px;left:4px;font-size:9px;opacity:.4">v5.64</div><script>
 /* ⚖️📊 القانون والاقتصاد: رفع المحتوى + التحكم في المفتوح للتجريبيين */
 (function(){const $=i=>document.getElementById(i);const fs=()=>firebase.firestore();
 const DEF={eco:{bac:['2026','2025'],sim:1,mock:1},law:{bac:['2026','2025'],sim:1,mock:1}},NM={eco:'📊 الاقتصاد والمناجمنت',law:'⚖️ القانون'};
@@ -2077,6 +2077,15 @@ setTimeout(trSync,15000);setInterval(trSync,30*60000);
    try{const n=[...bad].map(id=>{const u=us.find(x=>x.id===id);return u?(u.name||u.u):id;}).join(' و ');const t=document.createElement('div');t.style.cssText='position:fixed;left:12px;right:12px;bottom:18px;z-index:99999;background:#b83a3a;color:#fff;border-radius:14px;padding:12px;font-weight:800;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.3)';t.textContent='🔁 تترفضت إحالة متبادلة: '+n;document.body.appendChild(t);setTimeout(()=>t.remove(),7000);}catch(_){}
   }catch(e){console.log('refMut',e);}BUSY=false;}
  setTimeout(job,6000);setInterval(job,60000);})();
+
+/* 🔗 رابط البوت (Cloud Run) — للتطبيق باش التلميذ يبدّل اسم المستخدم */
+function buUI(){const n=$('wa4num');if(!n||$('bu5'))return;const w=document.createElement('div');w.id='bu5';
+ w.innerHTML='<label style="margin-top:10px">🔗 رابط البوت (Cloud Run URL) — لتبديل اسم المستخدم من «حسابي»</label><div style="display:flex;gap:6px"><input id="bu5i" class="u" dir="ltr" placeholder="https://….run.app" style="flex:1;min-width:0"><button class="btn s" id="bu5s" style="width:auto">حفظ</button></div><div class="msg" id="bu5m"></div>';
+ n.parentNode.insertBefore(w,n.nextSibling);
+ const ref=firebase.firestore().collection('public').doc('contact');ref.get().then(d=>{if(d.exists&&d.data().bu)$('bu5i').value=d.data().bu;}).catch(()=>{});
+ $('bu5s').onclick=async()=>{const v=$('bu5i').value.trim().replace(/\/+$/,''),m=$('bu5m');if(v&&!/^https:\/\/[^\s]+$/.test(v)){m.className='msg err';m.textContent='رابط غير صحيح';return;}
+  try{await ref.set({bu:v||firebase.firestore.FieldValue.delete()},{merge:true});m.className='msg ok';m.textContent='✔ تحفظ';}catch(e){m.className='msg err';m.textContent='خطأ: '+(e.code||e.message);}};}
+setInterval(()=>{try{buUI();}catch(_){}},1500);
 })();
 </script>
 <script>
