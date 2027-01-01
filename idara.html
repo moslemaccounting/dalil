@@ -204,7 +204,7 @@ window.uiPrompt=function(m,d){return ask(m,d,'p');};window.uiConfirm=function(m)
 
   <div id="tU" class="card tab">
     <div id="pndb" class="hide" hidden style="background:#e8f0fe;color:#1f4e9c;border-radius:12px;padding:10px;margin-bottom:10px;font-weight:700;cursor:pointer"></div>
-    <div style="display:flex;gap:8px;align-items:center"><input id="q" placeholder="🔍 بحث بالاسم أو اسم المستخدم" style="flex:1"><button id="thb5" type="button" class="btn" style="white-space:nowrap;padding:10px 12px;font-size:14px;width:auto;flex:0 0 auto">🎨 حدّث الألوان</button></div>
+    <input id="q" placeholder="🔍 بحث بالاسم أو اسم المستخدم">
     <div class="row" style="margin-top:8px"><select id="fl"><option value="">الكل</option><option value="a">✅ المفعّلون (الكل)</option><option value="af">💳 المفعّلون تفعيل كامل</option><option value="t">🎁 المفعّلون تجريبي</option><option value="e">المنتهون</option><option value="x">الموقوفون</option><option value="p">⏳ ينتظرون الموافقة</option><option value="z">💤 غير النشطين (أسبوع+)</option><option value="fz">🧊 المجمّدون</option></select><select id="so"><option value="new">الأحدث أولاً</option><option value="exp">الأقرب انتهاءً</option><option value="nm">بالاسم</option></select></div>
     <div style="display:flex;gap:8px;margin-top:8px"><button class="btn s" id="rfull" style="margin-top:0;font-size:13px;padding:7px;flex:1">🔄 تحديث القائمة</button><button class="btn k" id="selm" style="margin-top:0;font-size:13px;padding:7px;flex:1">☑ تحديد عدة حسابات</button></div>
     
@@ -584,8 +584,9 @@ document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest
 let MBT=0;
 const TH5={red:'#b83a3a',pink:'#e0609a',purple:'#6a3fb0',blue:'#2e6da4',yellow:'#d4a017',green:'#2f8f5b',orange:'#c8641a',brown:'#7a4e2d'};let THM5={};try{THM5=JSON.parse(localStorage.getItem('thm5')||'{}')}catch(_){}
 function thSt5(u){const c=TH5[THM5[u.id]];return c?' style="background:'+c+'1f;color:'+c+';box-shadow:inset 0 0 0 1.5px '+c+'55"':'';}
-async function thLoad5(force){try{const last=+(localStorage.getItem('thm5t')||0);if(!force&&Date.now()-last<24*3600e3&&Object.keys(THM5).length)return;const q=await db.collection('thm').get();const m={};q.forEach(d=>{const k=(d.data()||{}).k;if(TH5[k])m[d.id]=k});THM5=m;try{localStorage.setItem('thm5',JSON.stringify(m));localStorage.setItem('thm5t',String(Date.now()))}catch(_){}render();}catch(e){console.warn('thm',e&&e.message)}}
-setTimeout(()=>thLoad5(),6000);setInterval(()=>thLoad5(),3600e3);document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('#thb5');if(!b)return;b.disabled=true;const o=b.textContent;b.textContent='⏳ …';await thLoad5(true);b.textContent='✔ '+Object.keys(THM5).length+' تلميذ';setTimeout(()=>{b.textContent=o;b.disabled=false},2500);});
+async function thLoad5(){try{const since=Object.keys(THM5).length?+(localStorage.getItem('thm5at')||0):0;let q=db.collection('thm');if(since)q=q.where('at','>',firebase.firestore.Timestamp.fromMillis(since));const r=await q.get();let mx=since;const ap=d=>{const x=d.data()||{};if(TH5[x.k])THM5[d.id]=x.k;try{const ms=x.at&&x.at.toMillis?x.at.toMillis():0;if(ms>mx)mx=ms}catch(_){}};r.forEach(ap);const sv=()=>{try{localStorage.setItem('thm5',JSON.stringify(THM5));localStorage.setItem('thm5at',String(mx))}catch(_){}};sv();if(r.size)render();
+ db.collection('thm').where('at','>',firebase.firestore.Timestamp.fromMillis(mx||1)).onSnapshot(s5=>{let ch=0;s5.docChanges().forEach(c=>{if(c.type!=='removed'){ap(c.doc);ch++}});if(ch){sv();render();}},e=>console.warn('thm live',e&&e.message));}catch(e){console.warn('thm',e&&e.message)}}
+setTimeout(()=>thLoad5(),6000);
 function render(){const sh5=document.getElementById('sheet');if(sh5&&!sh5.classList.contains('hide')){window.__rq5=1;return;}window.__rq5=0;return render0();}
 function render0(){
   clearTimeout(NWT);NWT=setTimeout(watchNew,800);clearTimeout(MBT);MBT=setTimeout(()=>{try{mbDraw();}catch(_){}},300);
@@ -1482,7 +1483,7 @@ $('mds4').onclick=async()=>{const t=$('mdx4').value.trim();if(!t){say('mdm4',0,'
 <div id="mdl4" class="hide" style="position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center"><div style="background:#fff;width:100%;max-width:600px;border-radius:20px 20px 0 0;padding:16px">
 <h2 style="margin:0 0 6px">✉️ رسالة إلى <span id="mdt4"></span></h2><textarea id="mdx4" rows="5" placeholder="اكتب رسالتك هنا" style="width:100%;box-sizing:border-box"></textarea>
 <div class="bts"><button class="btn g" id="mds4">إرسال</button><button class="btn s" id="mdc4">إلغاء</button></div><div class="msg" id="mdm4"></div></div></div>
-<div style="position:fixed;bottom:2px;left:4px;font-size:9px;opacity:.4">v5.96</div><script>
+<div style="position:fixed;bottom:2px;left:4px;font-size:9px;opacity:.4">v5.98</div><script>
 /* ⚖️📊 القانون والاقتصاد: رفع المحتوى + التحكم في المفتوح للتجريبيين */
 (function(){const $=i=>document.getElementById(i);const fs=()=>firebase.firestore();
 const DEF={eco:{bac:['2026','2025'],sim:1,mock:1},law:{bac:['2026','2025'],sim:1,mock:1}},NM={eco:'📊 الاقتصاد والمناجمنت',law:'⚖️ القانون'};
